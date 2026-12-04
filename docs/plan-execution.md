@@ -131,7 +131,7 @@ Chaque ligne devient une **Issue** GitHub (responsable, description, date limite
 ### Phase 1 · API REST
 | # | Issue | Branche |
 |---|---|---|
-| 1.1 | Initialiser l'API FastAPI : structure `backend/app/`, `config.py` (variables d'environnement), CORS, Swagger sur `/swagger`, `requirements.txt` | `feature/api-init` |
+| 1.1 ✅ (2026-12-04) | Initialiser l'API FastAPI : structure `backend/app/`, `config.py` (variables d'environnement), CORS, Swagger sur `/swagger`, `requirements.txt` | `feature/api-init` |
 | 1.2 | Modèles SQLModel (Utilisateur, Aliment, Plat, PlatIngredient, Commande, LigneCommande, Patient, Programme) + migrations Alembic + `seed.py` (aliments depuis Ciqual, plats de `plats.json`, comptes admin, nutritionniste et client de démo) | `feature/api-bdd` |
 | 1.3 | CRUD Plats : schémas Pydantic (`PlatCreate`, `PlatUpdate`, `PlatOut`), router, service qui **calcule** macros et micros à partir des ingrédients (+ tests pytest du calcul) | `feature/api-plats` |
 | 1.3b | API Aliments : lecture publique, écriture admin, import Ciqual dans `seed.py` (codes Ciqual conservés pour la citation) | `feature/api-aliments` |

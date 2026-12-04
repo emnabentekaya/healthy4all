@@ -1,0 +1,5 @@
+# Only tool settings: dependencies are pinned in requirements.txt (pip freeze).
+
+[tool.pytest.ini_options]
+pythonpath = ["."]   # so tests can `import app` when run from backend/
+testpaths = ["tests"]
