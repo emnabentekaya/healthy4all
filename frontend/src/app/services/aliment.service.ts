@@ -1,5 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Observable, tap } from 'rxjs';
+import { environment } from '../../environments/environment';
 import {
   Aliment,
   AlimentSaisie,
@@ -148,33 +150,25 @@ export function normaliser(texte: string): string {
 /**
  * Foods and their nutrition values (the `Aliment` entity), and the families people can dislike.
  *
- * Until the API exists the foods come from a static JSON file. As soon as the admin adds or
- * changes one, the whole list is saved in localStorage (key `hfa.aliments`) and read from there,
- * like the meals. With the API: GET/POST/PUT/DELETE /api/aliments, and only this service changes.
- * Values per 100 g are estimates in the spirit of the Ciqual table (ANSES) and USDA FoodData
- * Central, to be checked against Ciqual.
- *
+ * Foods come from our API (GET/POST/PUT/DELETE /api/aliments). Values per 100 g are estimates in
+ * the spirit of the Ciqual table (ANSES) and USDA FoodData Central, to be checked against Ciqual.
  * Saving or deleting a food affects the meals that use it, so pages go through PlatService
- * (enregistrerAliment / supprimerAliment), which calls the methods below and recalculates the meals.
+ * (enregistrerAliment / supprimerAliment), which calls the methods below and reloads the meals.
  */
 @Injectable({ providedIn: 'root' })
 export class AlimentService {
   private readonly http = inject(HttpClient);
   private readonly stockage = inject(StockageService);
-  private readonly url = 'data/aliments.json';
-  private readonly cle = 'aliments';
+  private readonly url = `${environment.apiUrl}/aliments`;
 
   private readonly familles = [...FAMILLES].sort((x, y) => x.nom.localeCompare(y.nom, 'fr'));
 
   private readonly _aliments = signal<Aliment[]>([]);
   private readonly _chargement = signal(true);
-  private readonly _modifie = signal(false);
 
   /** Foods sorted by name. */
   readonly aliments = this._aliments.asReadonly();
   readonly chargement = this._chargement.asReadonly();
-  /** True when the admin changed the list (it no longer matches aliments.json). */
-  readonly modifie = this._modifie.asReadonly();
 
   private readonly index = computed(() => new Map(this._aliments().map((al) => [al.id, al])));
 
@@ -185,13 +179,8 @@ export class AlimentService {
   );
 
   constructor() {
-    const enregistres = this.stockage.lire<Aliment[] | null>(this.cle, null);
-    if (enregistres) {
-      this._aliments.set(this.trier(enregistres));
-      this._modifie.set(true);
-      this._chargement.set(false);
-      return;
-    }
+    // Before the API, an admin's changes were kept in the browser: that copy is obsolete now.
+    this.stockage.effacer('aliments');
     this.http.get<Aliment[]>(this.url).subscribe({
       next: (aliments) => {
         this._aliments.set(this.trier(aliments));
@@ -203,75 +192,39 @@ export class AlimentService {
 
   // ------------------------------------------------------------------ Admin: create, update, delete
 
-  /** Is this name free? Compared without case or accents ("Épinards" = "epinards"). */
+  /** Is this name free? Compared without case or accents ("Épinards" = "epinards"). The API checks again. */
   nomDisponible(nom: string, saufId: string | null = null): boolean {
     const cherche = normaliser(nom);
     return !this._aliments().some((al) => al.id !== saufId && normaliser(al.nom) === cherche);
   }
 
-  /** The id is made from the name ("Lentilles corail crues" → "lentilles-corail-crues") and never changes. */
-  creer(saisie: AlimentSaisie): Aliment {
-    this.verifier(saisie, null);
-    const aliment: Aliment = { ...this.copier(saisie), id: this.idUnique(saisie.nom) };
-    this.enregistrer([...this._aliments(), aliment]);
-    return aliment;
+  /** POST /api/aliments. The API makes the id from the name ("Lentilles corail cuites" → "lentilles-corail-cuites"). */
+  creer(saisie: AlimentSaisie): Observable<Aliment> {
+    return this.http
+      .post<Aliment>(this.url, saisie)
+      .pipe(tap((aliment) => this._aliments.update((liste) => this.trier([...liste, aliment]))));
   }
 
-  modifier(id: string, saisie: AlimentSaisie): Aliment {
-    if (!this.alimentParId(id)) {
-      throw new Error('Aliment introuvable.');
-    }
-    this.verifier(saisie, id);
-    const aliment: Aliment = { ...this.copier(saisie), id };
-    this.enregistrer(this._aliments().map((al) => (al.id === id ? aliment : al)));
-    return aliment;
+  /** PUT /api/aliments/:id. The answer says how many meals the API recalculated. */
+  modifier(id: string, saisie: AlimentSaisie): Observable<{ aliment: Aliment; platsRecalcules: number }> {
+    return this.http
+      .put<{ aliment: Aliment; platsRecalcules: number }>(`${this.url}/${id}`, saisie)
+      .pipe(
+        tap(({ aliment }) =>
+          this._aliments.update((liste) => this.trier(liste.map((al) => (al.id === id ? aliment : al)))),
+        ),
+      );
   }
 
-  /** Only through PlatService.supprimerAliment, which first checks that no meal uses the food. */
-  supprimer(id: string): void {
-    this.enregistrer(this._aliments().filter((al) => al.id !== id));
-  }
-
-  private verifier(saisie: AlimentSaisie, saufId: string | null): void {
-    if (!this.nomDisponible(saisie.nom, saufId)) {
-      throw new Error(`Un aliment s'appelle déjà « ${saisie.nom.trim()} ».`);
-    }
-    const inconnues = saisie.familles.filter((id) => !this.familleParId(id));
-    if (inconnues.length) {
-      throw new Error(`Familles inconnues : ${inconnues.join(', ')}.`);
-    }
-  }
-
-  private enregistrer(aliments: Aliment[]): void {
-    this._aliments.set(this.trier(aliments));
-    this._modifie.set(true);
-    this.stockage.ecrire(this.cle, this._aliments());
+  /** Only through PlatService.supprimerAliment. The API refuses it while a recipe uses the food. */
+  supprimer(id: string): Observable<void> {
+    return this.http
+      .delete<void>(`${this.url}/${id}`)
+      .pipe(tap(() => this._aliments.update((liste) => liste.filter((al) => al.id !== id))));
   }
 
   private trier(aliments: Aliment[]): Aliment[] {
     return [...aliments].sort((x, y) => x.nom.localeCompare(y.nom, 'fr'));
-  }
-
-  private idUnique(nom: string): string {
-    const base = normaliser(nom).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'aliment';
-    let id = base;
-    for (let n = 2; this.alimentParId(id); n++) {
-      id = `${base}-${n}`;
-    }
-    return id;
-  }
-
-  /** Deep copy, so the stored food never shares objects with the form value. */
-  private copier(saisie: AlimentSaisie): AlimentSaisie {
-    return {
-      nom: saisie.nom.trim(),
-      categorie: saisie.categorie,
-      familles: [...saisie.familles],
-      pour100g: {
-        macros: Object.fromEntries(MACROS_CLES.map((k) => [k, Number(saisie.pour100g.macros[k])])) as unknown as Macros,
-        micros: Object.fromEntries(MICROS_CLES.map((k) => [k, Number(saisie.pour100g.micros[k])])) as unknown as Micros,
-      },
-    };
   }
 
   // ------------------------------------------------------------------ Foods and nutrition
@@ -284,13 +237,14 @@ export class AlimentService {
    * Macros and micros of a list of ingredients: for each one, grams / 100 × the food's values,
    * then added up and rounded once at the end (rounding each line would add up errors).
    * Returns null while the foods are loading or if an ingredient refers to an unknown food.
+   * The API runs the same calculation when it saves a meal (backend/app/services/nutrition.py);
+   * this one only gives the admin form a live preview and the nutritionist's portions.
    */
-  calculer(ingredients: Pick<Ingredient, 'alimentId' | 'grammes'>[], remplacement?: Aliment): Nutriments | null {
+  calculer(ingredients: Pick<Ingredient, 'alimentId' | 'grammes'>[]): Nutriments | null {
     const macros = Object.fromEntries(MACROS_CLES.map((k) => [k, 0])) as unknown as Macros;
     const micros = Object.fromEntries(MICROS_CLES.map((k) => [k, 0])) as unknown as Micros;
     for (const ing of ingredients) {
-      // `remplacement`: try new values for one food before saving them (see PlatService.enregistrerAliment).
-      const aliment = remplacement?.id === ing.alimentId ? remplacement : this.alimentParId(ing.alimentId);
+      const aliment = this.alimentParId(ing.alimentId);
       const grammes = Number(ing.grammes);
       if (!aliment || !Number.isFinite(grammes)) {
         return null;

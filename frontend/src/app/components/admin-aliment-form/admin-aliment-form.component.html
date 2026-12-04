@@ -92,7 +92,9 @@
 
     <div class="submit">
       <a routerLink="/admin/aliments" class="btn btn-light">Annuler</a>
-      <button type="submit" class="btn btn-primary">{{ id === null ? "Ajouter l'aliment" : 'Enregistrer les modifications' }}</button>
+      <button type="submit" class="btn btn-primary" [disabled]="envoi()">
+        {{ envoi() ? 'Enregistrement…' : id === null ? "Ajouter l'aliment" : 'Enregistrer les modifications' }}
+      </button>
     </div>
   </form>
 </div>

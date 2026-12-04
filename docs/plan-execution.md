@@ -132,9 +132,9 @@ Chaque ligne devient une **Issue** GitHub (responsable, description, date limite
 | # | Issue | Branche |
 |---|---|---|
 | 1.1 ✅ (2026-12-04) | Initialiser l'API FastAPI : structure `backend/app/`, `config.py` (variables d'environnement), CORS, Swagger sur `/swagger`, `requirements.txt` | `feature/api-init` |
-| 1.2 | Modèles SQLModel (Utilisateur, Aliment, Plat, PlatIngredient, Commande, LigneCommande, Patient, Programme) + migrations Alembic + `seed.py` (aliments depuis Ciqual, plats de `plats.json`, comptes admin, nutritionniste et client de démo) | `feature/api-bdd` |
-| 1.3 | CRUD Plats : schémas Pydantic (`PlatCreate`, `PlatUpdate`, `PlatOut`), router, service qui **calcule** macros et micros à partir des ingrédients (+ tests pytest du calcul) | `feature/api-plats` |
-| 1.3b | API Aliments : lecture publique, écriture admin, import Ciqual dans `seed.py` (codes Ciqual conservés pour la citation) | `feature/api-aliments` |
+| 1.2 ✅ (2026-12-04, PostgreSQL) | Modèles SQLModel (Utilisateur, Aliment, Plat, PlatIngredient, Commande, LigneCommande, Patient, Programme) + migrations Alembic + `seed.py` (aliments depuis Ciqual, plats de `plats.json`, comptes admin, nutritionniste et client de démo) | `feature/api-bdd` |
+| 1.3 ✅ (2026-12-04, PostgreSQL) | CRUD Plats : schémas Pydantic (`PlatCreate`, `PlatUpdate`, `PlatOut`), router, service qui **calcule** macros et micros à partir des ingrédients (+ tests pytest du calcul) | `feature/api-plats` |
+| 1.3b ✅ (2026-12-04, PostgreSQL) | API Aliments : lecture publique, écriture admin, import Ciqual dans `seed.py` (codes Ciqual conservés pour la citation) | `feature/api-aliments` |
 | 1.4 | Auth : inscription, connexion, JWT, dépendances `utilisateur_courant` et `exiger_admin` | `feature/api-auth` |
 | 1.5 | CRUD Commandes + règles métier dans `services/` (budget, régime, modification seulement en brouillon) + tests pytest | `feature/api-commandes` |
 | 1.5b | CRUD Patients et Programmes (rôle nutritionniste) + règles dans `services/` (régimes, allergènes, une semaine par patient, bornes des portions) | `feature/api-nutritionniste` |

@@ -70,7 +70,7 @@
       { "alimentId": "fruits-rouges", "nom": "Fruits rouges", "grammes": 80 },
       { "alimentId": "cannelle", "nom": "Cannelle", "grammes": 1, "quantite": "1 pincée" }
     ],
-    "macros": { "calories": 312, "proteines": 21.3, "glucides": 30.5, "sucres": 10.7, "fibres": 9.8, "lipides": 9.6, "graissesSaturees": 2.7 },
+    "macros": { "calories": 312, "proteines": 21.3, "glucides": 30, "sucres": 10.7, "fibres": 9.8, "lipides": 9.6, "graissesSaturees": 2.7 },
     "micros": { "sodium": 59, "potassium": 541, "calcium": 237, "fer": 2.7, "magnesium": 113, "folates": 49, "vitamineC": 28, "vitamineD": 0 },
     "allergenes": ["lait", "gluten"],
     "atouts": [
@@ -154,7 +154,7 @@
       { "alimentId": "ail", "nom": "Ail", "grammes": 2, "quantite": "au goût" },
       { "alimentId": "carvi", "nom": "Carvi", "grammes": 1, "quantite": "1 pincée" }
     ],
-    "macros": { "calories": 372, "proteines": 17.7, "glucides": 26.6, "sucres": 9.6, "fibres": 6.2, "lipides": 21, "graissesSaturees": 4.6 },
+    "macros": { "calories": 372, "proteines": 17.7, "glucides": 26.2, "sucres": 9.6, "fibres": 6.2, "lipides": 21, "graissesSaturees": 4.6 },
     "micros": { "sodium": 287, "potassium": 759, "calcium": 102, "fer": 3.5, "magnesium": 61, "folates": 126, "vitamineC": 148, "vitamineD": 2 },
     "allergenes": ["œufs", "gluten"],
     "atouts": [
@@ -181,7 +181,7 @@
       { "alimentId": "noix", "nom": "Noix", "grammes": 10 },
       { "alimentId": "cannelle", "nom": "Cannelle", "grammes": 1, "quantite": "1 pincée" }
     ],
-    "macros": { "calories": 309, "proteines": 12.6, "glucides": 17.7, "sucres": 11.6, "fibres": 12.6, "lipides": 18, "graissesSaturees": 2 },
+    "macros": { "calories": 309, "proteines": 12.6, "glucides": 17.2, "sucres": 11.6, "fibres": 12.6, "lipides": 18, "graissesSaturees": 2 },
     "micros": { "sodium": 95, "potassium": 476, "calcium": 422, "fer": 3.2, "magnesium": 134, "folates": 45, "vitamineC": 5, "vitamineD": 1.5 },
     "allergenes": ["soja", "fruits à coque"],
     "atouts": [
@@ -213,7 +213,7 @@
       { "alimentId": "curcuma", "nom": "Curcuma", "grammes": 1, "quantite": "1 pincée" },
       { "alimentId": "tabel", "nom": "Tabel", "grammes": 1, "quantite": "1 pincée" }
     ],
-    "macros": { "calories": 538, "proteines": 43.8, "glucides": 51.4, "sucres": 7.5, "fibres": 11.1, "lipides": 16.1, "graissesSaturees": 2.8 },
+    "macros": { "calories": 538, "proteines": 43.8, "glucides": 50.8, "sucres": 7.5, "fibres": 11.1, "lipides": 16.1, "graissesSaturees": 2.8 },
     "micros": { "sodium": 200, "potassium": 917, "calcium": 96, "fer": 4.5, "magnesium": 111, "folates": 108, "vitamineC": 25, "vitamineD": 0.1 },
     "allergenes": ["gluten"],
     "atouts": [
@@ -243,7 +243,7 @@
       { "alimentId": "cumin", "nom": "Cumin", "grammes": 1, "quantite": "1 pincée" },
       { "alimentId": "laurier", "nom": "Laurier", "grammes": 1, "quantite": "1 feuille" }
     ],
-    "macros": { "calories": 568, "proteines": 45.7, "glucides": 66, "sucres": 4.8, "fibres": 15, "lipides": 14.3, "graissesSaturees": 3.7 },
+    "macros": { "calories": 568, "proteines": 45.7, "glucides": 65.6, "sucres": 4.8, "fibres": 15, "lipides": 14.3, "graissesSaturees": 3.7 },
     "micros": { "sodium": 442, "potassium": 1662, "calcium": 216, "fer": 11.5, "magnesium": 172, "folates": 174, "vitamineC": 9, "vitamineD": 0.1 },
     "allergenes": ["gluten"],
     "atouts": [
@@ -271,7 +271,7 @@
       { "alimentId": "citron", "nom": "Citron (jus)", "grammes": 10, "quantite": "au goût" },
       { "alimentId": "persil", "nom": "Persil", "grammes": 3, "quantite": "au goût" }
     ],
-    "macros": { "calories": 469, "proteines": 41.8, "glucides": 32.2, "sucres": 6.4, "fibres": 8.5, "lipides": 20.8, "graissesSaturees": 3.4 },
+    "macros": { "calories": 469, "proteines": 41.8, "glucides": 32.1, "sucres": 6.4, "fibres": 8.5, "lipides": 20.8, "graissesSaturees": 3.4 },
     "micros": { "sodium": 578, "potassium": 1084, "calcium": 80, "fer": 3, "magnesium": 114, "folates": 96, "vitamineC": 98, "vitamineD": 7.5 },
     "allergenes": ["poisson", "gluten"],
     "atouts": [
@@ -299,7 +299,7 @@
       { "alimentId": "vinaigrette", "nom": "Vinaigrette citron et huile d'olive", "grammes": 10, "quantite": "1 c. à soupe" },
       { "alimentId": "persil", "nom": "Persil", "grammes": 3, "quantite": "au goût" }
     ],
-    "macros": { "calories": 461, "proteines": 37.3, "glucides": 32.6, "sucres": 3.9, "fibres": 13.4, "lipides": 19.8, "graissesSaturees": 3.7 },
+    "macros": { "calories": 461, "proteines": 37.3, "glucides": 32.5, "sucres": 3.9, "fibres": 13.4, "lipides": 19.8, "graissesSaturees": 3.7 },
     "micros": { "sodium": 145, "potassium": 1261, "calcium": 102, "fer": 6.9, "magnesium": 127, "folates": 402, "vitamineC": 23, "vitamineD": 11 },
     "allergenes": ["poisson"],
     "atouts": [
@@ -327,7 +327,7 @@
       { "alimentId": "salade-verte", "nom": "Salade verte", "grammes": 40 },
       { "alimentId": "persil", "nom": "Persil", "grammes": 10 }
     ],
-    "macros": { "calories": 382, "proteines": 45.1, "glucides": 15.8, "sucres": 2.7, "fibres": 5.2, "lipides": 14, "graissesSaturees": 4.2 },
+    "macros": { "calories": 382, "proteines": 45.1, "glucides": 15.4, "sucres": 2.7, "fibres": 5.2, "lipides": 14, "graissesSaturees": 4.2 },
     "micros": { "sodium": 430, "potassium": 1109, "calcium": 227, "fer": 7, "magnesium": 147, "folates": 288, "vitamineC": 45, "vitamineD": 2.1 },
     "allergenes": ["œufs", "gluten"],
     "atouts": [
@@ -386,7 +386,7 @@
       { "alimentId": "coriandre", "nom": "Coriandre", "grammes": 3, "quantite": "au goût" },
       { "alimentId": "menthe", "nom": "Menthe séchée", "grammes": 1, "quantite": "au goût" }
     ],
-    "macros": { "calories": 376, "proteines": 32.8, "glucides": 35.8, "sucres": 4.8, "fibres": 7.8, "lipides": 9.6, "graissesSaturees": 1.7 },
+    "macros": { "calories": 376, "proteines": 32.8, "glucides": 35.6, "sucres": 4.8, "fibres": 7.8, "lipides": 9.6, "graissesSaturees": 1.7 },
     "micros": { "sodium": 94, "potassium": 699, "calcium": 66, "fer": 3.2, "magnesium": 99, "folates": 83, "vitamineC": 12, "vitamineD": 0.1 },
     "allergenes": ["gluten", "céleri"],
     "atouts": [
@@ -416,7 +416,7 @@
       { "alimentId": "citron", "nom": "Citron (jus)", "grammes": 10, "quantite": "au goût" },
       { "alimentId": "thym", "nom": "Thym", "grammes": 1, "quantite": "au goût" }
     ],
-    "macros": { "calories": 426, "proteines": 38, "glucides": 35.1, "sucres": 4.9, "fibres": 5.1, "lipides": 14.8, "graissesSaturees": 2.5 },
+    "macros": { "calories": 426, "proteines": 38, "glucides": 34.8, "sucres": 4.9, "fibres": 5.1, "lipides": 14.8, "graissesSaturees": 2.5 },
     "micros": { "sodium": 154, "potassium": 1424, "calcium": 76, "fer": 2.9, "magnesium": 113, "folates": 56, "vitamineC": 44, "vitamineD": 11.2 },
     "allergenes": ["poisson"],
     "atouts": [
@@ -446,7 +446,7 @@
       { "alimentId": "harissa", "nom": "Harissa douce", "grammes": 5, "quantite": "au goût" },
       { "alimentId": "citron", "nom": "Citron (jus)", "grammes": 10, "quantite": "au goût" }
     ],
-    "macros": { "calories": 522, "proteines": 28, "glucides": 68.3, "sucres": 11.4, "fibres": 16.9, "lipides": 16.2, "graissesSaturees": 3.1 },
+    "macros": { "calories": 522, "proteines": 28, "glucides": 68.2, "sucres": 11.4, "fibres": 16.9, "lipides": 16.2, "graissesSaturees": 3.1 },
     "micros": { "sodium": 325, "potassium": 744, "calcium": 175, "fer": 8, "magnesium": 129, "folates": 354, "vitamineC": 9, "vitamineD": 1 },
     "allergenes": ["œufs", "gluten"],
     "atouts": [
@@ -476,7 +476,7 @@
       { "alimentId": "huile-olive", "nom": "Huile d'olive vierge extra", "grammes": 5, "quantite": "1 c. à café" },
       { "alimentId": "paprika", "nom": "Paprika", "grammes": 1, "quantite": "1 pincée" }
     ],
-    "macros": { "calories": 431, "proteines": 46.2, "glucides": 34.8, "sucres": 7.8, "fibres": 5.9, "lipides": 10.9, "graissesSaturees": 2.3 },
+    "macros": { "calories": 431, "proteines": 46.2, "glucides": 34.4, "sucres": 7.8, "fibres": 5.9, "lipides": 10.9, "graissesSaturees": 2.3 },
     "micros": { "sodium": 115, "potassium": 999, "calcium": 105, "fer": 4.2, "magnesium": 143, "folates": 110, "vitamineC": 89, "vitamineD": 0.1 },
     "allergenes": ["lait"],
     "atouts": [
@@ -505,7 +505,7 @@
       { "alimentId": "gingembre", "nom": "Gingembre frais", "grammes": 3, "quantite": "au goût" },
       { "alimentId": "ail", "nom": "Ail", "grammes": 2, "quantite": "au goût" }
     ],
-    "macros": { "calories": 416, "proteines": 30.9, "glucides": 37.4, "sucres": 3.3, "fibres": 8.9, "lipides": 17.1, "graissesSaturees": 2.5 },
+    "macros": { "calories": 416, "proteines": 30.9, "glucides": 37.3, "sucres": 3.3, "fibres": 8.9, "lipides": 17.1, "graissesSaturees": 2.5 },
     "micros": { "sodium": 231, "potassium": 875, "calcium": 638, "fer": 6.3, "magnesium": 173, "folates": 129, "vitamineC": 108, "vitamineD": 0 },
     "allergenes": ["soja", "sésame"],
     "atouts": [
@@ -534,7 +534,7 @@
       { "alimentId": "cumin", "nom": "Cumin", "grammes": 1, "quantite": "au goût" },
       { "alimentId": "citron", "nom": "Citron (jus)", "grammes": 10, "quantite": "au goût" }
     ],
-    "macros": { "calories": 339, "proteines": 17.6, "glucides": 42.6, "sucres": 9.2, "fibres": 9.5, "lipides": 8, "graissesSaturees": 1.9 },
+    "macros": { "calories": 339, "proteines": 17.6, "glucides": 42.5, "sucres": 9.2, "fibres": 9.5, "lipides": 8, "graissesSaturees": 1.9 },
     "micros": { "sodium": 79, "potassium": 811, "calcium": 135, "fer": 5.3, "magnesium": 84, "folates": 148, "vitamineC": 13, "vitamineD": 0.1 },
     "allergenes": ["lait"],
     "atouts": [
@@ -563,7 +563,7 @@
       { "alimentId": "citron", "nom": "Citron (jus)", "grammes": 10, "quantite": "au goût" },
       { "alimentId": "persil", "nom": "Persil", "grammes": 3, "quantite": "au goût" }
     ],
-    "macros": { "calories": 461, "proteines": 37.2, "glucides": 27.2, "sucres": 7.8, "fibres": 6.4, "lipides": 21.2, "graissesSaturees": 4.8 },
+    "macros": { "calories": 461, "proteines": 37.2, "glucides": 27.1, "sucres": 7.8, "fibres": 6.4, "lipides": 21.2, "graissesSaturees": 4.8 },
     "micros": { "sodium": 613, "potassium": 1031, "calcium": 566, "fer": 5.4, "magnesium": 94, "folates": 65, "vitamineC": 39, "vitamineD": 6.2 },
     "allergenes": ["poisson", "gluten"],
     "atouts": [
@@ -612,7 +612,7 @@
       { "alimentId": "sesame", "nom": "Graines de sésame torréfiées", "grammes": 8 },
       { "alimentId": "cannelle", "nom": "Cannelle", "grammes": 1, "quantite": "1 pincée" }
     ],
-    "macros": { "calories": 125, "proteines": 5.8, "glucides": 7.6, "sucres": 5.9, "fibres": 1.5, "lipides": 8.1, "graissesSaturees": 3.2 },
+    "macros": { "calories": 125, "proteines": 5.8, "glucides": 7.1, "sucres": 5.9, "fibres": 1.5, "lipides": 8.1, "graissesSaturees": 3.2 },
     "micros": { "sodium": 58, "potassium": 236, "calcium": 239, "fer": 1.4, "magnesium": 44, "folates": 17, "vitamineC": 1, "vitamineD": 0.1 },
     "allergenes": ["lait", "sésame"],
     "atouts": [
@@ -711,7 +711,7 @@
       { "alimentId": "cumin", "nom": "Cumin", "grammes": 1, "quantite": "1 pincée" },
       { "alimentId": "paprika", "nom": "Paprika", "grammes": 1, "quantite": "1 pincée" }
     ],
-    "macros": { "calories": 155, "proteines": 8.3, "glucides": 23, "sucres": 4.1, "fibres": 6.5, "lipides": 2.8, "graissesSaturees": 0.3 },
+    "macros": { "calories": 155, "proteines": 8.3, "glucides": 22.5, "sucres": 4.1, "fibres": 6.5, "lipides": 2.8, "graissesSaturees": 0.3 },
     "micros": { "sodium": 10, "potassium": 361, "calcium": 52, "fer": 2.9, "magnesium": 53, "folates": 121, "vitamineC": 0, "vitamineD": 0 },
     "allergenes": [],
     "atouts": [
@@ -765,7 +765,7 @@
       { "alimentId": "chia", "nom": "Graines de chia", "grammes": 5 },
       { "alimentId": "cannelle", "nom": "Cannelle", "grammes": 1, "quantite": "1 pincée" }
     ],
-    "macros": { "calories": 330, "proteines": 14, "glucides": 44.7, "sucres": 16.7, "fibres": 8.2, "lipides": 9.2, "graissesSaturees": 3.5 },
+    "macros": { "calories": 330, "proteines": 14, "glucides": 44.2, "sucres": 16.7, "fibres": 8.2, "lipides": 9.2, "graissesSaturees": 3.5 },
     "micros": { "sodium": 96, "potassium": 569, "calcium": 322, "fer": 2.5, "magnesium": 107, "folates": 30, "vitamineC": 5, "vitamineD": 0.1 },
     "allergenes": ["lait", "gluten"],
     "atouts": [
@@ -794,7 +794,7 @@
       { "alimentId": "citron", "nom": "Citron (jus)", "grammes": 5, "quantite": "au goût" },
       { "alimentId": "piment", "nom": "Piment d'Espelette", "grammes": 1, "quantite": "au goût" }
     ],
-    "macros": { "calories": 328, "proteines": 13.9, "glucides": 26.8, "sucres": 4.2, "fibres": 9.3, "lipides": 17.9, "graissesSaturees": 3.6 },
+    "macros": { "calories": 328, "proteines": 13.9, "glucides": 26.5, "sucres": 4.2, "fibres": 9.3, "lipides": 17.9, "graissesSaturees": 3.6 },
     "micros": { "sodium": 328, "potassium": 657, "calcium": 60, "fer": 3.3, "magnesium": 91, "folates": 109, "vitamineC": 15, "vitamineD": 1 },
     "allergenes": ["gluten", "œufs"],
     "atouts": [
@@ -852,7 +852,7 @@
       { "alimentId": "ail", "nom": "Ail", "grammes": 2, "quantite": "au goût" },
       { "alimentId": "citron", "nom": "Citron (jus)", "grammes": 10, "quantite": "au goût" }
     ],
-    "macros": { "calories": 381, "proteines": 16.4, "glucides": 55.2, "sucres": 4.8, "fibres": 12.2, "lipides": 12.1, "graissesSaturees": 1.7 },
+    "macros": { "calories": 381, "proteines": 16.4, "glucides": 54.8, "sucres": 4.8, "fibres": 12.2, "lipides": 12.1, "graissesSaturees": 1.7 },
     "micros": { "sodium": 230, "potassium": 680, "calcium": 92, "fer": 5, "magnesium": 107, "folates": 195, "vitamineC": 25, "vitamineD": 0 },
     "allergenes": ["gluten"],
     "atouts": [
@@ -907,7 +907,7 @@
       { "alimentId": "radis", "nom": "Radis", "grammes": 20 },
       { "alimentId": "huile-olive", "nom": "Huile d'olive vierge extra", "grammes": 10, "quantite": "2 c. à café" }
     ],
-    "macros": { "calories": 589, "proteines": 51.5, "glucides": 35.5, "sucres": 7.1, "fibres": 7.3, "lipides": 25.6, "graissesSaturees": 4.8 },
+    "macros": { "calories": 589, "proteines": 51.5, "glucides": 35.2, "sucres": 7.1, "fibres": 7.3, "lipides": 25.6, "graissesSaturees": 4.8 },
     "micros": { "sodium": 690, "potassium": 1032, "calcium": 151, "fer": 4.6, "magnesium": 110, "folates": 90, "vitamineC": 50, "vitamineD": 0.2 },
     "allergenes": ["lait", "gluten"],
     "atouts": [
@@ -966,7 +966,7 @@
       { "alimentId": "pita-complet", "nom": "Pain pita complet", "grammes": 40, "role": "glucide" },
       { "alimentId": "sauce-yaourt-menthe", "nom": "Sauce yaourt pasteurisé et menthe", "grammes": 40 }
     ],
-    "macros": { "calories": 476, "proteines": 19.8, "glucides": 64.2, "sucres": 6.4, "fibres": 14.8, "lipides": 15.7, "graissesSaturees": 2.8 },
+    "macros": { "calories": 476, "proteines": 19.8, "glucides": 63.9, "sucres": 6.4, "fibres": 14.8, "lipides": 15.7, "graissesSaturees": 2.8 },
     "micros": { "sodium": 801, "potassium": 979, "calcium": 156, "fer": 5.9, "magnesium": 155, "folates": 198, "vitamineC": 16, "vitamineD": 0 },
     "allergenes": ["gluten", "sésame", "lait"],
     "atouts": [
@@ -997,7 +997,7 @@
       { "alimentId": "olive-noire", "nom": "Olives noires", "grammes": 15 },
       { "alimentId": "pita-complet", "nom": "Pain pita complet", "grammes": 30, "role": "glucide" }
     ],
-    "macros": { "calories": 416, "proteines": 48.5, "glucides": 25.7, "sucres": 6.4, "fibres": 5, "lipides": 12.1, "graissesSaturees": 4.9 },
+    "macros": { "calories": 416, "proteines": 48.5, "glucides": 25.3, "sucres": 6.4, "fibres": 5, "lipides": 12.1, "graissesSaturees": 4.9 },
     "micros": { "sodium": 656, "potassium": 753, "calcium": 198, "fer": 3.6, "magnesium": 86, "folates": 47, "vitamineC": 14, "vitamineD": 0.2 },
     "allergenes": ["lait", "gluten"],
     "atouts": [
@@ -1115,7 +1115,7 @@
       { "alimentId": "paprika", "nom": "Paprika fumé", "grammes": 1, "quantite": "au goût" },
       { "alimentId": "coriandre", "nom": "Coriandre", "grammes": 2, "quantite": "au goût" }
     ],
-    "macros": { "calories": 364, "proteines": 40.4, "glucides": 36.1, "sucres": 7, "fibres": 10.4, "lipides": 6.8, "graissesSaturees": 2.1 },
+    "macros": { "calories": 364, "proteines": 40.4, "glucides": 35.6, "sucres": 7, "fibres": 10.4, "lipides": 6.8, "graissesSaturees": 2.1 },
     "micros": { "sodium": 97, "potassium": 1222, "calcium": 115, "fer": 6.2, "magnesium": 107, "folates": 204, "vitamineC": 69, "vitamineD": 0.2 },
     "allergenes": ["lait"],
     "atouts": [
@@ -1145,7 +1145,7 @@
       { "alimentId": "garam-masala", "nom": "Garam masala", "grammes": 1, "quantite": "au goût" },
       { "alimentId": "gingembre", "nom": "Gingembre frais", "grammes": 2, "quantite": "au goût" }
     ],
-    "macros": { "calories": 438, "proteines": 21.1, "glucides": 71.3, "sucres": 13.7, "fibres": 16.2, "lipides": 8.1, "graissesSaturees": 1.9 },
+    "macros": { "calories": 438, "proteines": 21.1, "glucides": 70.8, "sucres": 13.7, "fibres": 16.2, "lipides": 8.1, "graissesSaturees": 1.9 },
     "micros": { "sodium": 341, "potassium": 1336, "calcium": 238, "fer": 8.6, "magnesium": 192, "folates": 430, "vitamineC": 33, "vitamineD": 0.1 },
     "allergenes": ["lait"],
     "atouts": [
@@ -1176,7 +1176,7 @@
       { "alimentId": "romarin", "nom": "Romarin", "grammes": 1, "quantite": "au goût" },
       { "alimentId": "ail", "nom": "Ail", "grammes": 2, "quantite": "au goût" }
     ],
-    "macros": { "calories": 366, "proteines": 43.1, "glucides": 10.2, "sucres": 7.6, "fibres": 5.3, "lipides": 15.5, "graissesSaturees": 2.9 },
+    "macros": { "calories": 366, "proteines": 43.1, "glucides": 9.4, "sucres": 7.6, "fibres": 5.3, "lipides": 15.5, "graissesSaturees": 2.9 },
     "micros": { "sodium": 109, "potassium": 944, "calcium": 81, "fer": 3.7, "magnesium": 77, "folates": 77, "vitamineC": 99, "vitamineD": 0.1 },
     "allergenes": [],
     "atouts": [
@@ -1268,7 +1268,7 @@
       { "alimentId": "coriandre", "nom": "Coriandre", "grammes": 2, "quantite": "au goût" },
       { "alimentId": "cumin", "nom": "Cumin", "grammes": 1, "quantite": "au goût" }
     ],
-    "macros": { "calories": 282, "proteines": 36.8, "glucides": 9.3, "sucres": 6.2, "fibres": 4.4, "lipides": 10, "graissesSaturees": 4.2 },
+    "macros": { "calories": 282, "proteines": 36.8, "glucides": 9.1, "sucres": 6.2, "fibres": 4.4, "lipides": 10, "graissesSaturees": 4.2 },
     "micros": { "sodium": 167, "potassium": 1128, "calcium": 124, "fer": 5, "magnesium": 68, "folates": 134, "vitamineC": 102, "vitamineD": 0.2 },
     "allergenes": ["lait"],
     "atouts": [

@@ -24,7 +24,6 @@ export class AdminPlatsComponent {
 
   readonly chargement = this.platService.chargement;
   readonly erreur = this.platService.erreur;
-  readonly modifie = this.platService.modifie;
   readonly creneauLabels = CRENEAU_LABELS;
 
   readonly recherche = signal('');
@@ -66,6 +65,7 @@ export class AdminPlatsComponent {
   }
 
   supprimer(plat: Plat): void {
+    this.message.set(null);
     if (!this.platService.peutSupprimer(plat.id)) {
       this.message.set({
         type: 'warn',
@@ -76,15 +76,10 @@ export class AdminPlatsComponent {
     if (!confirm(`Supprimer « ${plat.nom} » du catalogue ? Cette action est définitive.`)) {
       return;
     }
-    this.platService.supprimer(plat.id);
-    this.message.set({ type: 'ok', texte: `« ${plat.nom} » a été supprimé.` });
-  }
-
-  reinitialiser(): void {
-    if (confirm('Annuler toutes les modifications et revenir au catalogue d\'origine ?')) {
-      this.platService.reinitialiser();
-      this.message.set({ type: 'ok', texte: 'Catalogue d\'origine rétabli.' });
-    }
+    this.platService.supprimer(plat.id).subscribe({
+      next: () => this.message.set({ type: 'ok', texte: `« ${plat.nom} » a été supprimé.` }),
+      error: (e: Error) => this.message.set({ type: 'warn', texte: e.message }),
+    });
   }
 
   trackById(_: number, plat: Plat): number {

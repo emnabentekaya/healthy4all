@@ -1,0 +1,66 @@
+"""/api/aliments: foods and their values per 100 g. Thin router: validate, call the service, answer."""
+
+from fastapi import APIRouter, Path, Query, status
+
+from app.database import SessionDep
+from app.schemas.aliment import AlimentIn, AlimentModifie, AlimentOut
+from app.schemas.commun import CategorieAliment, ErreurOut
+from app.services import aliments as service
+
+router = APIRouter(prefix="/aliments", tags=["Aliments"])
+
+ID = Path(description="Identifiant de l'aliment (ex. blanc-poulet).", examples=["blanc-poulet"])
+INTROUVABLE = {404: {"model": ErreurOut, "description": "Aliment introuvable."}}
+INVALIDE = {422: {"description": "Données invalides, ou un plat dépasserait 5 g de graisses saturées."}}
+
+
+@router.get("", summary="Lister les aliments", response_model=list[AlimentOut])
+def lister(
+    session: SessionDep,
+    categorie: CategorieAliment | None = Query(default=None, description="Ne garder qu'une catégorie."),
+) -> list[AlimentOut]:
+    """Tous les aliments, triés par nom, avec leurs valeurs pour 100 g et leurs familles « je n'aime pas »."""
+    return [AlimentOut.model_validate(a) for a in service.lister(session, categorie)]
+
+
+@router.get("/{aliment_id}", summary="Détail d'un aliment", response_model=AlimentOut, responses=INTROUVABLE)
+def obtenir(session: SessionDep, aliment_id: str = ID) -> AlimentOut:
+    """Un aliment par son identifiant."""
+    return AlimentOut.model_validate(service.obtenir(session, aliment_id))
+
+
+@router.post(
+    "",
+    summary="Ajouter un aliment",
+    response_model=AlimentOut,
+    status_code=status.HTTP_201_CREATED,
+    responses={409: {"model": ErreurOut, "description": "Un aliment porte déjà ce nom."}, **INVALIDE},
+)
+def creer(session: SessionDep, donnees: AlimentIn) -> AlimentOut:
+    """Crée un aliment. L'identifiant est fait à partir du nom et ne changera plus.
+    Les noms sont comparés sans majuscules ni accents."""
+    return AlimentOut.model_validate(service.creer(session, donnees))
+
+
+@router.put(
+    "/{aliment_id}",
+    summary="Modifier un aliment",
+    response_model=AlimentModifie,
+    responses={**INTROUVABLE, 409: {"model": ErreurOut, "description": "Un autre aliment porte déjà ce nom."}, **INVALIDE},
+)
+def modifier(session: SessionDep, donnees: AlimentIn, aliment_id: str = ID) -> AlimentModifie:
+    """Modifie un aliment. Les valeurs nutritionnelles des plats qui l'utilisent sont recalculées ;
+    la modification est refusée si l'un d'eux dépassait alors 5 g de graisses saturées."""
+    aliment, nombre = service.modifier(session, aliment_id, donnees)
+    return AlimentModifie(aliment=AlimentOut.model_validate(aliment), plats_recalcules=nombre)
+
+
+@router.delete(
+    "/{aliment_id}",
+    summary="Supprimer un aliment",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={**INTROUVABLE, 409: {"model": ErreurOut, "description": "L'aliment est encore utilisé par un plat."}},
+)
+def supprimer(session: SessionDep, aliment_id: str = ID) -> None:
+    """Supprime un aliment qu'aucune recette n'utilise."""
+    service.supprimer(session, aliment_id)
