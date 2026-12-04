@@ -86,3 +86,4 @@ The course requires: Angular app + our own REST API documented with Swagger UI +
 - After every change or decision, update CLAUDE.md and log the skills actually used in its "Skills used" table.
 - Explain technical choices as code is written: the student must justify every line at the defence.
 - One branch per task, named as in the plan; no direct commits to `master`.
+//fhdhb
