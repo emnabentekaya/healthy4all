@@ -1,0 +1,33 @@
+"""Settings of the API, read from environment variables.
+
+Nothing secret is written in the code: values come from the environment (set by Docker Compose)
+or, when running locally, from a `.env` file that git ignores. `.env.example` at the repo root
+lists every variable with a harmless default.
+"""
+
+from functools import lru_cache
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Parametres(BaseSettings):
+    """Every setting has a type: pydantic checks and converts the environment's text values."""
+
+    model_config = SettingsConfigDict(
+        # Root .env first (shared with Docker Compose), then backend/.env if any: the last one wins.
+        env_file=("../.env", ".env"),
+        env_file_encoding="utf-8",
+        extra="ignore",  # the root .env also holds variables for other services
+    )
+
+    titre: str = "Healthy for All API"
+    version: str = "0.1.0"
+    # Origins allowed to call the API from a browser (CORS), as a JSON list in the environment:
+    # CORS_ORIGINES=["http://localhost:4200"]
+    cors_origines: list[str] = ["http://localhost:4200"]
+
+
+@lru_cache
+def parametres() -> Parametres:
+    """Read once, then reused: also lets tests replace the settings with app.dependency_overrides."""
+    return Parametres()

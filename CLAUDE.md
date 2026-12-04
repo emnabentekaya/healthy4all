@@ -136,7 +136,7 @@ healthy-for-all/                 (repo root)
 
 ## Backend (decided 2026-12-02: FastAPI)
 
-Stack: **Python 3.12, FastAPI, SQLModel** (ORM + Pydantic models), **Alembic** (migrations), **PostgreSQL 16**, PyJWT (tokens), pwdlib with Argon2 (password hashing), pytest. Served by `uvicorn` on port 5000 in its container.
+Stack: **Python (3.14 locally; the planned Docker image says 3.12, to align), FastAPI, SQLModel** (ORM + Pydantic models), **Alembic** (migrations), **PostgreSQL 16**, PyJWT (tokens), pwdlib with Argon2 (password hashing), pytest. Served by `uvicorn` on port 5000 in its container.
 
 ```
 backend/
@@ -152,8 +152,15 @@ backend/
   alembic/         migrations
   seed.py          demo data (Tunisian dishes, an admin and a client account)
   tests/           pytest
+  pyproject.toml   pytest settings only
   requirements.txt · Dockerfile · .dockerignore
 ```
+
+Initialised 2026-12-04 (plan task 1.1, not committed yet): `.venv` (git-ignored), `requirements.txt` = full `pip freeze` with a header comment, `config.py` (`Parametres` via pydantic-settings, read from `../.env` then `.env`; `CORS_ORIGINES` as a JSON list, default `["http://localhost:4200"]`), `main.py` (`creer_application()`: title/description/version, `docs_url="/swagger"`, Swagger tags with descriptions, CORS limited to the configured origins and GET/POST/PUT/DELETE, all routers under an `/api` `APIRouter`), `GET /api/sante` (`routers/sante.py`, `schemas/sante.py` `SanteOut`), 4 pytest tests (health, Swagger + OpenAPI path, CORS allowed and refused). Root `.env.example` lists `CORS_ORIGINES` and, commented, the variables of tasks 1.2 and 1.4.
+
+- **Always run tools as `python -m …`** (`pip`, `fastapi`, `pytest`, `alembic`): Smart App Control blocks the `.exe` launchers pip creates, not `python.exe`. Compiled packages (pydantic-core, argon2, psycopg) load fine.
+- **`opentelemetry-*` pinned at 1.45.3**: FastAPI 0.165.1 (latest) requires `opentelemetry-api>=1.44` but 1.46.0 changed `get_logger`'s signature, so every request failed with a `TypeError`. Re-check before upgrading.
+- Run `fastapi dev` from `backend/`: from the repo root the reloader watches `frontend/node_modules` and the worker never starts. The `api` entry of `.claude/launch.json` uses `uvicorn --app-dir backend --reload-dir backend/app` for that reason.
 
 Rules:
 - Every endpoint is fully documented for Swagger: `summary`, docstring description, `Path`/`Query` parameter descriptions, `response_model`, `status_code`, and `responses={...}` for each error code it can return (400, 401, 403, 404, 422).

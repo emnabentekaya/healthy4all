@@ -19,6 +19,23 @@
         "frontend/dist/healthy-for-all/browser"
       ],
       "port": 4300
+    },
+    {
+      "name": "api",
+      "runtimeExecutable": "backend/.venv/Scripts/python.exe",
+      "runtimeArgs": [
+        "-m",
+        "uvicorn",
+        "app.main:app",
+        "--app-dir",
+        "backend",
+        "--reload",
+        "--reload-dir",
+        "backend/app",
+        "--port",
+        "5000"
+      ],
+      "port": 5000
     }
   ]
 }
