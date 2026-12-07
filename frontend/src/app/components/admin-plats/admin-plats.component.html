@@ -22,9 +22,6 @@
       <label for="recherche">Rechercher</label>
       <input id="recherche" class="input" type="search" placeholder="Nom, cuisine ou régime" [value]="recherche()" (input)="chercher($event)" />
     </div>
-    <button *ngIf="modifie()" type="button" class="btn btn-light" (click)="reinitialiser()">
-      Rétablir le catalogue d'origine
-    </button>
   </div>
 
   <p *ngIf="chargement()" class="hint">Chargement des plats…</p>

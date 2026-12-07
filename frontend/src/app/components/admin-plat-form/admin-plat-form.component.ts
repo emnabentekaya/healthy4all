@@ -96,6 +96,8 @@ export class AdminPlatFormComponent {
     : null;
   readonly plat = computed(() => (this.id === null ? undefined : this.platService.parId(this.id)));
   readonly erreurEnregistrement = signal<string | null>(null);
+  /** True while the API is saving: the button is disabled so the meal isn't sent twice. */
+  readonly envoi = signal(false);
 
   readonly form = this.fb.group({
     nom: ['', [
@@ -195,15 +197,20 @@ export class AdminPlatFormComponent {
       );
       return;
     }
-    try {
-      const saisie = this.versSaisie();
-      const plat = this.id === null ? this.platService.creer(saisie) : this.platService.modifier(this.id, saisie);
-      this.router.navigate(['/admin/plats'], {
-        queryParams: { ok: this.id === null ? 'cree' : 'modifie', nom: plat.nom },
-      });
-    } catch (e) {
-      this.erreurEnregistrement.set((e as Error).message);
-    }
+    this.envoi.set(true);
+    const saisie = this.versSaisie();
+    const requete = this.id === null ? this.platService.creer(saisie) : this.platService.modifier(this.id, saisie);
+    requete.subscribe({
+      next: (plat) =>
+        this.router.navigate(['/admin/plats'], {
+          queryParams: { ok: this.id === null ? 'cree' : 'modifie', nom: plat.nom },
+        }),
+      // The API's message (name taken, unknown food…), already in French thanks to erreurApiInterceptor.
+      error: (e: Error) => {
+        this.erreurEnregistrement.set(e.message);
+        this.envoi.set(false);
+      },
+    });
   }
 
   // ------------------------------------------------------------------ Form <-> meal

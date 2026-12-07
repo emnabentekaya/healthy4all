@@ -1,1 +1,7 @@
-"""SQLModel tables (database). Added with task 1.2: Aliment, Plat, PlatIngredient, Commande…"""
+"""SQLModel tables (database). Importing this package registers every table in SQLModel.metadata,
+which Alembic reads to generate migrations."""
+
+from app.models.aliment import Aliment
+from app.models.plat import Plat, PlatIngredient
+
+__all__ = ["Aliment", "Plat", "PlatIngredient"]

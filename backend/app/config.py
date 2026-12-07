@@ -25,6 +25,9 @@ class Parametres(BaseSettings):
     # Origins allowed to call the API from a browser (CORS), as a JSON list in the environment:
     # CORS_ORIGINES=["http://localhost:4200"]
     cors_origines: list[str] = ["http://localhost:4200"]
+    # Connection to the database, e.g. postgresql+psycopg://healthy:…@localhost:5432/healthy_for_all.
+    # No default on purpose: it holds a password, so it must come from the environment or .env.
+    database_url: str
 
 
 @lru_cache

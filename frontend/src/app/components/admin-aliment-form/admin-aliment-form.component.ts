@@ -25,8 +25,8 @@ const MICROS = MICROS_CLES.map((cle) => ({ cle, label: MICRO_LABELS[cle], unite:
 
 /**
  * Pages /admin/aliments/nouveau and /admin/aliments/:id/modifier.
- * Values are per 100 g, as weighed in recipes. Saving goes through PlatService.enregistrerAliment,
- * because changing a food recalculates the meals that use it.
+ * Values are per 100 g, as weighed in recipes. Saving goes through PlatService.enregistrerAliment:
+ * the API recalculates the meals that use the food, then the catalogue is read again.
  */
 @Component({
   selector: 'app-admin-aliment-form',
@@ -53,6 +53,8 @@ export class AdminAlimentFormComponent {
   /** Meals using the food: the admin sees what a change will recalculate. */
   readonly plats = computed(() => (this.id === null ? [] : this.platService.platsAvecAliment(this.id)));
   readonly erreurEnregistrement = signal<string | null>(null);
+  /** True while the API is saving: the button is disabled so the food isn't sent twice. */
+  readonly envoi = signal(false);
 
   readonly form = this.fb.group({
     nom: ['', [
@@ -103,14 +105,17 @@ export class AdminAlimentFormComponent {
       setTimeout(() => document.querySelector<HTMLElement>('form input.ng-invalid, form select.ng-invalid')?.focus());
       return;
     }
-    try {
-      const { aliment, platsRecalcules } = this.platService.enregistrerAliment(this.id, this.versSaisie());
-      this.router.navigate(['/admin/aliments'], {
-        queryParams: { ok: this.id === null ? 'cree' : 'modifie', nom: aliment.nom, plats: platsRecalcules },
-      });
-    } catch (e) {
-      this.erreurEnregistrement.set((e as Error).message);
-    }
+    this.envoi.set(true);
+    this.platService.enregistrerAliment(this.id, this.versSaisie()).subscribe({
+      next: ({ aliment, platsRecalcules }) =>
+        this.router.navigate(['/admin/aliments'], {
+          queryParams: { ok: this.id === null ? 'cree' : 'modifie', nom: aliment.nom, plats: platsRecalcules },
+        }),
+      error: (e: Error) => {
+        this.erreurEnregistrement.set(e.message);
+        this.envoi.set(false);
+      },
+    });
   }
 
   private remplir(al: Aliment): void {

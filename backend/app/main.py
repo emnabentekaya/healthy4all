@@ -4,14 +4,18 @@ Run locally from backend/ (Smart App Control blocks the .exe launchers, so go th
     python -m fastapi dev app/main.py --port 5000
 """
 
-from fastapi import APIRouter, FastAPI
+from fastapi import APIRouter, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app.config import parametres
-from app.routers import sante
+from app.routers import aliments, plats, sante
+from app.services.erreurs import ErreurMetier
 
 # Groups shown in Swagger UI, with a description each. A tag is added here with each new router.
 TAGS = [
+    {"name": "Plats", "description": "Le catalogue des repas. Les valeurs nutritionnelles sont calculées à partir des ingrédients."},
+    {"name": "Aliments", "description": "Les aliments dont les plats sont faits, avec leurs valeurs pour 100 g."},
     {"name": "Santé", "description": "État de l'API."},
 ]
 
@@ -42,8 +46,16 @@ def creer_application() -> FastAPI:
         allow_headers=["Authorization", "Content-Type"],
     )
 
+    # Services raise business errors (404 not found, 409 conflict, 422 rule broken) without
+    # knowing about HTTP; this turns each one into an answer {"detail": "message en français"}.
+    @application.exception_handler(ErreurMetier)
+    def erreur_metier(_: Request, erreur: ErreurMetier) -> JSONResponse:
+        return JSONResponse(status_code=erreur.statut, content={"detail": erreur.message})
+
     # Every route lives under /api, so Nginx can send /api/… to this container and the rest to Angular.
     api = APIRouter(prefix="/api")
+    api.include_router(plats.router)
+    api.include_router(aliments.router)
     api.include_router(sante.router)
     application.include_router(api)
     return application

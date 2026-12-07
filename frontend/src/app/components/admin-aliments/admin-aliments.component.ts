@@ -72,18 +72,14 @@ export class AdminAlimentsComponent {
 
   supprimer(al: Aliment): void {
     this.message.set(null);
-    if (this.nombrePlats(al)) {
-      try {
-        this.platService.supprimerAliment(al.id);
-      } catch (e) {
-        this.message.set({ type: 'warn', texte: `« ${al.nom} » : ${(e as Error).message}` });
-      }
+    // A food used in a recipe is sent without asking: the API refuses it (409) and names the meals.
+    if (!this.nombrePlats(al) && !confirm(`Supprimer « ${al.nom} » ? Cette action est définitive.`)) {
       return;
     }
-    if (confirm(`Supprimer « ${al.nom} » ? Cette action est définitive.`)) {
-      this.platService.supprimerAliment(al.id);
-      this.message.set({ type: 'ok', texte: `« ${al.nom} » a été supprimé.` });
-    }
+    this.platService.supprimerAliment(al.id).subscribe({
+      next: () => this.message.set({ type: 'ok', texte: `« ${al.nom} » a été supprimé.` }),
+      error: (e: Error) => this.message.set({ type: 'warn', texte: `« ${al.nom} » : ${e.message}` }),
+    });
   }
 
   trackById(_: number, al: Aliment): string {
