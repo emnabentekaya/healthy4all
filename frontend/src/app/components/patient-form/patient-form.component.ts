@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { DecimalPipe, NgFor, NgIf } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -25,10 +25,11 @@ import { AlimentsPickerComponent, GroupeAliments } from '../aliments-picker/alim
 type ChampNombre = FormControl<number | null>;
 
 /**
- * Pages /nutritionniste/patients/nouveau and /nutritionniste/patients/:id/modifier.
- * The nutritionist types the patient's measurements, diets, allergies and dislikes, then sets
- * the daily targets: "Proposer" fills them from the measurements (NutritionService), and every
- * number stays editable. Saving is PatientService's job.
+ * Pages /nutritionniste/patients/:id/prise-en-charge and /nutritionniste/patients/:id/modifier.
+ * The dietitian types the patient's measurements, diets, allergies and dislikes, then sets the
+ * daily targets: "Proposer" fills them from the measurements (NutritionService), and every number
+ * stays editable. Taking in charge = sending this file for a patient who asked for follow-up.
+ * The name is the patient's account: shown, not edited. Saving is PatientService's job.
  */
 @Component({
   selector: 'app-patient-form',
@@ -53,16 +54,24 @@ export class PatientFormComponent {
   readonly categorieLabels = CATEGORIE_IMC_LABELS;
   readonly groupesAliments: GroupeAliments[] = this.alimentService.famillesParCategorie();
 
-  /** null on …/nouveau, the patient's id on …/:id/modifier. */
-  readonly id: number | null = this.route.snapshot.paramMap.has('id')
-    ? Number(this.route.snapshot.paramMap.get('id'))
-    : null;
-  readonly patient: Patient | undefined = this.id === null ? undefined : this.patientService.parId(this.id);
+  /** The patient's account id (both routes). */
+  readonly id = Number(this.route.snapshot.paramMap.get('id'));
+  /** true on …/prise-en-charge (a request), false on …/modifier (a patient already followed). */
+  readonly priseEnCharge = this.route.snapshot.url.some((s) => s.path === 'prise-en-charge');
+  readonly charge = this.patientService.charge;
   readonly erreurEnregistrement = signal<string | null>(null);
+  readonly envoi = signal(false);
+
+  /** The request or the patient, once the lists have arrived from the API. */
+  private readonly personne = computed(() =>
+    this.priseEnCharge ? this.patientService.demandeParId(this.id) : this.patientService.parId(this.id),
+  );
+  readonly nomComplet = computed(() => {
+    const p = this.personne();
+    return p ? `${p.prenom} ${p.nom}` : '';
+  });
 
   readonly form = this.fb.group({
-    prenom: ['', [Validators.required, Validators.maxLength(40)]],
-    nom: ['', [Validators.required, Validators.maxLength(40)]],
     sexe: this.fb.control<Sexe>('femme', Validators.required),
     age: this.nombre(null, 16, 110),
     taille: this.nombre(null, 120, 230),
@@ -110,13 +119,23 @@ export class PatientFormComponent {
   readonly messageProposition = signal<string | null>(null);
 
   constructor() {
-    if (this.id !== null && !this.patient) {
-      this.router.navigate(['/nutritionniste']);
-      return;
-    }
-    if (this.patient) {
-      this.remplir(this.patient);
-    }
+    // The lists come from the API: wait for them, then leave if this person isn't there
+    // (another dietitian took the request, or not one of her patients), or fill in the file once.
+    let rempli = false;
+    effect(() => {
+      if (!this.charge() || rempli) {
+        return;
+      }
+      const p = this.personne();
+      if (!p) {
+        untracked(() => this.router.navigate(['/nutritionniste']));
+        return;
+      }
+      rempli = true;
+      if (!this.priseEnCharge) {
+        untracked(() => this.remplir(p as Patient));
+      }
+    });
   }
 
   get c() {
@@ -169,15 +188,21 @@ export class PatientFormComponent {
       );
       return;
     }
-    try {
-      const saisie = this.versSaisie();
-      const patient = this.id === null ? this.patientService.creer(saisie) : this.patientService.modifier(this.id, saisie);
-      this.router.navigate(['/nutritionniste/patients', patient.id], {
-        queryParams: { ok: this.id === null ? 'cree' : 'modifie' },
-      });
-    } catch (e) {
-      this.erreurEnregistrement.set((e as Error).message);
-    }
+    const saisie = this.versSaisie();
+    const requete = this.priseEnCharge
+      ? this.patientService.prendreEnCharge(this.id, saisie)
+      : this.patientService.modifier(this.id, saisie);
+    this.envoi.set(true);
+    requete.subscribe({
+      next: (patient) =>
+        this.router.navigate(['/nutritionniste/patients', patient.id], {
+          queryParams: { ok: this.priseEnCharge ? 'cree' : 'modifie' },
+        }),
+      error: (e: Error) => {
+        this.erreurEnregistrement.set(e.message);
+        this.envoi.set(false);
+      },
+    });
   }
 
   private regimesChoisis(): string[] {
@@ -187,8 +212,6 @@ export class PatientFormComponent {
 
   private remplir(p: Patient): void {
     this.form.setValue({
-      prenom: p.prenom,
-      nom: p.nom,
       sexe: p.sexe,
       age: p.age,
       taille: p.taille,
@@ -205,8 +228,6 @@ export class PatientFormComponent {
   private versSaisie(): PatientSaisie {
     const v = this.form.getRawValue();
     return {
-      prenom: v.prenom,
-      nom: v.nom,
       sexe: v.sexe,
       age: Number(v.age),
       taille: Number(v.taille),

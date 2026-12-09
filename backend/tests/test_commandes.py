@@ -75,7 +75,7 @@ def test_toutes_les_regles_sont_signalees(client, cliente, plats):
     reponse = client.post("/api/commandes", json=corps, headers=cliente)
     assert reponse.status_code == 422
     erreurs = " | ".join(reponse.json()["erreurs"])
-    for attendu in ("contient poisson", "pas adapté à ce régime", "pas servi à ce repas", "n'existe pas", "dépasse le budget"):
+    for attendu in ("contient poisson", "pas adapté au régime grossesse", "pas servi à ce repas", "n'existe pas", "dépasse le budget"):
         assert attendu in erreurs
 
 

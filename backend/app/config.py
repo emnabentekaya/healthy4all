@@ -39,6 +39,11 @@ class Parametres(BaseSettings):
     admin_mot_de_passe: str | None = None
     client_email: str | None = None
     client_mot_de_passe: str | None = None
+    # A validated dietitian, and a patient who asked to be followed (shown in her requests).
+    nutritionniste_email: str | None = None
+    nutritionniste_mot_de_passe: str | None = None
+    patient_email: str | None = None
+    patient_mot_de_passe: str | None = None
 
 
 @lru_cache

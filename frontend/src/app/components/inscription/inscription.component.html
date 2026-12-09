@@ -1,0 +1,124 @@
+<div class="container page inscription">
+  <span class="eyebrow">Mon compte</span>
+  <h1 class="page-title">Créer un compte</h1>
+
+  <div *ngIf="demandeEnvoyee(); else formulaire" class="panel" role="status">
+    <h2>Demande envoyée</h2>
+    <p>
+      Merci. Un administrateur va vérifier votre numéro professionnel. Vous pourrez vous connecter dès que votre
+      compte sera validé.
+    </p>
+    <a routerLink="/" class="btn btn-outline">Retour à l'accueil</a>
+  </div>
+
+  <ng-template #formulaire>
+    <div class="types" role="group" aria-label="Type de compte">
+      <button type="button" class="chip" [class.is-active]="type() === 'patient'" [attr.aria-pressed]="type() === 'patient'" (click)="choisirType('patient')">
+        Je suis patient·e
+      </button>
+      <button type="button" class="chip" [class.is-active]="type() === 'nutritionniste'" [attr.aria-pressed]="type() === 'nutritionniste'" (click)="choisirType('nutritionniste')">
+        Je suis diététicienne
+      </button>
+    </div>
+    <p class="hint">
+      {{ type() === 'patient'
+        ? 'Votre compte est utilisable tout de suite. Vous composez vos semaines, ou une diététicienne les compose pour vous.'
+        : 'Votre compte sera utilisable après vérification de votre numéro professionnel par un administrateur.' }}
+    </p>
+
+    <form class="panel" [formGroup]="form" (ngSubmit)="creer()" novalidate>
+      <p *ngIf="erreur()" class="notice notice-warn" role="alert">{{ erreur() }}</p>
+
+      <div class="ligne">
+        <div class="field">
+          <label for="prenom">Prénom</label>
+          <input id="prenom" class="input" autocomplete="given-name" formControlName="prenom"
+                 [attr.aria-invalid]="c.prenom.touched && c.prenom.invalid" aria-describedby="prenom-erreur" />
+          <span *ngIf="c.prenom.touched && c.prenom.invalid" id="prenom-erreur" class="field-error">Indiquez votre prénom.</span>
+        </div>
+        <div class="field">
+          <label for="nom">Nom</label>
+          <input id="nom" class="input" autocomplete="family-name" formControlName="nom"
+                 [attr.aria-invalid]="c.nom.touched && c.nom.invalid" aria-describedby="nom-erreur" />
+          <span *ngIf="c.nom.touched && c.nom.invalid" id="nom-erreur" class="field-error">Indiquez votre nom.</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="email">Adresse e-mail</label>
+        <input id="email" class="input" type="email" autocomplete="email" formControlName="email"
+               [attr.aria-invalid]="c.email.touched && c.email.invalid" aria-describedby="email-erreur" />
+        <span *ngIf="c.email.touched && c.email.invalid" id="email-erreur" class="field-error">
+          {{ c.email.hasError('required') ? 'Indiquez votre adresse e-mail.' : "Cette adresse e-mail n'est pas valide." }}
+        </span>
+      </div>
+
+      <div class="field">
+        <label for="mot-de-passe">Mot de passe</label>
+        <div class="mot-de-passe">
+          <input id="mot-de-passe" class="input" [type]="motDePasseVisible() ? 'text' : 'password'" autocomplete="new-password"
+                 formControlName="motDePasse" [attr.aria-invalid]="c.motDePasse.touched && c.motDePasse.invalid"
+                 aria-describedby="mot-de-passe-aide mot-de-passe-erreur" />
+          <button type="button" class="btn btn-outline" [attr.aria-pressed]="motDePasseVisible()"
+                  (click)="motDePasseVisible.set(!motDePasseVisible())">
+            {{ motDePasseVisible() ? 'Masquer' : 'Afficher' }}
+          </button>
+        </div>
+        <span id="mot-de-passe-aide" class="hint">8 caractères au moins.</span>
+        <span *ngIf="c.motDePasse.touched && c.motDePasse.invalid" id="mot-de-passe-erreur" class="field-error">
+          {{ c.motDePasse.hasError('required') ? 'Choisissez un mot de passe.' : 'Le mot de passe doit faire 8 caractères au moins.' }}
+        </span>
+      </div>
+
+      <div class="field">
+        <label for="confirmation">Confirmer le mot de passe</label>
+        <input id="confirmation" class="input" [type]="motDePasseVisible() ? 'text' : 'password'" autocomplete="new-password"
+               formControlName="confirmation"
+               [attr.aria-invalid]="c.confirmation.touched && (c.confirmation.invalid || form.hasError('motsDePasseDifferents'))"
+               aria-describedby="confirmation-erreur" />
+        <span *ngIf="c.confirmation.touched && (c.confirmation.invalid || form.hasError('motsDePasseDifferents'))"
+              id="confirmation-erreur" class="field-error">
+          {{ c.confirmation.hasError('required') ? 'Confirmez le mot de passe.' : 'Les deux mots de passe sont différents.' }}
+        </span>
+      </div>
+
+      <div class="field">
+        <label for="telephone">Téléphone{{ type() === 'patient' ? ' (facultatif)' : '' }}</label>
+        <input id="telephone" class="input" type="tel" autocomplete="tel" formControlName="telephone"
+               [attr.aria-invalid]="c.telephone.touched && c.telephone.invalid" aria-describedby="telephone-erreur" />
+        <span *ngIf="c.telephone.touched && c.telephone.invalid" id="telephone-erreur" class="field-error">
+          Indiquez un numéro de téléphone.
+        </span>
+      </div>
+
+      <div class="field">
+        <label for="adresse">{{ type() === 'patient' ? 'Adresse de livraison' : 'Adresse du cabinet' }} (facultatif)</label>
+        <input id="adresse" class="input" autocomplete="street-address" formControlName="adresse" />
+      </div>
+
+      <div *ngIf="type() === 'nutritionniste'" class="field">
+        <label for="numero">Numéro d'inscription professionnelle</label>
+        <input id="numero" class="input" formControlName="numeroProfessionnel"
+               [attr.aria-invalid]="c.numeroProfessionnel.touched && c.numeroProfessionnel.invalid"
+               aria-describedby="numero-aide numero-erreur" />
+        <span id="numero-aide" class="hint">Vérifié par l'administrateur avant la validation de votre compte.</span>
+        <span *ngIf="c.numeroProfessionnel.touched && c.numeroProfessionnel.invalid" id="numero-erreur" class="field-error">
+          Indiquez votre numéro professionnel.
+        </span>
+      </div>
+
+      <label *ngIf="type() === 'patient'" class="case">
+        <input type="checkbox" formControlName="souhaiteSuivi" />
+        <span>
+          <strong>Je souhaite être suivi·e par une diététicienne.</strong>
+          Elle composera mes semaines et ajustera les portions à mes objectifs. Sans suivi, je compose moi-même mes semaines.
+        </span>
+      </label>
+
+      <button type="submit" class="btn btn-primary btn-block" [disabled]="envoi()">
+        {{ envoi() ? 'Création…' : type() === 'patient' ? 'Créer mon compte' : 'Envoyer ma demande' }}
+      </button>
+      <p class="hint">Déjà un compte ? <a routerLink="/connexion">Se connecter</a></p>
+    </form>
+  </ng-template>
+</div>

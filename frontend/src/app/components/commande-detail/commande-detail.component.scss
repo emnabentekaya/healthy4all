@@ -82,8 +82,9 @@
 
   li {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
-    gap: 12px;
+    gap: 4px 12px;
     padding: 8px 0;
     border-top: 1px solid var(--border);
     font-size: 0.875rem;
@@ -95,6 +96,13 @@
     span {
       flex-shrink: 0;
       font-weight: 600;
+    }
+
+    // Patient's portions on a dietitian's week: on their own line under the meal.
+    .portions {
+      flex-basis: 100%;
+      font-size: 0.75rem;
+      color: var(--ink-muted);
     }
   }
 }

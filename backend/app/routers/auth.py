@@ -1,4 +1,5 @@
-"""/api/auth: sign up, log in, current account. Thin router: validate, call the service, answer."""
+"""/api/auth: sign up (patient or dietitian), log in, current account, follow-up request.
+Thin router: validate, call the service, answer."""
 
 from typing import Annotated
 
@@ -7,9 +8,10 @@ from fastapi.security import OAuth2PasswordRequestForm
 
 from app.config import parametres
 from app.database import SessionDep
-from app.schemas.auth import InscriptionIn, JetonOut, UtilisateurOut
+from app.models import StatutCompte
+from app.schemas.auth import InscriptionIn, InscriptionNutritionnisteIn, JetonOut, SuiviIn, UtilisateurOut
 from app.schemas.commun import ErreurOut
-from app.security import UtilisateurCourant, creer_jeton
+from app.security import UtilisateurCourant, creer_jeton, message_statut
 from app.services import utilisateurs as service
 
 router = APIRouter(prefix="/auth", tags=["Authentification"])
@@ -17,22 +19,40 @@ router = APIRouter(prefix="/auth", tags=["Authentification"])
 
 @router.post(
     "/inscription",
-    summary="Créer un compte client",
+    summary="Créer un compte patient",
     response_model=UtilisateurOut,
     status_code=status.HTTP_201_CREATED,
     responses={409: {"model": ErreurOut, "description": "Un compte existe déjà avec cet e-mail."}},
 )
 def inscription(session: SessionDep, donnees: InscriptionIn) -> UtilisateurOut:
-    """Crée un compte avec le rôle `client`. Le mot de passe est haché (Argon2) et n'est jamais renvoyé.
+    """Crée un compte patient (rôle `client`), utilisable tout de suite, sans validation.
+    Avec `souhaite_suivi: true`, le patient apparaît dans les demandes de suivi des diététiciennes ;
+    sinon il compose lui-même ses semaines. Le mot de passe est haché (Argon2) et n'est jamais renvoyé.
     Les comptes administrateurs ne se créent pas ici : ils viennent de `seed.py`."""
-    return UtilisateurOut.model_validate(service.inscrire(session, donnees))
+    return service.vers_out(session, service.inscrire(session, donnees))
+
+
+@router.post(
+    "/inscription-nutritionniste",
+    summary="Créer un compte diététicienne",
+    response_model=UtilisateurOut,
+    status_code=status.HTTP_201_CREATED,
+    responses={409: {"model": ErreurOut, "description": "Un compte existe déjà avec cet e-mail."}},
+)
+def inscription_nutritionniste(session: SessionDep, donnees: InscriptionNutritionnisteIn) -> UtilisateurOut:
+    """Crée un compte diététicienne au statut `en_attente`. La connexion est refusée (403) tant qu'un
+    administrateur n'a pas vérifié le numéro professionnel et validé le compte."""
+    return service.vers_out(session, service.inscrire_nutritionniste(session, donnees))
 
 
 @router.post(
     "/connexion",
     summary="Se connecter",
     response_model=JetonOut,
-    responses={401: {"model": ErreurOut, "description": "E-mail ou mot de passe incorrect."}},
+    responses={
+        401: {"model": ErreurOut, "description": "E-mail ou mot de passe incorrect."},
+        403: {"model": ErreurOut, "description": "Compte de diététicienne en attente de validation, ou refusé."},
+    },
 )
 def connexion(session: SessionDep, formulaire: Annotated[OAuth2PasswordRequestForm, Depends()]) -> JetonOut:
     """Formulaire OAuth2 (`application/x-www-form-urlencoded`) : `username` = l'e-mail, `password` = le mot de passe.
@@ -45,10 +65,13 @@ def connexion(session: SessionDep, formulaire: Annotated[OAuth2PasswordRequestFo
             detail="E-mail ou mot de passe incorrect.",
             headers={"WWW-Authenticate": "Bearer"},
         )
+    # Checked after the password, so the message only tells the account's owner about its status.
+    if utilisateur.statut != StatutCompte.ACTIF:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=message_statut(utilisateur))
     return JetonOut(
         access_token=creer_jeton(utilisateur),
         expire_dans=parametres().jwt_duree_minutes * 60,
-        utilisateur=UtilisateurOut.model_validate(utilisateur),
+        utilisateur=service.vers_out(session, utilisateur),
     )
 
 
@@ -58,6 +81,22 @@ def connexion(session: SessionDep, formulaire: Annotated[OAuth2PasswordRequestFo
     response_model=UtilisateurOut,
     responses={401: {"model": ErreurOut, "description": "Jeton absent, invalide ou expiré."}},
 )
-def moi(utilisateur: UtilisateurCourant) -> UtilisateurOut:
-    """Le compte correspondant au jeton envoyé."""
-    return UtilisateurOut.model_validate(utilisateur)
+def moi(session: SessionDep, utilisateur: UtilisateurCourant) -> UtilisateurOut:
+    """Le compte correspondant au jeton envoyé (avec, pour un patient suivi, le nom de sa diététicienne)."""
+    return service.vers_out(session, utilisateur)
+
+
+@router.put(
+    "/moi/suivi",
+    summary="Demander ou retirer un suivi par une diététicienne",
+    response_model=UtilisateurOut,
+    responses={
+        401: {"model": ErreurOut, "description": "Jeton absent, invalide ou expiré."},
+        403: {"model": ErreurOut, "description": "Le compte n'est pas un compte patient."},
+    },
+)
+def changer_suivi(session: SessionDep, utilisateur: UtilisateurCourant, donnees: SuiviIn) -> UtilisateurOut:
+    """`true` : le patient apparaît dans les demandes de suivi des diététiciennes.
+    `false` : la demande est retirée ; si une diététicienne le suivait, le suivi s'arrête, ses semaines
+    pas encore livrées sont annulées et le patient compose de nouveau lui-même ses semaines."""
+    return service.vers_out(session, service.changer_suivi(session, utilisateur, donnees.souhaite_suivi))

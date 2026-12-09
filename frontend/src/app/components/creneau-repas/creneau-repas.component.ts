@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { NgFor, NgIf } from '@angular/common';
+import { DecimalPipe, NgFor, NgIf } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { LigneAffichee } from '../../models/commande.model';
 import { Creneau, Plat } from '../../models/plat.model';
@@ -12,7 +12,7 @@ import { PrixPipe } from '../../pipes/prix.pipe';
  */
 @Component({
   selector: 'app-creneau-repas',
-  imports: [NgFor, NgIf, RouterLink, PrixPipe],
+  imports: [NgFor, NgIf, DecimalPipe, RouterLink, PrixPipe],
   templateUrl: './creneau-repas.component.html',
   styleUrl: './creneau-repas.component.scss',
 })

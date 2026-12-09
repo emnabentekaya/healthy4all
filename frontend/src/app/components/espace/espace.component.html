@@ -1,14 +1,49 @@
 <div class="container page">
   <span class="eyebrow">Mon espace</span>
-  <h1 class="page-title">Bonjour !</h1>
-  <p class="lead">Réglez votre profil une fois, puis composez vos semaines de repas.</p>
+  <h1 class="page-title">Bonjour{{ utilisateur() ? ' ' + utilisateur()!.prenom : '' }} !</h1>
+  <p *ngIf="!estSuivi()" class="lead">Réglez votre profil une fois, puis composez vos semaines de repas.</p>
+  <p *ngIf="estSuivi()" class="lead">Votre diététicienne compose vos semaines de repas ; vous les retrouvez ci-dessous.</p>
+
+  <p *ngIf="utilisateur() && !estClient()" class="notice" role="status">
+    Cet espace est celui des patients.
+    <a *ngIf="utilisateur()!.role === 'nutritionniste'" routerLink="/nutritionniste">Aller à l'espace diététicienne</a>
+    <a *ngIf="utilisateur()!.role === 'admin'" routerLink="/admin/plats">Aller à l'administration</a>
+  </p>
+  <p *ngIf="erreur()" class="notice notice-warn" role="alert">{{ erreur() }}</p>
+
+  <section *ngIf="estClient()" class="panel suivi" aria-labelledby="suivi-titre">
+    <h2 id="suivi-titre">Suivi diététique</h2>
+    <ng-container *ngIf="estSuivi(); else pasSuivi">
+      <p>
+        Vous êtes suivi·e par <strong>{{ utilisateur()!.nutritionnisteNom }}</strong>. Elle compose vos semaines selon
+        votre dossier (régimes, allergènes, objectifs) ; chaque semaine qu'elle enregistre est commandée pour vous.
+      </p>
+      <button type="button" class="btn btn-light" [disabled]="suiviEnvoi()" (click)="changerSuivi(false)">Arrêter le suivi</button>
+    </ng-container>
+    <ng-template #pasSuivi>
+      <ng-container *ngIf="utilisateur()!.souhaiteSuivi; else sansDemande">
+        <p>
+          Votre demande de suivi est envoyée. Dès qu'une diététicienne vous prendra en charge, elle composera vos
+          semaines. En attendant, vous pouvez composer les vôtres.
+        </p>
+        <button type="button" class="btn btn-light" [disabled]="suiviEnvoi()" (click)="changerSuivi(false)">Retirer ma demande</button>
+      </ng-container>
+      <ng-template #sansDemande>
+        <p>
+          Vous composez vous-même vos semaines. Vous pouvez aussi demander à être suivi·e par une diététicienne : elle
+          composera vos semaines et ajustera les portions à vos objectifs.
+        </p>
+        <button type="button" class="btn btn-outline" [disabled]="suiviEnvoi()" (click)="changerSuivi(true)">Demander un suivi</button>
+      </ng-template>
+    </ng-template>
+  </section>
 
   <p *ngIf="profilIncomplet() && !profilComplet()" class="notice notice-warn" role="alert">
     Choisissez votre régime et votre budget avant de composer votre semaine.
   </p>
 
-  <div class="layout">
-    <form class="panel" [formGroup]="form" (ngSubmit)="enregistrer()" novalidate>
+  <div class="layout" [class.seul]="estSuivi()">
+    <form *ngIf="!estSuivi()" class="panel" [formGroup]="form" (ngSubmit)="enregistrer()" novalidate>
       <h2>Mon profil</h2>
 
       <div class="field">
@@ -72,11 +107,21 @@
     <section class="panel commandes" aria-labelledby="commandes-titre">
       <div class="commandes-head">
         <h2 id="commandes-titre">Mes commandes</h2>
-        <a *ngIf="profilComplet()" routerLink="/composer" class="btn btn-accent">Composer ma semaine</a>
+        <a *ngIf="profilComplet() && estClient() && !estSuivi()" routerLink="/composer" class="btn btn-accent">Composer ma semaine</a>
       </div>
-      <p *ngIf="!profilComplet()" class="hint">Enregistrez votre profil pour composer votre première semaine.</p>
 
-      <p *ngIf="!commandes().length" class="vide">Aucune commande pour l'instant.</p>
+      <ng-container *ngIf="!utilisateur()">
+        <p>Connectez-vous pour commander vos semaines et retrouver vos commandes.</p>
+        <div class="actions">
+          <a routerLink="/connexion" [queryParams]="{ retour: '/espace' }" class="btn btn-primary">Se connecter</a>
+          <a routerLink="/inscription" class="btn btn-outline">Créer un compte</a>
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="estClient()">
+        <p *ngIf="!profilComplet() && !estSuivi()" class="hint">Enregistrez votre profil pour composer votre première semaine.</p>
+        <p *ngIf="!commandes().length" class="vide">Aucune commande pour l'instant.</p>
+      </ng-container>
 
       <ul class="liste">
         <li *ngFor="let c of commandes(); trackBy: trackById" class="commande">
@@ -85,9 +130,10 @@
             <span class="statut" [attr.data-statut]="c.statut">{{ statutLabels[c.statut] }}</span>
           </div>
           <p class="commande-info">
-            Commande n° {{ c.id }} · {{ c.regimeId | regimeNom }} · {{ nombrePlats(c) }} plats ·
-            <strong>{{ c.total | prix }}</strong>
+            Commande n° {{ c.id }} · {{ c.regimes[0] | regimeNom }}{{ c.regimes.length > 1 ? ' +' + (c.regimes.length - 1) : '' }}
+            · {{ nombrePlats(c) }} plats · <strong>{{ c.total | prix }}</strong>
           </p>
+          <p *ngIf="c.nutritionnisteId" class="hint">Composée par votre diététicienne</p>
           <div class="actions">
             <a [routerLink]="['/commandes', c.id]" class="btn btn-outline">Consulter</a>
             <a *ngIf="modifiable(c)" [routerLink]="['/commandes', c.id, 'modifier']" class="btn btn-outline">Modifier</a>

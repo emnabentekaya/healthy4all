@@ -35,6 +35,10 @@ services:
       ADMIN_MOT_DE_PASSE: ${ADMIN_MOT_DE_PASSE:-}
       CLIENT_EMAIL: ${CLIENT_EMAIL:-}
       CLIENT_MOT_DE_PASSE: ${CLIENT_MOT_DE_PASSE:-}
+      NUTRITIONNISTE_EMAIL: ${NUTRITIONNISTE_EMAIL:-}
+      NUTRITIONNISTE_MOT_DE_PASSE: ${NUTRITIONNISTE_MOT_DE_PASSE:-}
+      PATIENT_EMAIL: ${PATIENT_EMAIL:-}
+      PATIENT_MOT_DE_PASSE: ${PATIENT_MOT_DE_PASSE:-}
     volumes:
       # seed.py loads the foods and meals of the Angular app: one copy of the data.
       - ./frontend/public/data:/frontend/public/data:ro

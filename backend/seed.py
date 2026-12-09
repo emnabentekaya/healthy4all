@@ -4,8 +4,9 @@ Run from backend/, after the migrations:
     python -m alembic upgrade head
     python seed.py
 
-Then creates the demo accounts of .env (ADMIN_EMAIL / ADMIN_MOT_DE_PASSE, CLIENT_EMAIL /
-CLIENT_MOT_DE_PASSE) and one order for the demo client.
+Then creates the demo accounts of .env (ADMIN_…, CLIENT_…: a patient who composes her own weeks,
+NUTRITIONNISTE_…: a validated dietitian, PATIENT_…: a patient waiting for a dietitian) and one order
+for the demo client.
 
 Safe to run again: a table that already has rows is left alone, an existing account is kept. Meals keep the ids of plats.json,
 because orders and nutritionist plans saved in browsers point to them. Each meal goes through
@@ -86,22 +87,30 @@ def ecarts_avec_le_fichier(session: Session) -> list[str]:
     return ecarts
 
 
-def creer_compte(session: Session, role: Role, prenom: str, nom: str) -> Utilisateur | None:
-    """The admin or client account of .env, through the same service as POST /api/auth/inscription
-    (so the password is hashed the same way). Skipped when the e-mail or password is missing."""
+def creer_compte(
+    session: Session, cle: str, role: Role, prenom: str, nom: str, souhaite_suivi: bool = False
+) -> Utilisateur | None:
+    """The account `<cle>_EMAIL` / `<cle>_MOT_DE_PASSE` of .env, through the sign-up service of the API
+    (so the password is hashed the same way). Skipped when the e-mail or password is missing.
+    The demo dietitian is validated straight away (in real use, an admin does it)."""
     p = parametres()
-    email = p.admin_email if role == Role.ADMIN else p.client_email
-    mot_de_passe = p.admin_mot_de_passe if role == Role.ADMIN else p.client_mot_de_passe
+    email = getattr(p, f"{cle}_email")
+    mot_de_passe = getattr(p, f"{cle}_mot_de_passe")
     if not email or not mot_de_passe:
-        print(f"Compte {role} : e-mail ou mot de passe absent de .env, ignoré.")
+        print(f"Compte {cle} : e-mail ou mot de passe absent de .env, ignoré.")
         return None
     existant = session.exec(select(Utilisateur).where(Utilisateur.email == email.lower())).first()
     if existant:
         return existant
-    compte = service_utilisateurs.inscrire(
-        session, InscriptionIn(email=email, mot_de_passe=mot_de_passe, prenom=prenom, nom=nom, adresse="Tunis"), role
+    donnees = InscriptionIn(
+        email=email, mot_de_passe=mot_de_passe, prenom=prenom, nom=nom, adresse="Tunis", souhaite_suivi=souhaite_suivi
     )
-    print(f"Compte {role} créé : {compte.email}")
+    compte = service_utilisateurs.inscrire(session, donnees, role)
+    if role == Role.NUTRITIONNISTE:
+        compte.numero_professionnel = "DT-DEMO-0001"
+        session.add(compte)
+        session.commit()
+    print(f"Compte {cle} créé : {compte.email}")
     return compte
 
 
@@ -127,7 +136,9 @@ if __name__ == "__main__":
         print(f"{resultat['aliments']} aliments et {resultat['plats']} plats ajoutés.")
         ecarts = ecarts_avec_le_fichier(session)
         print("Valeurs identiques à plats.json." if not ecarts else f"Valeurs différentes : {', '.join(ecarts)}")
-        creer_compte(session, Role.ADMIN, "Admin", "Healthy for All")
-        client = creer_compte(session, Role.CLIENT, "Salma", "Ben Salah")
+        creer_compte(session, "admin", Role.ADMIN, "Admin", "Healthy for All")
+        client = creer_compte(session, "client", Role.CLIENT, "Salma", "Ben Salah")
+        creer_compte(session, "nutritionniste", Role.NUTRITIONNISTE, "Nadia", "Trabelsi")
+        creer_compte(session, "patient", Role.CLIENT, "Amel", "Gharbi", souhaite_suivi=True)
         if client:
             commande_demo(session, client)

@@ -4,13 +4,20 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
-import { Utilisateur } from '../../models/auth.model';
+import { Role, Utilisateur } from '../../models/auth.model';
+
+/** Where each role lands after logging in. */
+const ACCUEIL: Record<Role, string> = {
+  admin: '/admin/plats',
+  nutritionniste: '/nutritionniste',
+  client: '/espace',
+};
 import { AuthService } from '../../services/auth.service';
 
 /**
  * Login page. Reached from the header, or sent here by adminGuard / the token interceptor with
- * `?retour=/admin/plats` (page to go back to), `?role=admin` (a client tried an admin page)
- * or `?expiree=1` (the session ran out).
+ * `?retour=/admin/plats` (page to go back to), `?role=admin` / `?role=nutritionniste` (someone with
+ * another role tried that space), `?expiree=1` (the session ran out) or `?inscrit=1` (just signed up).
  */
 @Component({
   selector: 'app-connexion',
@@ -27,9 +34,8 @@ export class ConnexionComponent {
 
   private readonly parametres = toSignal(this.route.queryParamMap, { initialValue: this.route.snapshot.queryParamMap });
   readonly expiree = toSignal(this.route.queryParamMap.pipe(map((p) => p.has('expiree'))), { initialValue: false });
-  readonly adminDemande = toSignal(this.route.queryParamMap.pipe(map((p) => p.get('role') === 'admin')), {
-    initialValue: false,
-  });
+  readonly roleDemande = toSignal(this.route.queryParamMap.pipe(map((p) => p.get('role'))), { initialValue: null });
+  readonly inscrit = toSignal(this.route.queryParamMap.pipe(map((p) => p.has('inscrit'))), { initialValue: false });
 
   readonly form = inject(FormBuilder).nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
@@ -75,15 +81,17 @@ export class ConnexionComponent {
 
   /**
    * Back to the page asked for, if it is one of ours (starts with a single "/": never an outside
-   * address put in the link). An admin page is only worth it for an admin; otherwise the
-   * natural home of the role.
+   * address put in the link) and the role may open it; otherwise the natural home of the role.
    */
   private destination(utilisateur: Utilisateur): string {
     const retour = this.parametres().get('retour');
     const interne = !!retour && retour.startsWith('/') && !retour.startsWith('//');
-    if (interne && (utilisateur.role === 'admin' || !retour.startsWith('/admin'))) {
+    const reserve =
+      (retour?.startsWith('/admin') && utilisateur.role !== 'admin') ||
+      (retour?.startsWith('/nutritionniste') && utilisateur.role !== 'nutritionniste');
+    if (interne && !reserve) {
       return retour;
     }
-    return utilisateur.role === 'admin' ? '/admin/plats' : '/espace';
+    return ACCUEIL[utilisateur.role];
   }
 }

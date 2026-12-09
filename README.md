@@ -44,9 +44,31 @@ Puis, à chaque fois :
 docker compose up --build
 ```
 
-Au démarrage, l'API applique les migrations, charge les aliments et les plats, et crée deux comptes de démo
-(`ADMIN_EMAIL` / `ADMIN_MOT_DE_PASSE` et `CLIENT_EMAIL` / `CLIENT_MOT_DE_PASSE` de `.env`).
+Au démarrage, l'API applique les migrations, charge les aliments et les plats, et crée quatre comptes de démo,
+avec l'e-mail et le mot de passe de `.env` :
+
+| Compte | Variables de `.env` | Ce qu'il montre |
+|---|---|---|
+| Administrateur | `ADMIN_EMAIL` / `ADMIN_MOT_DE_PASSE` | Plats, aliments, validation des diététiciennes (`/admin/nutritionnistes`) |
+| Patient autonome | `CLIENT_EMAIL` / `CLIENT_MOT_DE_PASSE` | Compose et commande lui-même ses semaines, selon son budget |
+| Patient qui demande un suivi | `PATIENT_EMAIL` / `PATIENT_MOT_DE_PASSE` | Apparaît dans les « Demandes de suivi » des diététiciennes |
+| Diététicienne (déjà validée) | `NUTRITIONNISTE_EMAIL` / `NUTRITIONNISTE_MOT_DE_PASSE` | Prend en charge des patients et compose leurs semaines (`/nutritionniste`) |
+
+Un patient crée son compte sur `/inscription` et peut s'en servir tout de suite ; une diététicienne aussi, mais
+son compte attend qu'un administrateur l'ait validé.
+Les données restent dans le volume `db-data` d'un lancement à l'autre ; un redémarrage n'ajoute rien en double.
 Lancer l'API sans Docker : voir [backend/README.md](backend/README.md).
+
+Commandes utiles :
+
+```bash
+docker compose ps              # état des services
+docker compose logs -f api     # journaux de l'API
+docker compose down            # arrêter (les données sont conservées)
+```
+
+Si `docker compose up` s'arrête sur « Copiez .env.example en .env », il manque une variable dans `.env`
+(par exemple `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`) : la recopier depuis `.env.example`.
 
 ## URL d'accès
 
@@ -106,7 +128,12 @@ pgAdmin (installé avec PostgreSQL) ou l'onglet *Database* de PhpStorm fonctionn
 
 ## Documentation de l'API
 
-Capture de Swagger UI : à venir.
+La documentation OpenAPI est servie par l'API : Swagger UI sur http://localhost:5000/swagger,
+le fichier OpenAPI brut sur http://localhost:5000/openapi.json. Chaque route décrit ses paramètres,
+son corps de requête et ses codes de réponse. Les routes marquées d'un cadenas demandent un jeton :
+bouton **Authorize**, puis l'e-mail et le mot de passe d'un compte de démo.
+
+![Swagger UI de l'API Healthy for All : routes d'authentification, commandes, plats, aliments et santé](docs/swagger-ui.png)
 
 ## Suivi du projet
 

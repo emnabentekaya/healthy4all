@@ -17,6 +17,10 @@ INTROUVABLE = {404: {"model": ErreurOut, "description": "Commande introuvable (o
 REGLES = {422: {"model": ErreurOut, "description": "Données invalides, ou règles non respectées : la liste `erreurs` donne chaque problème (budget, régime, allergène, créneau, plat inconnu)."}}
 
 
+# A patient followed by a dietitian doesn't order, and can't change the weeks she composed.
+SUIVI = {403: {"model": ErreurOut, "description": "Patient suivi par une diététicienne : c'est elle qui compose et modifie ses semaines."}}
+
+
 def conflit(description: str) -> dict:
     return {409: {"model": ErreurOut, "description": description}}
 
@@ -39,7 +43,7 @@ def obtenir(session: SessionDep, utilisateur: UtilisateurCourant, commande_id: i
 
 
 @router.post("", summary="Commander une semaine", response_model=CommandeOut, status_code=status.HTTP_201_CREATED,
-             responses={**NON_CONNECTE, **REGLES})
+             responses={**NON_CONNECTE, **SUIVI, **REGLES})
 def creer(session: SessionDep, utilisateur: UtilisateurCourant, donnees: CommandeIn) -> CommandeOut:
     """Crée la commande de la semaine prochaine (du lundi au dimanche), au statut `validee`.
     Le serveur prend le prix de chaque plat dans le catalogue, calcule le total et vérifie toutes les règles :
@@ -49,7 +53,7 @@ def creer(session: SessionDep, utilisateur: UtilisateurCourant, donnees: Command
 
 
 @router.put("/{commande_id}", summary="Modifier une commande", response_model=CommandeOut,
-            responses={**NON_CONNECTE, **INTROUVABLE, **conflit("La commande est livrée ou annulée."), **REGLES})
+            responses={**NON_CONNECTE, **SUIVI, **INTROUVABLE, **conflit("La commande est livrée ou annulée."), **REGLES})
 def modifier(session: SessionDep, utilisateur: UtilisateurCourant, donnees: CommandeIn, commande_id: int = ID) -> CommandeOut:
     """Remplace le contenu d'une commande encore `validee`, avec les mêmes règles qu'à la création.
     Un plat déjà présent garde le prix auquel il avait été commandé."""
@@ -57,7 +61,7 @@ def modifier(session: SessionDep, utilisateur: UtilisateurCourant, donnees: Comm
 
 
 @router.post("/{commande_id}/annulation", summary="Annuler une commande", response_model=CommandeOut,
-             responses={**NON_CONNECTE, **INTROUVABLE, **conflit("Seule une commande `validee` peut être annulée.")})
+             responses={**NON_CONNECTE, **SUIVI, **INTROUVABLE, **conflit("Seule une commande `validee` peut être annulée.")})
 def annuler(session: SessionDep, utilisateur: UtilisateurCourant, commande_id: int = ID) -> CommandeOut:
     """Passe la commande au statut `annulee`. Elle reste visible et peut ensuite être supprimée."""
     return CommandeOut.model_validate(service.annuler(session, utilisateur, commande_id))

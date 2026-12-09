@@ -293,7 +293,7 @@ button {
   transform: none;
 }
 
-/* Order status badge */
+/* Status badge (orders, dietitian accounts) */
 .statut {
   padding: 3px 10px;
   border-radius: 999px;
@@ -302,9 +302,16 @@ button {
   background: var(--tag-chronic-bg);
   color: var(--tag-chronic-fg);
 
-  &[data-statut='annulee'] {
+  &[data-statut='annulee'],
+  &[data-statut='refuse'] {
     background: #eef0ee;
     color: var(--ink-soft);
+  }
+
+  /* Dietitian account waiting for validation. #8a4b00 on #fdf1df: contrast 6.1:1. */
+  &[data-statut='en_attente'] {
+    background: #fdf1df;
+    color: #8a4b00;
   }
 }
 

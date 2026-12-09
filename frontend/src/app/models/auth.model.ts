@@ -1,5 +1,8 @@
-/** Same roles as the API (`app/models/utilisateur.py`). */
-export type Role = 'client' | 'admin';
+/** Same roles as the API (`app/models/utilisateur.py`). A client is also called a patient. */
+export type Role = 'client' | 'nutritionniste' | 'admin';
+
+/** en_attente / refuse: a dietitian not (yet) validated by an administrator. */
+export type StatutCompte = 'actif' | 'en_attente' | 'refuse';
 
 /** An account as the API returns it (without the password hash). */
 export interface Utilisateur {
@@ -10,7 +13,37 @@ export interface Utilisateur {
   telephone: string | null;
   adresse: string | null;
   role: Role;
+  statut: StatutCompte;
+  /** Dietitians: professional registration number, checked by the admin. */
+  numeroProfessionnel: string | null;
+  /** Patients: asked to be followed by a dietitian. */
+  souhaiteSuivi: boolean;
+  /** Patients: the dietitian who follows them (she composes their weeks), null otherwise. */
+  nutritionnisteId: number | null;
+  nutritionnisteNom: string | null;
   creeLe: string;
+}
+
+/** Body of POST /api/auth/inscription (patient, active at once). */
+export interface InscriptionPatient {
+  email: string;
+  motDePasse: string;
+  nom: string;
+  prenom: string;
+  telephone: string | null;
+  adresse: string | null;
+  souhaiteSuivi: boolean;
+}
+
+/** Body of POST /api/auth/inscription-nutritionniste (waits for an admin's validation). */
+export interface InscriptionNutritionniste {
+  email: string;
+  motDePasse: string;
+  nom: string;
+  prenom: string;
+  telephone: string;
+  adresse: string | null;
+  numeroProfessionnel: string;
 }
 
 /** Answer of POST /api/auth/connexion (keys already converted to camelCase by casseInterceptor). */
@@ -29,3 +62,9 @@ export interface Session {
   expireLe: number;
   utilisateur: Utilisateur;
 }
+
+export const STATUT_COMPTE_LABELS: Record<StatutCompte, string> = {
+  actif: 'Validée',
+  en_attente: 'En attente',
+  refuse: 'Refusée',
+};

@@ -3,11 +3,29 @@
   color: var(--ink-soft);
 }
 
+.suivi {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 24px;
+
+  h2,
+  p {
+    margin: 0;
+  }
+}
+
 .layout {
   display: grid;
   grid-template-columns: 380px minmax(0, 1fr);
   gap: 24px;
   align-items: start;
+}
+
+// Followed patient: no profile form, the orders take the whole width.
+.layout.seul {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .allergenes,

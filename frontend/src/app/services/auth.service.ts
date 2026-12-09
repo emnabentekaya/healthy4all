@@ -1,8 +1,14 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { Observable, map, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { JetonReponse, Session, Utilisateur } from '../models/auth.model';
+import {
+  InscriptionNutritionniste,
+  InscriptionPatient,
+  JetonReponse,
+  Session,
+  Utilisateur,
+} from '../models/auth.model';
 import { StockageService } from './stockage.service';
 
 /**
@@ -22,6 +28,10 @@ export class AuthService {
   readonly utilisateur = computed(() => this._session()?.utilisateur ?? null);
   readonly connecte = computed(() => this._session() !== null);
   readonly estAdmin = computed(() => this.utilisateur()?.role === 'admin');
+  readonly estNutritionniste = computed(() => this.utilisateur()?.role === 'nutritionniste');
+  readonly estClient = computed(() => this.utilisateur()?.role === 'client');
+  /** A patient followed by a dietitian: she composes their weeks, they don't order themselves. */
+  readonly estSuivi = computed(() => this.utilisateur()?.nutritionnisteId != null);
 
   constructor() {
     effect(() => {
@@ -55,6 +65,31 @@ export class AuthService {
     );
   }
 
+  /** Patient sign-up; the account is active at once, so the caller can log in right after. */
+  inscription(donnees: InscriptionPatient): Observable<Utilisateur> {
+    return this.http.post<Utilisateur>(`${this.url}/inscription`, donnees);
+  }
+
+  /** Dietitian sign-up: the account waits for an administrator before it can log in. */
+  inscriptionNutritionniste(donnees: InscriptionNutritionniste): Observable<Utilisateur> {
+    return this.http.post<Utilisateur>(`${this.url}/inscription-nutritionniste`, donnees);
+  }
+
+  /**
+   * Reloads the account from the API (GET /auth/moi). A dietitian may have taken the patient in
+   * charge since they logged in: the session would otherwise keep the old state until next login.
+   */
+  rafraichir(): Observable<Utilisateur> {
+    return this.http.get<Utilisateur>(`${this.url}/moi`).pipe(tap((u) => this.remplacerUtilisateur(u)));
+  }
+
+  /** A patient asks for a dietitian (true) or withdraws (false, which also ends a follow-up). */
+  changerSuivi(souhaiteSuivi: boolean): Observable<Utilisateur> {
+    return this.http
+      .put<Utilisateur>(`${this.url}/moi/suivi`, { souhaiteSuivi })
+      .pipe(tap((u) => this.remplacerUtilisateur(u)));
+  }
+
   deconnexion(): void {
     this._session.set(null);
   }
@@ -73,6 +108,10 @@ export class AuthService {
       return null;
     }
     return session.jeton;
+  }
+
+  private remplacerUtilisateur(utilisateur: Utilisateur): void {
+    this._session.update((session) => (session ? { ...session, utilisateur } : session));
   }
 
   private sessionEnregistree(): Session | null {

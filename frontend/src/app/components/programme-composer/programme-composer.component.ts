@@ -1,8 +1,9 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { DatePipe, DecimalPipe, NgFor, NgIf } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CRENEAUX, CRENEAU_LABELS, CRENEAU_MOMENT, ComposantAjustable, Creneau, Plat } from '../../models/plat.model';
 import { StatutJour } from '../../models/programme.model';
+import { ErreurApi } from '../../interceptors/erreur-api.interceptor';
 import { PatientService } from '../../services/patient.service';
 import { Composant, LigneProgrammeAffichee, PlanPatientService, lundisAVenir } from '../../services/plan-patient.service';
 import { PlatService } from '../../services/plat.service';
@@ -13,8 +14,9 @@ import { PortionStepperComponent } from '../portion-stepper/portion-stepper.comp
 
 /**
  * Pages /nutritionniste/patients/:id/programmes/nouveau and …/programmes/:programmeId.
- * The nutritionist picks meals per day and slot, adjusts the main protein and carb of each one,
+ * The dietitian picks meals per day and slot, adjusts the main protein and carb of each one,
  * and sees the day against the patient's targets. The week and its rules are in PlanPatientService.
+ * Saving orders the week for the patient (the API checks the rules again).
  */
 @Component({
   selector: 'app-programme-composer',
@@ -79,15 +81,43 @@ export class ProgrammeComposerComponent {
   readonly apportsDuJour = computed(() => this.plan.apportsParJour()[this.jourActif()]);
   readonly platsDuJour = computed(() => this.plan.lignes().filter((l) => l.jour === this.jourActif()).length);
 
+  /** false until the patient and their weeks have arrived from the API. */
+  readonly pret = signal(false);
+  readonly envoi = signal(false);
+  /** Problems listed by the API when it refuses the week. */
+  readonly erreursApi = signal<string[]>([]);
+
   constructor() {
     const patientId = Number(this.route.snapshot.paramMap.get('id'));
     const programmeId = this.route.snapshot.paramMap.get('programmeId');
-    const programme = programmeId === null ? undefined : this.programmeService.parId(Number(programmeId));
-    if (!this.patientService.parId(patientId) || (programmeId !== null && programme?.patientId !== patientId)) {
-      this.router.navigate(['/nutritionniste']);
-      return;
-    }
-    this.plan.ouvrir(patientId, programme);
+    // Wait for the patients, then load this patient's weeks (to know the taken Mondays and,
+    // when editing, the week itself) before opening the plan.
+    let ouvert = false;
+    effect(() => {
+      if (!this.patientService.charge() || ouvert) {
+        return;
+      }
+      ouvert = true;
+      untracked(() => {
+        if (!this.patientService.parId(patientId)) {
+          this.router.navigate(['/nutritionniste']);
+          return;
+        }
+        this.programmeService.charger(patientId).subscribe({
+          next: () => {
+            const programme = programmeId === null ? undefined : this.programmeService.parId(Number(programmeId));
+            // Only a week not delivered yet can change.
+            if (programmeId !== null && programme?.statut !== 'validee') {
+              this.router.navigate(['/nutritionniste/patients', patientId]);
+              return;
+            }
+            this.plan.ouvrir(patientId, programme);
+            this.pret.set(true);
+          },
+          error: () => this.router.navigate(['/nutritionniste/patients', patientId]),
+        });
+      });
+    });
   }
 
   /** "2026-12-07" → Date in local time. */
@@ -186,10 +216,18 @@ export class ProgrammeComposerComponent {
 
   enregistrer(): void {
     const patientId = this.patient()?.id;
+    this.erreursApi.set([]);
     try {
-      this.plan.enregistrer();
-      this.router.navigate(['/nutritionniste/patients', patientId], { queryParams: { ok: 'programme' } });
+      this.envoi.set(true);
+      this.plan.enregistrer().subscribe({
+        next: () => this.router.navigate(['/nutritionniste/patients', patientId], { queryParams: { ok: 'programme' } }),
+        error: (e: Error) => {
+          this.erreursApi.set(e instanceof ErreurApi && e.erreurs.length ? e.erreurs : [e.message]);
+          this.envoi.set(false);
+        },
+      });
     } catch (e) {
+      this.envoi.set(false);
       this.message.set({ type: 'warn', texte: (e as Error).message });
     }
   }

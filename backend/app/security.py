@@ -1,7 +1,8 @@
 """Password hashing, JWT tokens and the dependencies that protect routes by role.
 
-A route asks for `utilisateur: UtilisateurCourant` (any logged-in user) or `_: AdminCourant`
-(administrators only); FastAPI runs the check before the route and answers 401 or 403 itself.
+A route asks for `utilisateur: UtilisateurCourant` (any logged-in user), `NutritionnisteCourant`
+(validated dietitians) or `AdminCourant` (administrators); FastAPI runs the check before the route
+and answers 401 or 403 itself.
 """
 
 from datetime import datetime, timedelta, timezone
@@ -14,7 +15,7 @@ from pwdlib import PasswordHash
 
 from app.config import parametres
 from app.database import SessionDep
-from app.models import Role, Utilisateur
+from app.models import Role, StatutCompte, Utilisateur
 
 # Argon2id with pwdlib's recommended settings: slow on purpose and salted, so a stolen hash
 # can't be reversed with precomputed tables.
@@ -59,7 +60,17 @@ def utilisateur_courant(jeton: Annotated[str, Depends(schema_oauth2)], session: 
         raise refus
     if utilisateur is None:
         raise refus
+    # A dietitian put back on hold or refused after logging in loses access at once.
+    if utilisateur.statut != StatutCompte.ACTIF:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=message_statut(utilisateur))
     return utilisateur
+
+
+def message_statut(utilisateur: Utilisateur) -> str:
+    """Why an account that isn't active can't be used (shown on the login page)."""
+    if utilisateur.statut == StatutCompte.EN_ATTENTE:
+        return "Votre compte de diététicienne est en attente de validation par un administrateur."
+    return "Votre demande de compte de diététicienne a été refusée. Contactez-nous pour en savoir plus."
 
 
 def exiger_admin(utilisateur: Annotated[Utilisateur, Depends(utilisateur_courant)]) -> Utilisateur:
@@ -69,5 +80,13 @@ def exiger_admin(utilisateur: Annotated[Utilisateur, Depends(utilisateur_courant
     return utilisateur
 
 
+def exiger_nutritionniste(utilisateur: Annotated[Utilisateur, Depends(utilisateur_courant)]) -> Utilisateur:
+    """403 if the logged-in user is not a dietitian (validation is already checked above)."""
+    if utilisateur.role != Role.NUTRITIONNISTE:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Action réservée aux diététiciennes.")
+    return utilisateur
+
+
 UtilisateurCourant = Annotated[Utilisateur, Depends(utilisateur_courant)]
 AdminCourant = Annotated[Utilisateur, Depends(exiger_admin)]
+NutritionnisteCourant = Annotated[Utilisateur, Depends(exiger_nutritionniste)]

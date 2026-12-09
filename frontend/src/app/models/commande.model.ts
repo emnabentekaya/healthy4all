@@ -1,9 +1,9 @@
 import { Creneau, Plat } from './plat.model';
 
 /**
- * validee: placed, the client can still change or cancel it.
- * livree: delivered (set by the back office later), read-only.
- * annulee: cancelled by the client, read-only, can be deleted.
+ * validee: placed, the client (or the patient's dietitian) can still change or cancel it.
+ * livree: delivered (set by an administrator), read-only.
+ * annulee: cancelled, read-only, can be deleted.
  */
 export type StatutCommande = 'validee' | 'livree' | 'annulee';
 
@@ -16,13 +16,22 @@ export interface LigneCommande {
   /** Price when the line was added, so a later price change doesn't alter a placed order. */
   prixUnitaire: number;
   quantite: number;
+  /** Name when ordered (from the API), still shown if the meal leaves the catalogue. */
+  nomPlat?: string;
+  /** Dietitian's weeks: grams of the main protein / main carb for this patient (null = standard). */
+  proteine?: number | null;
+  glucide?: number | null;
 }
 
 export interface Commande {
   id: number;
-  regimeId: string;
-  /** Budget the order was checked against. */
-  budget: number;
+  /** The dietitian who composed this week; null when the client composed it. */
+  nutritionnisteId: number | null;
+  /** Diets checked: the one the client chose, or every diet of the patient's file. */
+  regimes: string[];
+  /** Budget the order was checked against; null for a dietitian's week (no budget). */
+  budget: number | null;
+  allergenesExclus: string[];
   /** Monday of the delivered week, ISO date (YYYY-MM-DD). */
   semaineDu: string;
   statut: StatutCommande;
@@ -38,6 +47,8 @@ export interface LigneAffichee {
   plat: Plat;
   quantite: number;
   prixUnitaire: number;
+  proteine?: number | null;
+  glucide?: number | null;
 }
 
 export const JOURS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];

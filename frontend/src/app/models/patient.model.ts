@@ -10,11 +10,27 @@ export interface Objectifs {
   lipides: number;
 }
 
-/** A person followed by the nutritionist. */
-export interface Patient {
+/**
+ * A patient who asked for follow-up and that no dietitian has taken yet: only their account.
+ * id is the id of their account.
+ */
+export interface DemandeSuivi {
   id: number;
   prenom: string;
   nom: string;
+  email: string;
+  telephone: string | null;
+  adresse: string | null;
+  /** ISO date-time of the sign-up. */
+  inscritLe: string;
+}
+
+/**
+ * A patient followed by the logged-in dietitian: their account (name, contact: the patient's own)
+ * and the file the dietitian filled in when taking them in charge. Flat on purpose, so pages read
+ * patient.regimes or patient.objectifs directly; PatientService builds it from the API's answer.
+ */
+export interface Patient extends DemandeSuivi {
   sexe: Sexe;
   age: number;
   /** Height in cm. */
@@ -31,13 +47,13 @@ export interface Patient {
   /** Ids of disliked foods (see AlimentService): not offered when composing. */
   alimentsExclus: string[];
   objectifs: Objectifs;
-  /** ISO date-times. */
+  /** ISO date-times of the file (taken in charge, last change). */
   creeLe: string;
   modifieLe: string | null;
 }
 
-/** What the nutritionist fills in: id and dates are set by PatientService. */
-export type PatientSaisie = Omit<Patient, 'id' | 'creeLe' | 'modifieLe'>;
+/** What the dietitian fills in: the file only (the name and contact belong to the patient's account). */
+export type PatientSaisie = Omit<Patient, keyof DemandeSuivi | 'creeLe' | 'modifieLe'>;
 
 export const SEXE_LABELS: Record<Sexe, string> = {
   femme: 'Femme',

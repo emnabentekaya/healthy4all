@@ -1,15 +1,23 @@
 <div class="container page" *ngIf="patient() as p">
   <a routerLink="/nutritionniste" class="back">← Mes patients</a>
-  <span class="eyebrow">Fiche patient</span>
+  <span class="eyebrow">Dossier patient</span>
   <div class="head">
-    <h1 class="page-title">{{ p.prenom }} {{ p.nom }}</h1>
+    <div>
+      <h1 class="page-title">{{ p.prenom }} {{ p.nom }}</h1>
+      <p class="meta">
+        {{ p.email }}<ng-container *ngIf="p.telephone"> · {{ p.telephone }}</ng-container>
+        <ng-container *ngIf="p.adresse"> · {{ p.adresse }}</ng-container>
+        · suivi·e depuis le {{ p.creeLe | date: 'd MMMM y' }}
+      </p>
+    </div>
     <div class="actions">
-      <a [routerLink]="['/nutritionniste/patients', p.id, 'modifier']" class="btn btn-outline">Modifier la fiche</a>
-      <button type="button" class="btn btn-light" (click)="supprimerPatient()">Supprimer</button>
+      <a [routerLink]="['/nutritionniste/patients', p.id, 'modifier']" class="btn btn-outline">Modifier le dossier</a>
+      <button type="button" class="btn btn-light" (click)="terminerSuivi()">Arrêter le suivi</button>
     </div>
   </div>
 
   <p *ngIf="message" class="notice notice-ok" role="status">{{ message }}</p>
+  <p *ngIf="erreur()" class="notice notice-warn" role="alert">{{ erreur() }}</p>
 
   <div class="grille">
     <section class="panel" aria-labelledby="profil-titre">
@@ -40,24 +48,26 @@
 
   <section class="panel programmes" aria-labelledby="programmes-titre">
     <div class="programmes-head">
-      <h2 id="programmes-titre">Programmes de la semaine</h2>
+      <h2 id="programmes-titre">Semaines composées</h2>
       <a [routerLink]="['/nutritionniste/patients', p.id, 'programmes', 'nouveau']" class="btn btn-accent">Composer une semaine</a>
     </div>
-    <p *ngIf="!programmes().length" class="vide">Aucun programme pour l'instant.</p>
+    <p class="hint">Chaque semaine enregistrée est commandée pour le patient. Vous pouvez la modifier jusqu'à sa livraison.</p>
+    <p *ngIf="!programmes().length" class="vide">Aucune semaine pour l'instant.</p>
     <ul *ngIf="programmes().length" class="liste">
       <li *ngFor="let item of programmes(); trackBy: trackByProgramme">
         <div>
           <strong>Semaine du {{ date(item.programme.semaineDu) | date: 'd MMMM y' }}</strong>
+          <span class="statut" [attr.data-statut]="item.programme.statut">{{ statutLabels[item.programme.statut] }}</span>
           <p class="meta">
             {{ item.plats }} plat{{ item.plats > 1 ? 's' : '' }} ·
-            {{ item.joursDansLaCible }}/7 jours dans les objectifs
+            {{ item.joursDansLaCible }}/7 jours dans les objectifs · {{ item.programme.total | prix }}
           </p>
         </div>
         <div class="actions">
-          <a [routerLink]="['/nutritionniste/patients', p.id, 'programmes', item.programme.id]" class="btn btn-outline"
-            [attr.aria-label]="'Ouvrir le programme de la semaine du ' + (date(item.programme.semaineDu) | date: 'd MMMM')">Ouvrir</a>
-          <button type="button" class="btn btn-light" (click)="supprimerProgramme(item.programme)"
-            [attr.aria-label]="'Supprimer le programme de la semaine du ' + (date(item.programme.semaineDu) | date: 'd MMMM')">Supprimer</button>
+          <a *ngIf="item.programme.statut === 'validee'" [routerLink]="['/nutritionniste/patients', p.id, 'programmes', item.programme.id]" class="btn btn-outline"
+            [attr.aria-label]="'Modifier la semaine du ' + (date(item.programme.semaineDu) | date: 'd MMMM')">Modifier</a>
+          <button *ngIf="item.programme.statut !== 'livree'" type="button" class="btn btn-light" (click)="supprimerProgramme(item.programme)"
+            [attr.aria-label]="'Supprimer la semaine du ' + (date(item.programme.semaineDu) | date: 'd MMMM')">Supprimer</button>
         </div>
       </li>
     </ul>

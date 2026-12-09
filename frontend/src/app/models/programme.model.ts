@@ -1,3 +1,4 @@
+import { StatutCommande } from './commande.model';
 import { Creneau } from './plat.model';
 
 /**
@@ -15,13 +16,19 @@ export interface LigneProgramme {
   glucide: number | null;
 }
 
-/** A weekly meal plan composed by the nutritionist for one patient. */
+/**
+ * A weekly meal plan composed by the dietitian for one patient. Saving it orders it for the patient:
+ * on the API it is an order (/api/patients/:id/programmes), with a status and a total.
+ */
 export interface Programme {
   id: number;
   patientId: number;
   /** Monday of the week, ISO date (YYYY-MM-DD). One plan per patient and week. */
   semaineDu: string;
   lignes: LigneProgramme[];
+  statut: StatutCommande;
+  /** Catalogue price of the meals, calculated by the API (no budget for a dietitian's week). */
+  total: number;
   creeLe: string;
   modifieLe: string | null;
 }

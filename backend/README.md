@@ -6,7 +6,7 @@ Le plan des tâches est dans la phase 1 du [plan d'exécution](../docs/plan-exec
 ## Prérequis
 
 - Python 3.12 ou plus récent (développé avec Python 3.14).
-- Plus tard : Docker Desktop, pour PostgreSQL et le lancement complet (`docker compose up --build`).
+- Ou Docker Desktop, pour PostgreSQL et le lancement complet (`docker compose up --build`, depuis la racine du dépôt).
 
 ## Installation (une seule fois)
 
@@ -90,16 +90,33 @@ python -m pytest
 | POST · PUT · DELETE | `/api/plats` · `/api/plats/{id}` | **Admin** : créer, modifier, supprimer un plat (valeurs **calculées** par l'API ; suppression refusée si le plat est dans une commande à livrer) |
 | GET | `/api/aliments` (`?categorie=`) · `/api/aliments/{id}` | Aliments et valeurs pour 100 g |
 | POST · PUT · DELETE | `/api/aliments` · `/api/aliments/{id}` | **Admin** : gérer les aliments ; modifier recalcule les plats concernés |
-| POST | `/api/auth/inscription` | Créer un compte client (mot de passe haché avec Argon2) |
-| POST | `/api/auth/connexion` | Formulaire OAuth2 (`username` = e-mail, `password`) → jeton JWT |
-| GET | `/api/auth/moi` | **Connecté** : mon compte |
-| GET · POST | `/api/commandes` (`?statut=`) | **Connecté** : mes commandes (admin : toutes) · commander la semaine prochaine |
+| POST | `/api/auth/inscription` | Créer un compte patient, actif tout de suite (mot de passe haché avec Argon2), avec ou sans demande de suivi |
+| POST | `/api/auth/inscription-nutritionniste` | Créer un compte diététicienne (téléphone et numéro professionnel requis), **en attente** de validation |
+| POST | `/api/auth/connexion` | Formulaire OAuth2 (`username` = e-mail, `password`) → jeton JWT ; 403 si le compte est en attente ou refusé |
+| GET | `/api/auth/moi` | **Connecté** : mon compte (avec le nom de ma diététicienne si je suis suivi·e) |
+| PUT | `/api/auth/moi/suivi` | **Patient** : demander un suivi, ou y renoncer (renoncer arrête un suivi en cours) |
+| GET | `/api/nutritionnistes` (`?statut=`) | **Admin** : comptes de diététiciennes, en attente d'abord |
+| POST | `/api/nutritionnistes/{id}/validation` · `/refus` | **Admin** : valider ou refuser (un refus arrête le suivi de ses patients) |
+| GET | `/api/patients/demandes` | **Diététicienne** : patients qui demandent un suivi et que personne n'a pris |
+| GET | `/api/patients` · `/api/patients/{id}` | **Diététicienne** : mes patients, avec leur dossier |
+| POST | `/api/patients/{id}/prise-en-charge` | **Diététicienne** : prendre en charge un patient en remplissant son dossier (409 si déjà pris) |
+| PUT | `/api/patients/{id}/dossier` | **Diététicienne** : modifier le dossier (mesures, régimes, allergènes, objectifs) |
+| POST | `/api/patients/{id}/fin-de-suivi` | **Diététicienne** : arrêter le suivi (les semaines pas encore livrées sont annulées) |
+| GET · POST | `/api/patients/{id}/programmes` | **Diététicienne** : commandes du patient · composer et commander une semaine pour lui |
+| GET · PUT · DELETE | `/api/patients/{id}/programmes/{commande_id}` | **Diététicienne** : une semaine · la modifier (si `validee`) · la supprimer (si pas livrée) |
+| GET · POST | `/api/commandes` (`?statut=`) | **Connecté** : mes commandes (admin : toutes) · commander la semaine prochaine (403 pour un patient suivi : sa diététicienne commande pour lui) |
 | GET · PUT · DELETE | `/api/commandes/{id}` | **Connecté** : détail · modifier (si `validee`) · supprimer (si `annulee`) |
 | POST | `/api/commandes/{id}/annulation` · `/livraison` | Annuler (client) · marquer livrée (**admin**) |
 | GET | `/api/sante` | L'API répond |
 
 Les routes **Connecté** et **Admin** attendent l'en-tête `Authorization: Bearer <jeton>`. Dans Swagger UI :
-bouton **Authorize**, puis l'e-mail et le mot de passe d'un compte de démo (`ADMIN_…` / `CLIENT_…` dans `.env`).
+bouton **Authorize**, puis l'e-mail et le mot de passe d'un compte de démo (`ADMIN_…`, `CLIENT_…`, `PATIENT_…`
+ou `NUTRITIONNISTE_…` dans `.env`).
+
+Une semaine composée par une diététicienne est une commande comme les autres (avec `nutritionniste_id`, sans
+budget, et les grammes de la protéine et du féculent principaux de chaque plat) : mêmes règles de régimes et
+d'allergènes (ceux du dossier), une seule commande par patient et par semaine, portions entre la moitié et le double
+du standard. Le patient la voit mais ne peut ni la modifier ni l'annuler.
 
 Règles d'une commande, vérifiées par le serveur même si Angular les vérifie aussi : au moins un plat ; chaque plat
 existe, est servi à ce repas, convient au régime et ne contient aucun allergène exclu ; le total, **calculé par le
@@ -107,7 +124,7 @@ serveur** à partir du catalogue (jamais envoyé par le client), ne dépasse pas
 son prix si on modifie la commande. Une commande `validee` peut être modifiée ou annulée ; `livree` et `annulee`
 sont en lecture seule ; seule une commande `annulee` peut être supprimée.
 
-Codes d'erreur : 401 non connecté, 403 réservé aux administrateurs, 404 introuvable (y compris la commande d'un
+Codes d'erreur : 401 non connecté, 403 réservé à un autre rôle (ou compte pas encore validé, patient suivi qui veut commander), 404 introuvable (y compris la commande d'un
 autre client), 409 conflit (nom déjà pris, aliment encore utilisé, statut de commande), 422 données invalides
 ou règle métier (aliment inconnu, plus de 5 g de graisses saturées, règles d'une commande). Le corps est
 `{"detail": "message en français"}`, avec en plus `"erreurs": [...]` quand plusieurs règles sont enfreintes à la fois.

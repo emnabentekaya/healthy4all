@@ -5,9 +5,13 @@
   <p *ngIf="expiree()" class="notice notice-warn" role="alert">
     Votre session a expiré. Reconnectez-vous pour continuer.
   </p>
-  <p *ngIf="adminDemande() && !expiree()" class="notice notice-warn" role="alert">
+  <p *ngIf="roleDemande() === 'admin' && !expiree()" class="notice notice-warn" role="alert">
     Cette page est réservée aux administrateurs. Connectez-vous avec un compte administrateur.
   </p>
+  <p *ngIf="roleDemande() === 'nutritionniste' && !expiree()" class="notice notice-warn" role="alert">
+    Cet espace est réservé aux diététiciennes. Connectez-vous avec un compte diététicienne validé.
+  </p>
+  <p *ngIf="inscrit()" class="notice notice-ok" role="status">Compte créé. Vous pouvez vous connecter.</p>
 
   <div *ngIf="utilisateur() as compte; else formulaire" class="panel">
     <p>
@@ -15,7 +19,8 @@
     </p>
     <div class="actions">
       <a *ngIf="compte.role === 'admin'" routerLink="/admin/plats" class="btn btn-primary">Administration</a>
-      <a *ngIf="compte.role !== 'admin'" routerLink="/espace" class="btn btn-primary">Mon espace</a>
+      <a *ngIf="compte.role === 'nutritionniste'" routerLink="/nutritionniste" class="btn btn-primary">Mes patients</a>
+      <a *ngIf="compte.role === 'client'" routerLink="/espace" class="btn btn-primary">Mon espace</a>
       <button type="button" class="btn btn-outline" (click)="seDeconnecter()">Se déconnecter</button>
     </div>
   </div>
@@ -69,6 +74,7 @@
       <button type="submit" class="btn btn-primary btn-block" [disabled]="envoi()">
         {{ envoi() ? 'Connexion…' : 'Se connecter' }}
       </button>
+      <p class="hint inscription">Pas encore de compte ? <a routerLink="/inscription">Créer un compte</a></p>
     </form>
   </ng-template>
 </div>

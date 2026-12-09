@@ -3,12 +3,13 @@ import { HomeComponent } from './components/home/home.component';
 import { CatalogueComponent } from './components/catalogue/catalogue.component';
 import { PlatDetailComponent } from './components/plat-detail/plat-detail.component';
 import { EspaceComponent } from './components/espace/espace.component';
-import { ComposerComponent } from './components/composer/composer.component';
-import { CommandeDetailComponent } from './components/commande-detail/commande-detail.component';
 import { AdminPlatsComponent } from './components/admin-plats/admin-plats.component';
 import { AdminPlatFormComponent } from './components/admin-plat-form/admin-plat-form.component';
 import { profilCompletGuard } from './guards/profil-complet.guard';
 import { adminGuard } from './guards/admin.guard';
+import { connecteGuard } from './guards/connecte.guard';
+import { nutritionnisteGuard } from './guards/nutritionniste.guard';
+import { patientAutonomeGuard } from './guards/patient-autonome.guard';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent, title: 'Healthy for All · Des repas qui soignent' },
@@ -20,19 +21,32 @@ export const routes: Routes = [
     loadComponent: () => import('./components/connexion/connexion.component').then((m) => m.ConnexionComponent),
     title: 'Connexion · Healthy for All',
   },
+  {
+    // Sign-up: a patient (active at once) or a dietitian (waits for an administrator).
+    path: 'inscription',
+    loadComponent: () => import('./components/inscription/inscription.component').then((m) => m.InscriptionComponent),
+    title: 'Créer un compte · Healthy for All',
+  },
   { path: 'espace', component: EspaceComponent, title: 'Mon espace · Healthy for All' },
   {
     path: 'composer',
-    component: ComposerComponent,
-    canActivate: [profilCompletGuard],
+    // Lazy: only logged-in patients open it, so visitors don't download it.
+    loadComponent: () => import('./components/composer/composer.component').then((m) => m.ComposerComponent),
+    canActivate: [connecteGuard, patientAutonomeGuard, profilCompletGuard],
     title: 'Composer ma semaine · Healthy for All',
   },
-  { path: 'commandes/:id', component: CommandeDetailComponent, title: 'Ma commande · Healthy for All' },
+  {
+    path: 'commandes/:id',
+    loadComponent: () => import('./components/commande-detail/commande-detail.component').then((m) => m.CommandeDetailComponent),
+    canActivate: [connecteGuard],
+    title: 'Ma commande · Healthy for All',
+  },
   {
     // Same page as /composer, pre-filled with the order.
     path: 'commandes/:id/modifier',
-    component: ComposerComponent,
-    canActivate: [profilCompletGuard],
+    // Lazy: only logged-in patients open it, so visitors don't download it.
+    loadComponent: () => import('./components/composer/composer.component').then((m) => m.ComposerComponent),
+    canActivate: [connecteGuard, patientAutonomeGuard, profilCompletGuard],
     title: 'Modifier ma commande · Healthy for All',
   },
   // Admin: meal CRUD, for administrators only (adminGuard sends everyone else to /connexion).
@@ -65,39 +79,53 @@ export const routes: Routes = [
     loadComponent: () => import('./components/admin-aliment-form/admin-aliment-form.component').then((m) => m.AdminAlimentFormComponent),
     title: 'Modifier un aliment · Healthy for All',
   },
-  // Nutritionist space, loaded on demand (loadComponent): clients never download it.
-  // Open to everyone until login exists; a role guard will protect it (task 5.3).
+  // Admin: dietitian accounts waiting for validation.
+  {
+    path: 'admin/nutritionnistes',
+    canActivate: [adminGuard],
+    loadComponent: () => import('./components/admin-nutritionnistes/admin-nutritionnistes.component').then((m) => m.AdminNutritionnistesComponent),
+    title: 'Diététiciennes · Healthy for All',
+  },
+  // Dietitian space, loaded on demand (loadComponent): patients never download it.
+  // Validated dietitians only (nutritionnisteGuard on each route).
   {
     path: 'nutritionniste',
+    canActivate: [nutritionnisteGuard],
     loadComponent: () => import('./components/nutritionniste/nutritionniste.component').then((m) => m.NutritionnisteComponent),
     title: 'Mes patients · Healthy for All',
   },
   {
-    path: 'nutritionniste/patients/nouveau',
+    // Taking a patient who asked for follow-up in charge = filling in their file (same form).
+    path: 'nutritionniste/patients/:id/prise-en-charge',
+    canActivate: [nutritionnisteGuard],
     loadComponent: () => import('./components/patient-form/patient-form.component').then((m) => m.PatientFormComponent),
-    title: 'Nouveau patient · Healthy for All',
+    title: 'Prendre en charge · Healthy for All',
   },
   // Route parameter: the patient's id.
   {
     path: 'nutritionniste/patients/:id',
+    canActivate: [nutritionnisteGuard],
     loadComponent: () => import('./components/patient-detail/patient-detail.component').then((m) => m.PatientDetailComponent),
-    title: 'Fiche patient · Healthy for All',
+    title: 'Dossier patient · Healthy for All',
   },
   {
     path: 'nutritionniste/patients/:id/modifier',
+    canActivate: [nutritionnisteGuard],
     loadComponent: () => import('./components/patient-form/patient-form.component').then((m) => m.PatientFormComponent),
-    title: 'Modifier un patient · Healthy for All',
+    title: 'Modifier le dossier · Healthy for All',
   },
   {
     path: 'nutritionniste/patients/:id/programmes/nouveau',
+    canActivate: [nutritionnisteGuard],
     loadComponent: () => import('./components/programme-composer/programme-composer.component').then((m) => m.ProgrammeComposerComponent),
     title: 'Composer une semaine · Healthy for All',
   },
   {
     // Two route parameters: the patient and the plan.
     path: 'nutritionniste/patients/:id/programmes/:programmeId',
+    canActivate: [nutritionnisteGuard],
     loadComponent: () => import('./components/programme-composer/programme-composer.component').then((m) => m.ProgrammeComposerComponent),
-    title: 'Programme de la semaine · Healthy for All',
+    title: 'Modifier une semaine · Healthy for All',
   },
   { path: '**', redirectTo: '' },
 ];

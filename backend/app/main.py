@@ -9,14 +9,18 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.config import parametres
-from app.routers import aliments, auth, commandes, plats, sante
+from app.routers import aliments, auth, commandes, nutritionnistes, patients, plats, sante
 from app.services.erreurs import ErreurMetier
 
 # Groups shown in Swagger UI, with a description each. A tag is added here with each new router.
 TAGS = [
-    {"name": "Authentification", "description": "Inscription, connexion (jeton JWT), compte connecté. "
+    {"name": "Authentification", "description": "Inscription d'un patient ou d'une diététicienne, connexion (jeton JWT), compte connecté, demande de suivi. "
      "Pour tester les routes protégées : **Authorize**, puis l'e-mail et le mot de passe d'un compte."},
-    {"name": "Commandes", "description": "Les semaines commandées par les clients, vérifiées par le serveur (régime, allergènes, budget)."},
+    {"name": "Commandes", "description": "Les semaines commandées par les clients, vérifiées par le serveur (régime, allergènes, budget). "
+     "Un patient suivi par une diététicienne ne commande pas lui-même : il voit ici les semaines qu'elle a composées."},
+    {"name": "Patients", "description": "Espace diététicienne : demandes de suivi, prise en charge, dossiers, et semaines composées "
+     "pour chaque patient (chaque semaine enregistrée est une commande)."},
+    {"name": "Diététiciennes", "description": "Administration : valider ou refuser les comptes de diététiciennes."},
     {"name": "Plats", "description": "Le catalogue des repas. Les valeurs nutritionnelles sont calculées à partir des ingrédients."},
     {"name": "Aliments", "description": "Les aliments dont les plats sont faits, avec leurs valeurs pour 100 g."},
     {"name": "Santé", "description": "État de l'API."},
@@ -32,7 +36,7 @@ def creer_application() -> FastAPI:
         description=(
             "API REST de Healthy for All : repas thérapeutiques livrés chaque semaine "
             "(diabète de type 1 et 2, grossesse, post-partum, ménopause). "
-            "Plats, aliments, commandes, patients et programmes."
+            "Comptes (patients, diététiciennes), plats, aliments, commandes et suivi des patients par une diététicienne."
         ),
         docs_url="/swagger",  # Swagger UI, required by the course
         redoc_url="/redoc",
@@ -64,6 +68,8 @@ def creer_application() -> FastAPI:
     api.include_router(auth.router)
     api.include_router(plats.router)
     api.include_router(commandes.router)
+    api.include_router(patients.router)
+    api.include_router(nutritionnistes.router)
     api.include_router(aliments.router)
     api.include_router(sante.router)
     application.include_router(api)

@@ -92,3 +92,14 @@ def cliente(client, session):
 @pytest.fixture
 def autre_cliente(client, session):
     return _entete(client, session, "amel@test.tn", Role.CLIENT)
+
+
+@pytest.fixture
+def nutritionniste(client, session):
+    """A dietitian already validated (created directly with the active status)."""
+    return _entete(client, session, "nadia@test.tn", Role.NUTRITIONNISTE)
+
+
+@pytest.fixture
+def autre_nutritionniste(client, session):
+    return _entete(client, session, "rim@test.tn", Role.NUTRITIONNISTE)
