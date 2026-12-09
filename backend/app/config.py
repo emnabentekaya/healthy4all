@@ -29,6 +29,17 @@ class Parametres(BaseSettings):
     # No default on purpose: it holds a password, so it must come from the environment or .env.
     database_url: str
 
+    # Signs the login tokens (JWT). No default either: a known secret would let anyone forge a token.
+    jwt_secret: str
+    jwt_algorithme: str = "HS256"
+    jwt_duree_minutes: int = 120
+
+    # Demo accounts created by seed.py; an account is skipped when its e-mail or password is missing.
+    admin_email: str | None = None
+    admin_mot_de_passe: str | None = None
+    client_email: str | None = None
+    client_mot_de_passe: str | None = None
+
 
 @lru_cache
 def parametres() -> Parametres:

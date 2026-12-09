@@ -46,14 +46,14 @@ Diet rules and budget checks are core business logic: they live in services (and
 
 ### Admin meal management (decided 2026-12-03, plan task 5.4, front only; ingredients reworked 2026-12-04)
 
-- `/admin/plats` lists every meal (search on name, cuisine or diet) with Voir / Modifier / Supprimer and "+ Ajouter un plat". `/admin/plats/nouveau` and `/admin/plats/:id/modifier` share `AdminPlatFormComponent` (admin URLs use the id; public URLs keep the slug). Reached from the footer link "Espace administrateur". **Not protected yet**: `adminGuard` comes with login (task 5.3).
+- `/admin/plats` lists every meal (search on name, cuisine or diet) with Voir / Modifier / Supprimer and "+ Ajouter un plat". `/admin/plats/nouveau` and `/admin/plats/:id/modifier` share `AdminPlatFormComponent` (admin URLs use the id; public URLs keep the slug). Reached from the footer link "Espace administrateur". Protected by `adminGuard` since 2026-12-09 (see Login below).
 - `PlatService` owns the CRUD through the API (`creer`, `modifier`, `supprimer` return Observables and update the `plats` signal with the answer), plus `nomDisponible` and `peutSupprimer`. The old localStorage copy (`hfa.plats`) and the "Rétablir le catalogue d'origine" button were removed on 2026-12-04 (re-run the seed on an empty database instead). Before that:  Once the admin changes anything, the whole catalogue is saved in `localStorage` (`hfa.plats`) and read from there instead of `plats.json`; "Rétablir le catalogue d'origine" clears it. With the API, these methods become `POST/PUT/DELETE /api/plats`.
 - Rules: the slug is generated from the name at creation and **never changes** (it is the public URL); names are unique ignoring case, accents and œ/æ; a meal in a `validee` order can't be deleted; orders keep their `prixUnitaire`, so a price change only affects new orders.
 - Reactive form with checkbox `FormArray`s (créneaux, régimes, allergènes) and growable `FormArray`s: ingredient lines (`FormGroup` of food `<select>` grouped by category with `<optgroup>`, grams, display name pre-filled from the food, optional measure, role) and atouts. Nutrition is a read-only live preview (`toSignal` on the lines + `AlimentService.calculer`), with the sum of the ingredients' grams as a hint for the portion weight. Custom validators: `auMoinsUnValidator` (at least one box ticked), `nomUniqueValidator` and `nutrimentsValidator` (both take a function, so they stay service-free), `rolesUniquesValidator`. On an invalid submit, every error shows and focus moves to the first wrong field. Allergens are still ticked by hand (deriving them from the foods is a possible next step).
 
 ### Admin food management (decided 2026-12-04, front only)
 
-- `/admin/aliments` lists every food (search on name, filter by category, kcal and P/G/L per 100 g, "dans N plats") with Modifier / Supprimer and "+ Ajouter un aliment"; reached from "Gérer les aliments" on `/admin/plats` and from a link in the meal form's ingredient hint. `/admin/aliments/nouveau` and `/admin/aliments/:id/modifier` share `AdminAlimentFormComponent`: name, category, dislike families (reuses the `aliments-picker` child), 7 macros and 8 micros per 100 g. Lazy-loaded. **Not protected yet**, like the rest of the admin.
+- `/admin/aliments` lists every food (search on name, filter by category, kcal and P/G/L per 100 g, "dans N plats") with Modifier / Supprimer and "+ Ajouter un aliment"; reached from "Gérer les aliments" on `/admin/plats` and from a link in the meal form's ingredient hint. `/admin/aliments/nouveau` and `/admin/aliments/:id/modifier` share `AdminAlimentFormComponent`: name, category, dislike families (reuses the `aliments-picker` child), 7 macros and 8 micros per 100 g. Lazy-loaded. Protected by `adminGuard`.
 - `AlimentService` owns the list through the API (`creer`, `modifier`, `supprimer` as Observables, `nomDisponible`); the old `hfa.aliments` copy is cleared on start-up. The id is a slug made from the name at creation and **never changes** (recipes point to it); names are unique ignoring case and accents (`nomUniqueValidator`).
 - Pages save and delete through `PlatService.enregistrerAliment` / `supprimerAliment`, because meals store their calculated nutrition: the **API** recalculates every meal that uses a changed food and refuses the change if one would go over 5 g of saturated fat (422 naming the meals); `PlatService` then reloads the catalogue. A food used in a recipe can't be deleted (409, also a `RESTRICT` foreign key). Orders are not affected (they keep their prices and store no nutrition).
 - `pour100gValidator` (group validator on the macros): sugars ≤ carbs, saturated ≤ fat, protein + carbs + fibre + fat ≤ 100 g.
@@ -70,6 +70,15 @@ Diet rules and budget checks are core business logic: they live in services (and
 - Rules live in `PlanPatientService` (the week being composed, not saved in localStorage): candidates = `PlatService.adaptesA(regimes, allergenes, alimentsExclus)`; `erreurs` (blocking): no meal, week already planned, a meal not suiting every diet, a patient allergen (e.g. allergy added after the plan was saved); `avertissements` (not blocking): days outside ±10 % of any target, empty days, a disliked food. A day is "dans les objectifs" when kcal, P, G and L are all within ±10 %.
 - Composer tools: per-line − / + steppers (`portion-stepper` child), per-day gauges (`objectifs-jauges` child), "Ajuster les portions du jour" (solves a 2×2 linear system so day protein and carbs hit the targets, one scale factor for all main proteins and one for all main carbs, because legumes bring both; then rounds and clamps, so it is close, not exact; fat isn't adjusted), "Portions standard", and "Copier cette journée vers" another day or all other days.
 - Patients and clients are separate for now (no link between a patient and the anonymous client of `/espace`); the client side has no calorie/macro targets yet.
+
+### Login (decided 2026-12-09, plan task 5.3, front)
+
+- `/connexion` (`ConnexionComponent`, lazy-loaded): reactive form (e-mail with `Validators.email`, password with a Afficher/Masquer toggle button using `aria-pressed`), errors next to the fields, focus on the first wrong field, the API's message ("E-mail ou mot de passe incorrect.") in a `role="alert"` notice, password cleared after a failure. After login: back to `?retour=` if it is an internal path (starts with one `/`) and, for `/admin…`, only if the user is an admin; otherwise `/admin/plats` for an admin and `/espace` for a client. Notices for `?expiree=1` (session ran out) and `?role=admin` (a logged-in client tried an admin page). A logged-in user sees who they are, a link to their space and "Se déconnecter". No sign-up page yet (the API route `/api/auth/inscription` exists).
+- `AuthService` (`services/auth.service.ts`): the session (`{ jeton, expireLe, utilisateur }`, `models/auth.model.ts`) is a signal saved in `localStorage` as `hfa.session` (survives reloads; dropped on load once expired); computed `utilisateur`, `connecte`, `estAdmin`; `connexion(email, motDePasse)` posts the OAuth2 form the API expects as a **string** built with `URLSearchParams` (casseInterceptor only converts objects, and `URLSearchParams` encodes `+`/`&` correctly, unlike `HttpParams`); `deconnexion()`; `jetonValide()` returns the token or null and clears an expired session.
+- `jetonInterceptor` (registered **last**, after `casseInterceptor` and `erreurApiInterceptor`, so it sees the raw `HttpErrorResponse`): adds `Authorization: Bearer …` only to calls to `environment.apiUrl`; on a 401 to a request that carried a token, clears the session and goes to `/connexion?retour=<page>&expiree=1`. A 401 without a token (wrong password) is left to the page.
+- `adminGuard` (`guards/admin.guard.ts`): valid token and role `admin`, else `/connexion?retour=<url>` (+ `role=admin` if logged in as a client). It only hides pages; the API checks the token on every write.
+- Header: "Se connecter" or "Se déconnecter" next to "Mon espace"; the mobile menu also shows the name and, for admins, "Administration". Logging out from an `/admin` page goes to `/`.
+- Checked in the browser on 2026-12-09 (development build against the local API): guard redirect with `retour`, empty-submit errors and focus, wrong password, client login → `/espace` with session saved, client on `/admin/plats` → admin notice, logout, admin login → `/admin/plats`, token sent (CORS preflight on API calls), expired session dropped and redirected, header without overflow at 1181/1280/1440 px, mobile menu at 375 px. Not tested live: the 401-with-token redirect (no protected GET exists yet; it will show once orders use the API).
 
 ### Meal data rules
 
@@ -89,23 +98,23 @@ Diet rules and budget checks are core business logic: they live in services (and
 - [x] `HttpClient` consuming our own REST API with **full CRUD** (since 2026-12-04 for meals and foods: `PlatService`, `AlimentService`; orders, patients and plans are still in localStorage)
 - [x] State management with services **and Signals** (diet, profile, catalogue, week plan, orders, patients and patient plans are all signals in services)
 - [ ] Unit tests for **at least one service and one component**
-- [ ] Bonus: guards (auth / roles) (started: `profilCompletGuard` protects the composer; auth/role guards come with login)
-- [x] Bonus: interceptors (`casseInterceptor` camelCase ↔ snake_case, `erreurApiInterceptor` central error messages; the token interceptor comes with login)
+- [x] Bonus: guards (auth / roles) (`adminGuard` on every `/admin/*` route since 2026-12-09; `profilCompletGuard` on the composer; a nutritionist role guard still to come)
+- [x] Bonus: interceptors (`casseInterceptor` camelCase ↔ snake_case, `erreurApiInterceptor` central error messages, `jetonInterceptor` adds the JWT and handles an expired one)
 
 ### REST API
 - [x] Our own API, documented with OpenAPI, Swagger UI served at `/swagger` (FastAPI, `backend/`)
 - [x] Every endpoint documented: description, parameters, request body, response codes (keep doing it for each new router)
-- [x] At least **2 entities with full CRUD** (`Plat`, `Aliment`, with PostgreSQL)
+- [x] At least **2 entities with full CRUD** (`Plat`, `Aliment`, `Commande`, with PostgreSQL)
 - [ ] Swagger UI screenshot in the root `README.md`
 
 ### Docker
-- [ ] Whole project starts with **one command**: `docker compose up --build`
-- [ ] `frontend/Dockerfile`: multi-stage, Node build then Nginx
-- [ ] `backend/Dockerfile`
-- [ ] `docker-compose.yml` orchestrating frontend, API and database
-- [ ] `.dockerignore` files
-- [ ] `.env.example` committed; **no secrets in the repo** (`.env` is git-ignored)
-- [ ] README lists prerequisites, the launch command and access URLs
+- [ ] Whole project starts with **one command**: `docker compose up --build` (files in place since 2026-12-09; to verify once Docker Desktop is installed)
+- [x] `frontend/Dockerfile`: multi-stage, Node build then Nginx (`node:22-alpine` → `nginxinc/nginx-unprivileged`, `frontend/nginx.conf`: SPA fallback, `/api/` proxied to `api:5000`). Written 2026-12-09, **not yet built** (Docker not installed on this machine)
+- [x] `backend/Dockerfile` (`python:3.12-slim`, non-root user `api`, runs `alembic upgrade head && python seed.py && uvicorn` on port 5000). Written 2026-12-09, not yet built
+- [x] `docker-compose.yml` orchestrating frontend (4200→8080), API (5000, healthcheck on `/api/sante`), database (`postgres:16-alpine`, volume `db-data`, healthcheck, host port **5433** because the Windows PostgreSQL uses 5432) and Adminer (`127.0.0.1:8080`). The API mounts `./frontend/public/data` at `/frontend/public/data` for `seed.py`. Not yet run
+- [x] `.dockerignore` files (`frontend/`, `backend/`)
+- [x] `.env.example` committed; **no secrets in the repo** (`.env` is git-ignored). Compose fails fast with a message if `.env` is missing
+- [x] README lists prerequisites, the launch command and access URLs (incl. Adminer and the demo accounts)
 
 ### GitHub
 - [x] Repo inside the course organisation: decided 2026-12-02, it is **`Developpement-Web-IGL3/bentekaya-emna-healthy-for-all`** (the `origin` remote), not `Angluar-ICE4`. Teacher added as collaborator: still to check.
@@ -171,6 +180,7 @@ Initialised 2026-12-04 (plan task 1.1, committed and merged as `effdcf2` on the 
 - Run `fastapi dev` from `backend/`: from the repo root the reloader watches `frontend/node_modules` and the worker never starts. The `api` entry of `.claude/launch.json` uses `uvicorn --app-dir backend --reload-dir backend/app` for that reason.
 
 Rules:
+- **Auth and orders (tasks 1.4 and 1.5, 2026-12-09, branch `feature/api-commandes-auth` from `database-addition`)**: tables `utilisateur` (email unique, lower case; Argon2 hash via pwdlib; `role` `client`|`admin`), `commande` (`utilisateur_id`, `regime_id`, `budget`, `allergenes_exclus` JSON, `semaine_du` = next Monday, `statut` `validee`|`livree`|`annulee`, `total` Numeric(9,3), `cree_le`, `modifie_le`) and `ligne_commande` (`jour` 0–6, `creneau`, `plat_id` ON DELETE SET NULL, `nom_plat` and `prix_unitaire` copied at order time, `quantite`); migration `98b1045fbe3b`. `app/security.py`: JWT HS256 signed with `JWT_SECRET` (required, no default), 120 min; dependencies `UtilisateurCourant` (401) and `AdminCourant` (403); `OAuth2PasswordBearer(tokenUrl="/api/auth/connexion")` so Swagger's Authorize button works. Routes: `/api/auth/inscription` (always `client`), `/api/auth/connexion` (OAuth2 form, returns token + user), `/api/auth/moi`; `/api/commandes` CRUD + `POST /{id}/annulation` + `POST /{id}/livraison` (admin). **Writes on `/api/plats` and `/api/aliments` now need an admin token**: the Angular admin pages get 401 until login and a token interceptor exist in the front. Order rules in `services/commandes.py` (all problems listed at once in `erreurs`, status 422 like the other business rules): ≥ 1 meal, meal exists, served in that slot, fits the diet, no excluded allergen, server-computed total ≤ budget; same meal/day/slot merged; a modified order keeps the prices of meals already in it; someone else's order answers 404. Deleting a meal in a `validee` order → 409; otherwise its order lines keep name and price with `plat_id = NULL`. `ErreurMetier` gained an optional `erreurs` list (added to the body only when non-empty) and an `Interdit` (403) subclass. `seed.py` also creates the `ADMIN_…`/`CLIENT_…` accounts of `.env` and one demo order. 42 pytest tests pass on SQLite and on PostgreSQL (`TEST_DATABASE_URL`). Applied to the local database on 2026-12-09 (accounts and demo order n°1 created).
 - Every endpoint is fully documented for Swagger: `summary`, docstring description, `Path`/`Query` parameter descriptions, `response_model`, `status_code`, and `responses={...}` for each error code it can return (400, 401, 403, 404, 422).
 - Routers stay thin: they validate input via schemas, call a service, return a schema. Never return a database model directly.
 - Business rules (budget, diet, draft-only edits) are enforced in `services/` on the server, even though the frontend checks them too.
@@ -220,7 +230,7 @@ src/app/
 - Design tokens (colours, radii, fonts) and shared primitives (`.container`, `.section`, `.btn*`, `.chip`, `.eyebrow`) live in `src/styles.scss`. Reuse them instead of redefining per component.
 - Fonts: Bricolage Grotesque (headings), Inter (body), loaded from Google Fonts in `src/index.html`.
 - Every layout must work down to 375 px wide.
-- The header switches to the mobile menu below 1080 px (5 nav links since "Nos plats" was added).
+- The header switches to the mobile menu below **1180 px** (was 1080 px; raised on 2026-12-09 because "Se connecter" / "Se déconnecter" joined "Mon espace"). The container is 1160 px wide, so the desktop header has no room for the user's name or an "Administration" link: those show in the mobile menu and on `/connexion` (admins also have the footer link).
 
 ## Accessibility (required)
 

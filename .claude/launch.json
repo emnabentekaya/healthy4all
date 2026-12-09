@@ -16,7 +16,7 @@
       "runtimeExecutable": "node",
       "runtimeArgs": [
         "C:/Users/user/AppData/Local/Temp/claude/s/103268072389/scratchpad/serve.js",
-        "frontend/dist/healthy-for-all/browser"
+        "C:/Users/user/PhpstormProjects/healthy-for-all/frontend/dist/healthy-for-all/browser"
       ],
       "port": 4300
     },

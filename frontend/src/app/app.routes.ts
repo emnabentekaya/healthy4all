@@ -8,12 +8,18 @@ import { CommandeDetailComponent } from './components/commande-detail/commande-d
 import { AdminPlatsComponent } from './components/admin-plats/admin-plats.component';
 import { AdminPlatFormComponent } from './components/admin-plat-form/admin-plat-form.component';
 import { profilCompletGuard } from './guards/profil-complet.guard';
+import { adminGuard } from './guards/admin.guard';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent, title: 'Healthy for All · Des repas qui soignent' },
   { path: 'plats', component: CatalogueComponent, title: 'Nos plats · Healthy for All' },
   // Route parameter: the meal's slug (e.g. /plats/lablabi-leger), readable and shareable.
   { path: 'plats/:slug', component: PlatDetailComponent, title: 'Plat · Healthy for All' },
+  {
+    path: 'connexion',
+    loadComponent: () => import('./components/connexion/connexion.component').then((m) => m.ConnexionComponent),
+    title: 'Connexion · Healthy for All',
+  },
   { path: 'espace', component: EspaceComponent, title: 'Mon espace · Healthy for All' },
   {
     path: 'composer',
@@ -29,29 +35,33 @@ export const routes: Routes = [
     canActivate: [profilCompletGuard],
     title: 'Modifier ma commande · Healthy for All',
   },
-  // Admin: meal CRUD. Open to everyone until login exists; adminGuard will protect it (task 5.3).
-  { path: 'admin/plats', component: AdminPlatsComponent, title: 'Gestion des plats · Healthy for All' },
-  { path: 'admin/plats/nouveau', component: AdminPlatFormComponent, title: 'Ajouter un plat · Healthy for All' },
+  // Admin: meal CRUD, for administrators only (adminGuard sends everyone else to /connexion).
+  { path: 'admin/plats', component: AdminPlatsComponent, canActivate: [adminGuard], title: 'Gestion des plats · Healthy for All' },
+  { path: 'admin/plats/nouveau', component: AdminPlatFormComponent, canActivate: [adminGuard], title: 'Ajouter un plat · Healthy for All' },
   {
     // Route parameter: the meal's id (admin URLs don't need to be readable, and the id never changes).
     path: 'admin/plats/:id/modifier',
     component: AdminPlatFormComponent,
+    canActivate: [adminGuard],
     title: 'Modifier un plat · Healthy for All',
   },
-  // Admin: foods (values per 100 g that meals are calculated from). Loaded on demand.
+  // Admin: foods (values per 100 g that meals are calculated from). Loaded on demand, admins only.
   {
     path: 'admin/aliments',
+    canActivate: [adminGuard],
     loadComponent: () => import('./components/admin-aliments/admin-aliments.component').then((m) => m.AdminAlimentsComponent),
     title: 'Gestion des aliments · Healthy for All',
   },
   {
     path: 'admin/aliments/nouveau',
+    canActivate: [adminGuard],
     loadComponent: () => import('./components/admin-aliment-form/admin-aliment-form.component').then((m) => m.AdminAlimentFormComponent),
     title: 'Ajouter un aliment · Healthy for All',
   },
   {
     // Route parameter: the food's id (its slug, which never changes because recipes point to it).
     path: 'admin/aliments/:id/modifier',
+    canActivate: [adminGuard],
     loadComponent: () => import('./components/admin-aliment-form/admin-aliment-form.component').then((m) => m.AdminAlimentFormComponent),
     title: 'Modifier un aliment · Healthy for All',
   },

@@ -10,11 +10,13 @@
 .header-inner {
   display: flex;
   align-items: center;
-  gap: 32px;
+  gap: 24px;
   height: 68px;
 }
 
 .logo {
+  flex-shrink: 0;
+  white-space: nowrap;
   min-height: 44px;
   display: flex;
   align-items: center;
@@ -37,7 +39,7 @@
 
 .nav {
   display: flex;
-  gap: 28px;
+  gap: 24px;
   margin: 0 auto;
   font-size: 0.875rem;
   color: var(--ink-soft);
@@ -46,6 +48,19 @@
   a:hover {
     color: var(--green-900);
   }
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.compte-mobile {
+  margin: 12px 0 0;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
 }
 
 .menu-toggle {
@@ -85,11 +100,15 @@
   .btn {
     margin-top: 12px;
   }
+
+  .btn + .btn {
+    margin-top: 4px;
+  }
 }
 
-@media (max-width: 1080px) {
+@media (max-width: 1180px) {
   .nav,
-  .header-cta {
+  .header-actions {
     display: none;
   }
 
@@ -98,7 +117,7 @@
   }
 }
 
-@media (min-width: 1081px) {
+@media (min-width: 1181px) {
   .mobile-nav {
     display: none;
   }

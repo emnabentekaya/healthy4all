@@ -26,46 +26,46 @@ def test_detail_et_introuvable(client, catalogue):
     assert reponse.json() == {"detail": "Aliment introuvable."}
 
 
-def test_creer_puis_supprimer(client, catalogue):
-    reponse = client.post("/api/aliments", json=NOUVEL_ALIMENT)
+def test_creer_puis_supprimer(client, catalogue, admin):
+    reponse = client.post("/api/aliments", json=NOUVEL_ALIMENT, headers=admin)
     assert reponse.status_code == 201
     assert reponse.json()["id"] == "lentilles-corail-cuites"
-    assert client.delete("/api/aliments/lentilles-corail-cuites").status_code == 204
+    assert client.delete("/api/aliments/lentilles-corail-cuites", headers=admin).status_code == 204
     assert client.get("/api/aliments/lentilles-corail-cuites").status_code == 404
 
 
-def test_nom_deja_pris_sans_accents_ni_majuscules(client, catalogue):
-    reponse = client.post("/api/aliments", json={**NOUVEL_ALIMENT, "nom": "EPINARDS"})
+def test_nom_deja_pris_sans_accents_ni_majuscules(client, catalogue, admin):
+    reponse = client.post("/api/aliments", json={**NOUVEL_ALIMENT, "nom": "EPINARDS"}, headers=admin)
     assert reponse.status_code == 409
     assert "Épinards" in reponse.json()["detail"]
 
 
-def test_sucres_superieurs_aux_glucides_refuses(client, catalogue):
+def test_sucres_superieurs_aux_glucides_refuses(client, catalogue, admin):
     mauvais = {**NOUVEL_ALIMENT, "pour100g": {**NOUVEL_ALIMENT["pour100g"],
                "macros": {**NOUVEL_ALIMENT["pour100g"]["macros"], "sucres": 25}}}
-    assert client.post("/api/aliments", json=mauvais).status_code == 422
+    assert client.post("/api/aliments", json=mauvais, headers=admin).status_code == 422
 
 
-def test_modifier_recalcule_les_plats(client, catalogue):
+def test_modifier_recalcule_les_plats(client, catalogue, admin):
     poulet = client.get("/api/aliments/blanc-poulet").json()
     poulet["pour100g"]["macros"]["calories"] = 175  # 165 → 175 kcal pour 100 g
-    reponse = client.put("/api/aliments/blanc-poulet", json=poulet)
+    reponse = client.put("/api/aliments/blanc-poulet", json=poulet, headers=admin)
     assert reponse.status_code == 200
     assert reponse.json()["plats_recalcules"] == 8
     # Couscous: 110 g of chicken, so +11 kcal (538 → 549).
     assert client.get("/api/plats/8").json()["macros"]["calories"] == 549
 
 
-def test_modification_refusee_si_un_plat_devient_trop_gras(client, catalogue):
+def test_modification_refusee_si_un_plat_devient_trop_gras(client, catalogue, admin):
     feta = client.get("/api/aliments/feta").json()
     feta["pour100g"]["macros"]["graisses_saturees"] = 20
-    reponse = client.put("/api/aliments/feta", json=feta)
+    reponse = client.put("/api/aliments/feta", json=feta, headers=admin)
     assert reponse.status_code == 422
     assert "Souvlaki" in reponse.json()["detail"]
     assert client.get("/api/aliments/feta").json()["pour100g"]["macros"]["graisses_saturees"] == 15
 
 
-def test_aliment_utilise_ne_peut_pas_etre_supprime(client, catalogue):
-    reponse = client.delete("/api/aliments/ail")
+def test_aliment_utilise_ne_peut_pas_etre_supprime(client, catalogue, admin):
+    reponse = client.delete("/api/aliments/ail", headers=admin)
     assert reponse.status_code == 409
     assert "7 plats" in reponse.json()["detail"]

@@ -6,10 +6,10 @@ from typing import Any
 
 from sqlmodel import Session, select
 
-from app.models import Aliment, Plat, PlatIngredient
+from app.models import Aliment, LigneCommande, Plat, PlatIngredient
 from app.schemas.commun import SATURES_MAX
 from app.schemas.plat import IngredientIn, PlatIn
-from app.services import nutrition
+from app.services import commandes, nutrition
 from app.services.erreurs import Conflit, Introuvable, Invalide
 from app.services.texte import normaliser, slug
 
@@ -68,9 +68,15 @@ def modifier(session: Session, plat_id: int, donnees: PlatIn) -> Plat:
 
 
 def supprimer(session: Session, plat_id: int) -> None:
-    """Orders are still kept in the browser, so the rule "a meal in an order to deliver can't be
-    deleted" is checked by Angular for now; it moves here with the orders (task 1.5)."""
-    session.delete(obtenir(session, plat_id))
+    """A meal in an order still to deliver can't be deleted. Delivered or cancelled orders keep
+    their lines (name, price, quantity): only the link to the meal is cleared."""
+    plat = obtenir(session, plat_id)
+    if commandes.plat_a_livrer(session, plat_id):
+        raise Conflit(f"« {plat.nom} » fait partie d'une commande à livrer : il ne peut pas être supprimé.")
+    for ligne in session.exec(select(LigneCommande).where(LigneCommande.plat_id == plat_id)):
+        ligne.plat_id = None
+        session.add(ligne)
+    session.delete(plat)
     session.commit()
 
 

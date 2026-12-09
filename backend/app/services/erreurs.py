@@ -7,13 +7,21 @@ class ErreurMetier(Exception):
 
     statut = 400
 
-    def __init__(self, message: str) -> None:
+    def __init__(self, message: str, erreurs: list[str] | None = None) -> None:
         super().__init__(message)
         self.message = message
+        # Every broken rule, when there are several (an order can break the budget and a diet at once).
+        self.erreurs = erreurs or []
 
 
 class Introuvable(ErreurMetier):
     statut = 404
+
+
+class Interdit(ErreurMetier):
+    """The user is logged in but their role doesn't allow it."""
+
+    statut = 403
 
 
 class Conflit(ErreurMetier):

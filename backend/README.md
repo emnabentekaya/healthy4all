@@ -43,7 +43,8 @@ Une seule fois, après avoir installé PostgreSQL 16 (installateur Windows de po
    python seed.py
    ```
 
-   `seed.py` ne remplit que les tables vides : on peut le relancer sans risque. Il recalcule chaque plat
+   `seed.py` ne remplit que les tables vides : on peut le relancer sans risque. Il crée aussi les comptes
+   administrateur et client de `.env` (`ADMIN_EMAIL`, `ADMIN_MOT_DE_PASSE`, `CLIENT_…`) et une commande de démo. Il recalcule chaque plat
    et vérifie que les valeurs sont identiques à celles d'Angular.
 
 Après une modification de `app/models/` : `python -m alembic revision --autogenerate -m "description"`,
@@ -86,14 +87,30 @@ python -m pytest
 |---|---|---|
 | GET | `/api/plats` (`?regime=`, `?creneau=`) | Catalogue, avec ingrédients et valeurs nutritionnelles |
 | GET | `/api/plats/{id}` · `/api/plats/par-slug/{slug}` | Un plat |
-| POST · PUT · DELETE | `/api/plats` · `/api/plats/{id}` | Créer, modifier, supprimer un plat (valeurs **calculées** par l'API) |
+| POST · PUT · DELETE | `/api/plats` · `/api/plats/{id}` | **Admin** : créer, modifier, supprimer un plat (valeurs **calculées** par l'API ; suppression refusée si le plat est dans une commande à livrer) |
 | GET | `/api/aliments` (`?categorie=`) · `/api/aliments/{id}` | Aliments et valeurs pour 100 g |
-| POST · PUT · DELETE | `/api/aliments` · `/api/aliments/{id}` | Gérer les aliments ; modifier recalcule les plats concernés |
+| POST · PUT · DELETE | `/api/aliments` · `/api/aliments/{id}` | **Admin** : gérer les aliments ; modifier recalcule les plats concernés |
+| POST | `/api/auth/inscription` | Créer un compte client (mot de passe haché avec Argon2) |
+| POST | `/api/auth/connexion` | Formulaire OAuth2 (`username` = e-mail, `password`) → jeton JWT |
+| GET | `/api/auth/moi` | **Connecté** : mon compte |
+| GET · POST | `/api/commandes` (`?statut=`) | **Connecté** : mes commandes (admin : toutes) · commander la semaine prochaine |
+| GET · PUT · DELETE | `/api/commandes/{id}` | **Connecté** : détail · modifier (si `validee`) · supprimer (si `annulee`) |
+| POST | `/api/commandes/{id}/annulation` · `/livraison` | Annuler (client) · marquer livrée (**admin**) |
 | GET | `/api/sante` | L'API répond |
 
-Codes d'erreur : 404 introuvable, 409 conflit (nom déjà pris, aliment encore utilisé), 422 données invalides
-ou règle métier (aliment inconnu, plus de 5 g de graisses saturées). Le corps est toujours
-`{"detail": "message en français"}`, sauf la validation automatique de FastAPI (422, liste d'erreurs).
+Les routes **Connecté** et **Admin** attendent l'en-tête `Authorization: Bearer <jeton>`. Dans Swagger UI :
+bouton **Authorize**, puis l'e-mail et le mot de passe d'un compte de démo (`ADMIN_…` / `CLIENT_…` dans `.env`).
+
+Règles d'une commande, vérifiées par le serveur même si Angular les vérifie aussi : au moins un plat ; chaque plat
+existe, est servi à ce repas, convient au régime et ne contient aucun allergène exclu ; le total, **calculé par le
+serveur** à partir du catalogue (jamais envoyé par le client), ne dépasse pas le budget. Un plat déjà commandé garde
+son prix si on modifie la commande. Une commande `validee` peut être modifiée ou annulée ; `livree` et `annulee`
+sont en lecture seule ; seule une commande `annulee` peut être supprimée.
+
+Codes d'erreur : 401 non connecté, 403 réservé aux administrateurs, 404 introuvable (y compris la commande d'un
+autre client), 409 conflit (nom déjà pris, aliment encore utilisé, statut de commande), 422 données invalides
+ou règle métier (aliment inconnu, plus de 5 g de graisses saturées, règles d'une commande). Le corps est
+`{"detail": "message en français"}`, avec en plus `"erreurs": [...]` quand plusieurs règles sont enfreintes à la fois.
 
 ## Pourquoi `python -m …` ?
 
@@ -110,12 +127,15 @@ backend/
     main.py        application FastAPI : Swagger sur /swagger, CORS, routes sous /api
     config.py      réglages lus dans l'environnement (pydantic-settings)
     database.py    connexion (moteur) et session par requête
-    models/        tables SQLModel : aliment, plat, plat_ingredient
+    security.py    hachage des mots de passe (Argon2), jetons JWT, dépendances UtilisateurCourant / AdminCourant
+    models/        tables SQLModel : aliment, plat, plat_ingredient, utilisateur, commande, ligne_commande
     schemas/       modèles Pydantic des requêtes et réponses (AlimentIn, PlatOut…)
-    routers/       un fichier par ressource : plats.py, aliments.py, sante.py
-    services/      règles métier, sans code HTTP : nutrition.py (calcul), plats.py, aliments.py, erreurs.py
+    routers/       un fichier par ressource : plats.py, aliments.py, auth.py, commandes.py, sante.py
+    services/      règles métier, sans code HTTP : nutrition.py (calcul), plats.py, aliments.py,
+                   utilisateurs.py, commandes.py, erreurs.py
   alembic/         migrations (alembic/versions/)
-  seed.py          charge aliments.json et plats.json dans une base vide
+  seed.py          charge aliments.json et plats.json dans une base vide, crée les comptes de démo et une commande
+  Dockerfile       image de l'API (python:3.12-slim, utilisateur non root) ; migrations + seed au démarrage
   tests/           tests pytest (SQLite en mémoire)
   pyproject.toml   réglages de pytest
   requirements.txt versions exactes installées (pip freeze)

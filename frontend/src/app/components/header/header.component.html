@@ -14,7 +14,16 @@
       <a *ngFor="let link of links" [routerLink]="link.path" [fragment]="link.fragment">{{ link.label }}</a>
     </nav>
 
-    <a routerLink="/espace" class="btn btn-primary header-cta">Mon espace</a>
+    <div class="header-actions">
+      <!-- The header has no room for the name: it shows in the mobile menu and on /connexion. -->
+      <button *ngIf="utilisateur(); else connexion" type="button" class="btn btn-outline" (click)="seDeconnecter()">
+        Se déconnecter
+      </button>
+      <ng-template #connexion>
+        <a routerLink="/connexion" class="btn btn-outline">Se connecter</a>
+      </ng-template>
+      <a routerLink="/espace" class="btn btn-primary">Mon espace</a>
+    </div>
 
     <button
       type="button"
@@ -29,6 +38,14 @@
 
   <nav *ngIf="menuOpen" class="mobile-nav" aria-label="Navigation mobile">
     <a *ngFor="let link of links" [routerLink]="link.path" [fragment]="link.fragment" (click)="closeMenu()">{{ link.label }}</a>
+    <a *ngIf="estAdmin()" routerLink="/admin/plats" (click)="closeMenu()">Administration</a>
+    <p *ngIf="utilisateur() as compte" class="compte-mobile">Connecté·e : {{ compte.prenom }} {{ compte.nom }}</p>
     <a routerLink="/espace" class="btn btn-primary" (click)="closeMenu()">Mon espace</a>
+    <button *ngIf="utilisateur(); else connexionMobile" type="button" class="btn btn-outline" (click)="seDeconnecter()">
+      Se déconnecter
+    </button>
+    <ng-template #connexionMobile>
+      <a routerLink="/connexion" class="btn btn-outline" (click)="closeMenu()">Se connecter</a>
+    </ng-template>
   </nav>
 </header>

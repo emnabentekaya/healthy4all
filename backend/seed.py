@@ -4,7 +4,10 @@ Run from backend/, after the migrations:
     python -m alembic upgrade head
     python seed.py
 
-Safe to run again: a table that already has rows is left alone. Meals keep the ids of plats.json,
+Then creates the demo accounts of .env (ADMIN_EMAIL / ADMIN_MOT_DE_PASSE, CLIENT_EMAIL /
+CLIENT_MOT_DE_PASSE) and one order for the demo client.
+
+Safe to run again: a table that already has rows is left alone, an existing account is kept. Meals keep the ids of plats.json,
 because orders and nutritionist plans saved in browsers point to them. Each meal goes through
 the same service as the API, so its nutrition is recalculated from its ingredients.
 """
@@ -17,10 +20,15 @@ from typing import Any
 from sqlalchemy import text
 from sqlmodel import Session, select
 
-from app.models import Aliment, Plat
+from app.config import parametres
+from app.models import Aliment, Plat, Role, Utilisateur
 from app.schemas.aliment import AlimentIn
+from app.schemas.auth import InscriptionIn
+from app.schemas.commande import CommandeIn, LigneIn
 from app.schemas.plat import PlatIn
+from app.services import commandes as service_commandes
 from app.services import plats as service_plats
+from app.services import utilisateurs as service_utilisateurs
 
 DONNEES = Path(__file__).resolve().parent.parent / "frontend" / "public" / "data"
 
@@ -78,6 +86,39 @@ def ecarts_avec_le_fichier(session: Session) -> list[str]:
     return ecarts
 
 
+def creer_compte(session: Session, role: Role, prenom: str, nom: str) -> Utilisateur | None:
+    """The admin or client account of .env, through the same service as POST /api/auth/inscription
+    (so the password is hashed the same way). Skipped when the e-mail or password is missing."""
+    p = parametres()
+    email = p.admin_email if role == Role.ADMIN else p.client_email
+    mot_de_passe = p.admin_mot_de_passe if role == Role.ADMIN else p.client_mot_de_passe
+    if not email or not mot_de_passe:
+        print(f"Compte {role} : e-mail ou mot de passe absent de .env, ignoré.")
+        return None
+    existant = session.exec(select(Utilisateur).where(Utilisateur.email == email.lower())).first()
+    if existant:
+        return existant
+    compte = service_utilisateurs.inscrire(
+        session, InscriptionIn(email=email, mot_de_passe=mot_de_passe, prenom=prenom, nom=nom, adresse="Tunis"), role
+    )
+    print(f"Compte {role} créé : {compte.email}")
+    return compte
+
+
+def commande_demo(session: Session, client: Utilisateur) -> None:
+    """Three days of pregnancy meals for the demo client, through the order service (every rule applies)."""
+    if service_commandes.lister(session, client):
+        return
+    plats = list(session.exec(select(Plat).order_by(Plat.id)))
+
+    def premier(creneau: str) -> int:
+        return next(p.id for p in plats if "grossesse" in p.regimes and creneau in p.creneaux)
+
+    lignes = [LigneIn(jour=j, creneau=c, plat_id=premier(c)) for j in (0, 1, 2) for c in ("petit-dejeuner", "dejeuner", "diner")]
+    commande = service_commandes.creer(session, client, CommandeIn(regime_id="grossesse", budget=300, lignes=lignes))
+    print(f"Commande de démo n°{commande.id} créée : {commande.total} DT.")
+
+
 if __name__ == "__main__":
     from app.database import moteur
 
@@ -86,3 +127,7 @@ if __name__ == "__main__":
         print(f"{resultat['aliments']} aliments et {resultat['plats']} plats ajoutés.")
         ecarts = ecarts_avec_le_fichier(session)
         print("Valeurs identiques à plats.json." if not ecarts else f"Valeurs différentes : {', '.join(ecarts)}")
+        creer_compte(session, Role.ADMIN, "Admin", "Healthy for All")
+        client = creer_compte(session, Role.CLIENT, "Salma", "Ben Salah")
+        if client:
+            commande_demo(session, client)
