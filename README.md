@@ -1,6 +1,6 @@
 # Healthy for All
 
-Application de repas thérapeutiques livrés chaque semaine (Tunisie). Une personne suivant un régime strict (diabète, cardiaque, rénal, grossesse, post-partum…) choisit son profil et son budget hebdomadaire, puis compose sa semaine de repas (petit-déjeuner, déjeuner, dîner, collation) parmi des plats compatibles. L'application vérifie le respect du régime et du budget avant la commande.
+Application de repas thérapeutiques livrés chaque semaine (Tunisie). Une personne suivant un régime strict (diabète de type 1 ou 2, grossesse, post-partum, ménopause) choisit son profil et son budget hebdomadaire, puis compose sa semaine de repas (petit-déjeuner, déjeuner, dîner, collation) parmi des plats compatibles. L'application vérifie le respect du régime et du budget avant la commande.
 
 Projet individuel du module **Développement Angular**.
 
@@ -22,8 +22,8 @@ Projet individuel du module **Développement Angular**.
 ├── frontend/               application Angular + Dockerfile
 ├── backend/                API FastAPI + Dockerfile
 ├── docs/                   plan d'exécution, cahier des charges, maquettes, conception
-├── rapport/                rapport (PDF)
-└── presentation/           support de soutenance
+├── rapport/                rapport (rapport.pdf, source rapport.html, captures)
+└── presentation/           support de soutenance (.pptx et copie PDF)
 ```
 
 ## Prérequis
@@ -134,6 +134,21 @@ son corps de requête et ses codes de réponse. Les routes marquées d'un cadena
 bouton **Authorize**, puis l'e-mail et le mot de passe d'un compte de démo.
 
 ![Swagger UI de l'API Healthy for All : routes d'authentification, commandes, plats, aliments et santé](docs/swagger-ui.png)
+
+## Tests
+
+Tests unitaires Angular (Vitest, 32 tests : services, composants, pipe, validateurs). Ils sont lancés dans un conteneur Node : pas besoin d'installer Node, et cela contourne le blocage de `ng test` par Smart App Control sous Windows. Depuis la racine du dépôt :
+
+```powershell
+docker run --rm -v "${PWD}/frontend:/app" -v hfa-test-node-modules:/app/node_modules -w /app node:22-alpine sh -c "npm ci && npx ng test --watch=false"
+```
+
+Le volume `hfa-test-node-modules` garde les dépendances Linux entre deux lancements. Tests de l'API (54 tests pytest) : voir [backend/README.md](backend/README.md).
+
+## Livrables
+
+- Rapport : [rapport/rapport.pdf](rapport/rapport.pdf) (source modifiable : [rapport/rapport.html](rapport/rapport.html))
+- Support de soutenance : [presentation/soutenance-healthy-for-all.pptx](presentation/soutenance-healthy-for-all.pptx), avec les notes de l'orateur (copie PDF à côté)
 
 ## Suivi du projet
 

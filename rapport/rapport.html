@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Rapport de projet · Healthy for All</title>
+<!--
+  Source du rapport. Le PDF (rapport.pdf) est produit en l'imprimant avec Edge ou Chrome :
+  msedge --headless=new --no-pdf-header-footer --print-to-pdf=rapport.pdf rapport.html
+  Les éléments entre crochets [ … ] sont à compléter.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  @page {
+    size: A4;
+    margin: 20mm 18mm 20mm 18mm;
+    @bottom-right { content: counter(page); font: 9pt Inter, "Segoe UI", sans-serif; color: #636e67; }
+    @bottom-left { content: "Healthy for All · Rapport de projet"; font: 9pt Inter, "Segoe UI", sans-serif; color: #636e67; }
+  }
+  @page :first { @bottom-right { content: none; } @bottom-left { content: none; } }
+
+  :root { --vert: #1f3d2f; --vert-2: #2f5d46; --terre: #c2410c; --encre: #1b2420; --doux: #4a564f; --fond: #f4f6f2; --bord: #dde3dc; }
+  * { box-sizing: border-box; }
+  body { font: 10.5pt/1.55 Inter, "Segoe UI", sans-serif; color: var(--encre); margin: 0; }
+  h1, h2, h3 { font-family: "Bricolage Grotesque", "Segoe UI", sans-serif; color: var(--vert); line-height: 1.2; }
+  h2 { font-size: 19pt; margin: 0 0 10pt; padding-bottom: 6pt; border-bottom: 2px solid var(--vert); break-after: avoid; }
+  h3 { font-size: 13pt; margin: 16pt 0 6pt; break-after: avoid; }
+  h4 { font-size: 10.5pt; margin: 12pt 0 4pt; color: var(--vert-2); break-after: avoid; }
+  p { margin: 0 0 7pt; text-align: justify; }
+  ul, ol { margin: 0 0 8pt; padding-left: 18pt; }
+  li { margin-bottom: 3pt; }
+  code { font: 9pt Consolas, "Cascadia Mono", monospace; background: #eef1ec; padding: 0 3px; border-radius: 3px; }
+  pre { font: 8.5pt/1.45 Consolas, "Cascadia Mono", monospace; background: #f3f5f2; border: 1px solid var(--bord); border-radius: 6px; padding: 8pt 10pt; white-space: pre-wrap; break-inside: avoid; margin: 4pt 0 10pt; }
+  table { width: 100%; border-collapse: collapse; margin: 4pt 0 12pt; font-size: 9.2pt; break-inside: auto; }
+  th, td { border: 1px solid var(--bord); padding: 4pt 6pt; text-align: left; vertical-align: top; }
+  th { background: #e8eee7; color: var(--vert); font-weight: 600; }
+  tr { break-inside: avoid; }
+  section.chapitre { break-before: page; }
+  figure { margin: 8pt 0 14pt; break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; border: 1px solid var(--bord); border-radius: 6px; }
+  figcaption { font-size: 8.8pt; color: var(--doux); margin-top: 4pt; }
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; }
+  .duo figure { margin: 4pt 0 10pt; }
+  .note { background: #fdf1df; border-left: 4px solid #b45309; padding: 6pt 10pt; margin: 6pt 0 12pt; font-size: 9.5pt; break-inside: avoid; }
+  .encadre { background: var(--fond); border: 1px solid var(--bord); border-radius: 8px; padding: 8pt 12pt; margin: 6pt 0 12pt; break-inside: avoid; }
+
+  /* Couverture */
+  .couverture { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+  .couverture .haut { font-size: 10pt; color: var(--doux); line-height: 1.6; }
+  .couverture .titre { margin-top: 30mm; }
+  .couverture .eyebrow { color: var(--terre); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: 10pt; }
+  .couverture h1 { font-size: 40pt; margin: 6pt 0 8pt; }
+  .couverture .sous-titre { font-size: 15pt; color: var(--doux); max-width: 140mm; line-height: 1.4; }
+  .couverture .bande { height: 6px; width: 60mm; background: var(--terre); margin: 14pt 0; border-radius: 3px; }
+  .couverture table { width: auto; font-size: 10.5pt; }
+  .couverture td { border: none; padding: 2pt 14pt 2pt 0; }
+  .couverture td:first-child { color: var(--doux); }
+
+  /* Sommaire */
+  .sommaire ol { list-style: none; padding: 0; }
+  .sommaire li { display: flex; border-bottom: 1px dotted var(--bord); padding: 4pt 0; margin: 0; }
+  .sommaire li span:first-child { width: 22pt; color: var(--terre); font-weight: 700; }
+  .sommaire li.sous { padding-left: 22pt; font-size: 9.5pt; color: var(--doux); border-bottom: none; padding-top: 1pt; padding-bottom: 1pt; }
+
+  /* Schéma d'architecture */
+  .archi { display: grid; grid-template-columns: 1fr 26pt 1fr 26pt 1fr; align-items: center; margin: 8pt 0 6pt; break-inside: avoid; }
+  .bloc { border: 2px solid var(--vert); border-radius: 10px; padding: 8pt; text-align: center; background: #fff; min-height: 92pt; display: flex; flex-direction: column; justify-content: center; }
+  .bloc strong { color: var(--vert); font-size: 11pt; display: block; margin-bottom: 3pt; }
+  .bloc span { font-size: 8.6pt; color: var(--doux); line-height: 1.4; }
+  .bloc .port { display: inline-block; margin-top: 5pt; background: var(--vert); color: #fff; border-radius: 10px; padding: 1pt 7pt; font-size: 8pt; }
+  .fleche { text-align: center; color: var(--terre); font-size: 18pt; font-weight: 700; }
+  .navigateur { grid-column: 1 / -1; text-align: center; margin-bottom: 6pt; font-size: 9pt; color: var(--doux); }
+
+  /* Modèle de données */
+  .entites { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8pt; margin: 6pt 0 12pt; }
+  .entite { border: 1.5px solid var(--vert-2); border-radius: 8px; overflow: hidden; break-inside: avoid; font-size: 8.4pt; }
+  .entite b { display: block; background: var(--vert-2); color: #fff; padding: 3pt 7pt; font-size: 9.4pt; }
+  .entite div { padding: 4pt 7pt; line-height: 1.45; }
+  .entite i { color: var(--terre); font-style: normal; font-weight: 600; }
+  .chiffres { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8pt; margin: 8pt 0 12pt; }
+  .chiffres div { background: var(--fond); border-radius: 8px; padding: 8pt; text-align: center; border: 1px solid var(--bord); }
+  .chiffres strong { display: block; font: 800 20pt "Bricolage Grotesque", sans-serif; color: var(--vert); }
+  .chiffres span { font-size: 8.5pt; color: var(--doux); }
+</style>
+</head>
+<body>
+
+<!-- ============ COUVERTURE ============ -->
+<div class="couverture">
+  <div class="haut">
+    [Établissement]<br>
+    Filière IGL3 · Module « Développement Angular »<br>
+    Année universitaire 2026-2027
+  </div>
+  <div class="titre">
+    <div class="eyebrow">Rapport de projet</div>
+    <h1>Healthy for All</h1>
+    <div class="sous-titre">Application web de livraison de repas thérapeutiques pour les personnes suivant un régime strict : diabète, grossesse, post-partum et ménopause.</div>
+    <div class="bande"></div>
+    <table>
+      <tr><td>Réalisé par</td><td><strong>Emna Ben Tekaya</strong></td></tr>
+      <tr><td>Encadré par</td><td>[Nom de l'enseignant·e]</td></tr>
+      <tr><td>Technologies</td><td>Angular 21 · FastAPI · PostgreSQL 16 · Docker</td></tr>
+      <tr><td>Dépôt</td><td>github.com/Developpement-Web-IGL3/bentekaya-emna-healthy-for-all</td></tr>
+      <tr><td>Date</td><td>Décembre 2026</td></tr>
+    </table>
+  </div>
+  <div class="haut">Projet individuel</div>
+</div>
+
+<!-- ============ SOMMAIRE ============ -->
+<section class="chapitre sommaire">
+  <h2>Sommaire</h2>
+  <ol>
+    <li><span>1</span><span>Introduction et contexte</span></li>
+    <li><span>2</span><span>Analyse des besoins</span></li>
+    <li class="sous">Acteurs · fonctionnalités · règles métier</li>
+    <li><span>3</span><span>Architecture technique</span></li>
+    <li class="sous">Vue d'ensemble · modèle de données · conteneurs Docker</li>
+    <li><span>4</span><span>Réalisation du frontend Angular</span></li>
+    <li class="sous">Organisation · composants · services · Signals · formulaires · HttpClient · routage et guards</li>
+    <li><span>5</span><span>Réalisation de l'API REST</span></li>
+    <li class="sous">Points d'accès · sécurité · règles côté serveur · documentation Swagger</li>
+    <li><span>6</span><span>Calculs nutritionnels</span></li>
+    <li><span>7</span><span>Présentation de l'application</span></li>
+    <li><span>8</span><span>Qualité : tests, accessibilité, responsive</span></li>
+    <li><span>9</span><span>Gestion du projet</span></li>
+    <li><span>10</span><span>Difficultés rencontrées et solutions</span></li>
+    <li><span>11</span><span>Limites et perspectives</span></li>
+    <li><span>12</span><span>Conclusion</span></li>
+    <li><span>A</span><span>Annexes : lancement, comptes de démonstration, sources</span></li>
+  </ol>
+</section>
+
+<!-- ============ 1. INTRODUCTION ============ -->
+<section class="chapitre">
+  <h2>1. Introduction et contexte</h2>
+  <p>Les personnes qui suivent un régime alimentaire strict pour raison médicale (diabète de type 1 ou 2) ou à une période particulière de leur vie (grossesse, post-partum, ménopause) doivent contrôler chaque repas : quantité de glucides, index glycémique, graisses saturées, allergènes, aliments à éviter pendant la grossesse. Préparer chaque semaine des repas conformes demande du temps et des connaissances en nutrition.</p>
+  <p><strong>Healthy for All</strong> est une application web de livraison de repas thérapeutiques pensée pour la Tunisie. Une fois par semaine, l'utilisateur compose sa semaine de repas (petit-déjeuner, déjeuner, dîner, collation) à partir d'un catalogue filtré selon son régime, dans la limite de son budget, puis la commande. Une personne qui le souhaite peut aussi être suivie par une diététicienne, qui compose alors ses semaines à sa place et ajuste les portions à ses objectifs nutritionnels.</p>
+
+  <h3>Objectifs du projet</h3>
+  <ul>
+    <li>Proposer un catalogue de plats variés (cuisine tunisienne, méditerranéenne, bowls, plats du monde, douceurs à index glycémique bas) dont les valeurs nutritionnelles sont <strong>calculées</strong> à partir des ingrédients.</li>
+    <li>Garantir qu'une commande respecte à la fois le régime, les allergies et le budget de la personne, avec des règles vérifiées <strong>côté client et côté serveur</strong>.</li>
+    <li>Offrir aux diététiciennes un espace pour suivre leurs patients et composer des semaines adaptées à leurs besoins en énergie et en macronutriments.</li>
+    <li>Respecter les exigences du module : application Angular, API REST propre documentée avec Swagger, base PostgreSQL, lancement complet en une commande avec Docker, et suivi du projet sur GitHub.</li>
+  </ul>
+
+  <h3>Périmètre</h3>
+  <p>Cinq régimes sont proposés : <em>diabète de type 1</em>, <em>diabète de type 2</em>, <em>grossesse</em>, <em>post-partum</em> et <em>ménopause</em>. Le catalogue compte 51 plats répartis sur les quatre repas de la journée, construits à partir de 131 aliments de référence. Le paiement en ligne et la logistique de livraison sont hors périmètre.</p>
+
+  <div class="chiffres">
+    <div><strong>5</strong><span>régimes</span></div>
+    <div><strong>51</strong><span>plats calculés</span></div>
+    <div><strong>131</strong><span>aliments de référence</span></div>
+    <div><strong>38</strong><span>opérations d'API</span></div>
+  </div>
+</section>
+
+<!-- ============ 2. ANALYSE DES BESOINS ============ -->
+<section class="chapitre">
+  <h2>2. Analyse des besoins</h2>
+  <h3>2.1 Acteurs</h3>
+  <table>
+    <tr><th style="width:24%">Acteur</th><th>Rôle dans l'application</th></tr>
+    <tr><td>Visiteur</td><td>Découvre l'offre, choisit un régime, consulte le catalogue et le détail des plats, crée un compte.</td></tr>
+    <tr><td>Patient autonome</td><td>Règle son profil (régime, budget hebdomadaire, allergènes, aliments non aimés), compose sa semaine, commande, modifie ou annule tant que la commande n'est pas livrée.</td></tr>
+    <tr><td>Patient suivi</td><td>A demandé un suivi diététique. Une diététicienne l'a pris en charge : il consulte les semaines composées pour lui mais ne commande plus lui-même.</td></tr>
+    <tr><td>Diététicienne</td><td>Crée un compte professionnel (validé par l'administrateur), prend en charge les patients qui demandent un suivi, remplit leur dossier, fixe leurs objectifs et compose leurs semaines.</td></tr>
+    <tr><td>Administrateur</td><td>Gère le catalogue (plats et aliments) et valide ou refuse les comptes de diététiciennes.</td></tr>
+  </table>
+
+  <h3>2.2 Fonctionnalités principales</h3>
+  <h4>Côté patient</h4>
+  <ul>
+    <li>Catalogue filtré par régime, avec masquage des plats contenant un allergène exclu ou un aliment non aimé ; fiche détaillée de chaque plat (macros, micronutriments, index glycémique, portions de glucides pour le diabète de type 1).</li>
+    <li>Composition de la semaine jour par jour, depuis le compositeur, le catalogue ou la fiche d'un plat ; budget restant affiché en direct.</li>
+    <li>Commande, consultation, modification et annulation jusqu'à la livraison ; suppression d'une commande annulée.</li>
+    <li>Demande de suivi diététique à l'inscription ou plus tard depuis « Mon espace ».</li>
+  </ul>
+  <h4>Côté diététicienne</h4>
+  <ul>
+    <li>Liste des demandes de suivi et des patients suivis ; prise en charge manuelle en remplissant le dossier (mesures, régimes combinables, allergies, objectifs journaliers).</li>
+    <li>Proposition automatique des objectifs (équation de Mifflin-St Jeor), toujours modifiable.</li>
+    <li>Compositeur de semaine avec portions ajustables, jauges par jour et ajustement automatique ; chaque semaine enregistrée est commandée pour le patient.</li>
+  </ul>
+  <h4>Côté administrateur</h4>
+  <ul>
+    <li>CRUD des plats (ingrédients en grammes, valeurs calculées) et des aliments (valeurs pour 100 g).</li>
+    <li>Validation des comptes de diététiciennes après vérification du numéro professionnel.</li>
+  </ul>
+
+  <h3>2.3 Règles métier</h3>
+  <table>
+    <tr><th style="width:28%">Domaine</th><th>Règle</th></tr>
+    <tr><td>Commande d'un patient autonome</td><td>Au moins un plat ; chaque plat existe, est servi à ce repas, convient au régime et ne contient aucun allergène exclu ; le total, calculé par le serveur, ne dépasse pas le budget (20 à 1 500 DT). Les prix sont additionnés en millimes (entiers).</td></tr>
+    <tr><td>Cycle de vie d'une commande</td><td><code>validee</code> → <code>livree</code> ou <code>annulee</code>. Seule une commande validée peut être modifiée ou annulée ; seule une commande annulée peut être supprimée. Un plat déjà commandé garde son prix.</td></tr>
+    <tr><td>Semaine</td><td>Une seule commande par personne et par semaine (du lundi au dimanche suivant).</td></tr>
+    <tr><td>Suivi diététique</td><td>Une diététicienne ne voit que les patients qui ont demandé un suivi ; premier arrivé, premier servi. Un patient suivi ne peut pas commander. Arrêter le suivi annule les semaines non livrées.</td></tr>
+    <tr><td>Semaine composée par une diététicienne</td><td>Pas de budget ; les plats doivent convenir à <strong>tous</strong> les régimes du dossier ; portions de la protéine et du féculent principaux entre la moitié et le double du standard.</td></tr>
+    <tr><td>Qualité nutritionnelle</td><td>Pas de friture ; au plus <strong>5 g de graisses saturées par portion</strong> ; règles grossesse (œufs bien cuits, fromages pasteurisés, poissons cuits et pauvres en mercure, pas de foie).</td></tr>
+    <tr><td>Comptes</td><td>Un patient est actif dès l'inscription ; un compte de diététicienne reste <code>en_attente</code> jusqu'à sa validation ; un compte en attente ou refusé ne peut pas se connecter.</td></tr>
+  </table>
+  <p>Ces règles sont des <strong>règles métier</strong> : elles vivent dans les services Angular (pour un retour immédiat à l'utilisateur) et sont vérifiées à nouveau dans les services de l'API, car le serveur ne doit jamais faire confiance aux données envoyées par le navigateur.</p>
+</section>
+
+<!-- ============ 3. ARCHITECTURE ============ -->
+<section class="chapitre">
+  <h2>3. Architecture technique</h2>
+  <h3>3.1 Vue d'ensemble</h3>
+  <p>L'application suit une architecture trois tiers. Le navigateur charge l'application Angular servie par Nginx ; les appels <code>/api/…</code> sont relayés par Nginx vers l'API FastAPI, qui lit et écrit dans PostgreSQL. Le navigateur ne voit donc qu'une seule origine, ce qui évite les problèmes CORS en production.</p>
+  <div class="archi">
+    <div class="navigateur">Navigateur · http://localhost:4200</div>
+    <div class="bloc"><strong>Frontend</strong><span>Angular 21 (composants autonomes, signaux) compilé puis servi par Nginx, qui relaie <code>/api/</code></span><div><span class="port">conteneur frontend · 4200</span></div></div>
+    <div class="fleche">→</div>
+    <div class="bloc"><strong>API REST</strong><span>FastAPI, SQLModel, Alembic, JWT, Argon2. Swagger UI sur <code>/swagger</code></span><div><span class="port">conteneur api · 5000</span></div></div>
+    <div class="fleche">→</div>
+    <div class="bloc"><strong>Base de données</strong><span>PostgreSQL 16, volume persistant <code>db-data</code>. Adminer pour la consulter</span><div><span class="port">conteneur db · 5433</span></div></div>
+  </div>
+
+  <h3>3.2 Choix techniques</h3>
+  <table>
+    <tr><th style="width:22%">Élément</th><th style="width:30%">Choix</th><th>Justification</th></tr>
+    <tr><td>Frontend</td><td>Angular 21, composants autonomes, SCSS</td><td>Imposé par le module ; les composants autonomes évitent les NgModules et permettent le chargement différé page par page.</td></tr>
+    <tr><td>État</td><td>Services + Signals</td><td>Les signaux (<code>signal</code>, <code>computed</code>, <code>effect</code>) mettent à jour l'interface sans abonnements manuels ; l'état partagé reste dans les services.</td></tr>
+    <tr><td>API</td><td>FastAPI (Python)</td><td>Génère automatiquement la spécification OpenAPI et Swagger UI à partir des types ; validation des entrées par Pydantic.</td></tr>
+    <tr><td>ORM et migrations</td><td>SQLModel + Alembic</td><td>Un même modèle sert à la table et à la validation ; les migrations versionnent le schéma de la base.</td></tr>
+    <tr><td>Base</td><td>PostgreSQL 16</td><td>Base relationnelle robuste ; clés étrangères pour garantir l'intégrité (un aliment utilisé dans une recette ne peut pas être supprimé).</td></tr>
+    <tr><td>Sécurité</td><td>JWT (HS256, 120 min) + Argon2</td><td>Jeton sans état envoyé dans l'en-tête <code>Authorization</code> ; Argon2 est l'algorithme de hachage de mots de passe recommandé actuellement.</td></tr>
+    <tr><td>Déploiement</td><td>Docker Compose</td><td>Toute l'application démarre avec <code>docker compose up --build</code>, sans rien installer d'autre que Docker.</td></tr>
+  </table>
+  <p>Une solution « Backend as a Service » (type Firebase) a été écartée : le module exige une API propre, documentée avec Swagger et conteneurisée.</p>
+
+  <h3>3.3 Modèle de données</h3>
+  <p>Huit tables, créées par trois migrations Alembic. Les listes (régimes, allergènes, créneaux) et les valeurs imbriquées (macros d'un plat, valeurs pour 100 g d'un aliment) sont stockées en colonnes JSON, toujours lues et écrites en entier.</p>
+  <div class="entites">
+    <div class="entite"><b>aliment</b><div><i>id</i> (slug) · nom · categorie · familles (JSON) · pour100g (JSON : 7 macros, 8 micros)</div></div>
+    <div class="entite"><b>plat</b><div><i>id</i> · slug (unique, fixe) · nom · cuisine · creneaux · regimes · allergenes · prix NUMERIC(8,3) · macros et micros calculés (JSON) · index glycémique</div></div>
+    <div class="entite"><b>plat_ingredient</b><div><i>id</i> · plat_id → plat (CASCADE) · aliment_id → aliment (RESTRICT) · grammes · nom affiché · rôle (protéine / glucide)</div></div>
+    <div class="entite"><b>utilisateur</b><div><i>id</i> · email (unique) · hash Argon2 · nom · prénom · role (client, nutritionniste, admin) · statut · numero_professionnel · souhaite_suivi · nutritionniste_id → utilisateur</div></div>
+    <div class="entite"><b>dossier_patient</b><div><i>utilisateur_id</i> → utilisateur (CASCADE) · sexe · âge · taille · poids · activité · régimes · allergènes · aliments exclus · objectifs (JSON) · notes</div></div>
+    <div class="entite"><b>commande</b><div><i>id</i> · utilisateur_id · nutritionniste_id (nul pour une commande du patient) · regimes · budget (nul pour la diététicienne) · semaine_du · statut · total NUMERIC(9,3)</div></div>
+    <div class="entite"><b>ligne_commande</b><div><i>id</i> · commande_id · jour (0–6) · créneau · plat_id → plat (SET NULL) · nom_plat et prix_unitaire copiés · quantité · protéine / glucide (g)</div></div>
+  </div>
+  <p>Deux choix méritent une explication. <strong>Le nom et le prix d'un plat sont copiés dans la ligne de commande</strong> : si l'administrateur change un prix ou supprime un plat, les commandes passées restent exactes. <strong>Une semaine composée par une diététicienne est une commande</strong> (avec <code>nutritionniste_id</code>) plutôt qu'une table séparée : la cuisine ne prépare qu'une liste de commandes, et la règle « une semaine par personne » s'applique naturellement aux deux cas.</p>
+
+  <h3>3.4 Conteneurs Docker</h3>
+  <table>
+    <tr><th style="width:18%">Service</th><th style="width:32%">Image</th><th>Rôle</th></tr>
+    <tr><td><code>frontend</code></td><td>Construction en deux étapes : <code>node:22-alpine</code> puis <code>nginxinc/nginx-unprivileged</code></td><td>Compile Angular, puis ne garde que les fichiers statiques servis par un Nginx non-root ; repli SPA vers <code>index.html</code> et relais <code>/api/</code>.</td></tr>
+    <tr><td><code>api</code></td><td><code>python:3.12-slim</code>, utilisateur non-root</td><td>Au démarrage : <code>alembic upgrade head</code>, puis le script de données de démonstration, puis <code>uvicorn</code> ; contrôle de santé sur <code>/api/sante</code>.</td></tr>
+    <tr><td><code>db</code></td><td><code>postgres:16-alpine</code></td><td>Données dans le volume <code>db-data</code> ; l'API attend que la base soit prête (healthcheck).</td></tr>
+    <tr><td><code>adminer</code></td><td><code>adminer</code></td><td>Interface web pour consulter la base, limitée à <code>127.0.0.1</code>.</td></tr>
+  </table>
+  <p>Les secrets (<code>DATABASE_URL</code>, <code>JWT_SECRET</code>, comptes de démonstration) viennent du fichier <code>.env</code>, ignoré par Git ; seul <code>.env.example</code> est versionné.</p>
+</section>
+
+<!-- ============ 4. FRONTEND ============ -->
+<section class="chapitre">
+  <h2>4. Réalisation du frontend Angular</h2>
+  <h3>4.1 Organisation du code</h3>
+  <p>Le code est rangé par nature, sans dossiers <code>core/</code> ou <code>shared/</code> : chaque dossier regroupe un seul type d'élément Angular, ce qui rend le projet facile à parcourir.</p>
+<pre>src/app/
+  components/    34 composants (pages et composants enfants), un dossier chacun
+  models/        interfaces TypeScript (Plat, Commande, Patient, Utilisateur…)
+  services/      15 services injectables (données, règles métier, état)
+  pipes/         PrixPipe, RegimeNomPipe
+  validators/    8 validateurs personnalisés
+  guards/        5 guards de route
+  interceptors/  3 intercepteurs HTTP
+  app.routes.ts  23 routes, dont 16 chargées à la demande</pre>
+
+  <h3>4.2 Correspondance avec les exigences du module</h3>
+  <table>
+    <tr><th style="width:30%">Exigence</th><th>Mise en œuvre dans Healthy for All</th></tr>
+    <tr><td>Composants réutilisables, <code>@Input</code> / <code>@Output</code></td><td><code>regime-picker</code>, <code>plat-card</code>, <code>aliments-picker</code>, <code>creneau-repas</code>, <code>portion-stepper</code>, <code>objectifs-jauges</code> : ils reçoivent leurs données par <code>@Input</code> et signalent les actions par <code>@Output</code> ; seules les pages parlent aux services.</td></tr>
+    <tr><td>Directives structurelles</td><td><code>*ngIf</code> et <code>*ngFor</code> (avec <code>trackBy</code> sur les listes filtrées) dans tous les gabarits.</td></tr>
+    <tr><td>Pipes personnalisés</td><td><code>PrixPipe</code> (12,5 → « 12,500 DT », trois décimales pour les millimes) et <code>RegimeNomPipe</code> (identifiant → nom du régime).</td></tr>
+    <tr><td>Services et injection de dépendances</td><td>15 services <code>providedIn: 'root'</code>, injectés avec <code>inject()</code> : <code>PlatService</code>, <code>PlanSemaineService</code>, <code>AuthService</code>, <code>PatientService</code>…</td></tr>
+    <tr><td>Routage et paramètres</td><td>Paramètres de route (<code>/plats/:slug</code>, <code>/commandes/:id</code>, <code>/nutritionniste/patients/:id/programmes/:programmeId</code>) et de requête (<code>?regime=</code>, <code>?retour=</code>) ; 16 pages chargées avec <code>loadComponent</code>.</td></tr>
+    <tr><td>Formulaires réactifs et validateur personnalisé</td><td>Profil, inscription, connexion, plat, aliment, dossier patient ; 8 validateurs personnalisés (voir 4.6).</td></tr>
+    <tr><td>HttpClient et CRUD complet</td><td>Plats, aliments, commandes, patients, semaines et comptes de diététiciennes passent par l'API (voir 4.7).</td></tr>
+    <tr><td>Gestion d'état avec Signals</td><td>Catalogue, régime choisi, profil, semaine en cours, commandes, session, patients : tous des signaux dans les services (voir 4.5).</td></tr>
+    <tr><td>Tests unitaires</td><td>32 tests Vitest (2 services, 2 composants, 1 pipe, 2 validateurs et le composant racine) : voir chapitre 8.</td></tr>
+    <tr><td>Bonus : guards</td><td><code>adminGuard</code>, <code>nutritionnisteGuard</code>, <code>connecteGuard</code>, <code>patientAutonomeGuard</code>, <code>profilCompletGuard</code>.</td></tr>
+    <tr><td>Bonus : intercepteurs</td><td><code>casseInterceptor</code>, <code>erreurApiInterceptor</code>, <code>jetonInterceptor</code>.</td></tr>
+  </table>
+
+  <h3>4.3 Composants enfants : exemple de <code>portion-stepper</code></h3>
+  <p>Le composant affiche la quantité d'un ingrédient avec des boutons − et +. Il ne connaît pas les règles : le minimum, le maximum et le pas lui sont donnés par le parent, et il se contente d'émettre la quantité souhaitée. Le service <code>PortionService</code> la borne de nouveau. Ce découpage rend le composant réutilisable et facile à tester.</p>
+<pre>@Input({ required: true }) grammes = 0;
+@Input({ required: true }) min = 0;
+@Input({ required: true }) max = 0;
+@Input() pas = 10;
+@Output() grammesChange = new EventEmitter&lt;number&gt;();
+
+plus(): void { this.grammesChange.emit(this.grammes + this.pas); }</pre>
+
+  <h3>4.4 Services, signaux et règles métier</h3>
+  <p>Les règles de composition vivent dans <code>PlanSemaineService</code>. La liste des erreurs est un signal calculé : elle se recalcule seule dès que la semaine, le budget ou les allergènes changent, et le bouton « Valider ma commande » se désactive en conséquence.</p>
+<pre>readonly erreurs = computed(() => {
+  const erreurs: string[] = [];
+  if (!this.lignes().length) erreurs.push('Ajoutez au moins un plat.');
+  if (this.totalMillimes() > this.budgetMillimes()) erreurs.push('Le total dépasse votre budget.');
+  // + régime, créneau et allergènes de chaque plat
+  return erreurs;
+});</pre>
+  <p>Les trois endroits où l'on peut ajouter un plat (compositeur, catalogue, fiche du plat) appellent la même méthode <code>PlanSemaineService.ajouter()</code>, qui renvoie <code>{ ok }</code> ou <code>{ ok: false, raison }</code> : la règle n'existe qu'à un seul endroit du frontend.</p>
+
+  <h3>4.5 Gestion d'état avec les Signals : pourquoi et où</h3>
+  <p>Toute la donnée partagée de l'application (qui est connecté, le régime choisi, le profil, le catalogue, la semaine en cours, les commandes, les patients) est gardée dans des <strong>signaux</strong> à l'intérieur des services. Un signal est une valeur qui prévient Angular quand elle change ; tout ce qui la lit (un gabarit, un autre signal calculé) est alors mis à jour.</p>
+
+  <h4>Les quatre outils utilisés</h4>
+  <table>
+    <tr><th style="width:20%">Outil</th><th style="width:40%">Rôle</th><th>Exemple dans le projet</th></tr>
+    <tr><td><code>signal()</code></td><td>Valeur modifiable (avec <code>set</code> ou <code>update</code>).</td><td>La session dans <code>AuthService</code>, les lignes de la semaine dans <code>PlanSemaineService</code>.</td></tr>
+    <tr><td><code>computed()</code></td><td>Valeur déduite d'autres signaux, recalculée seulement quand l'un d'eux change.</td><td><code>estAdmin</code>, <code>total</code>, <code>restant</code>, <code>erreurs</code>, <code>valide</code>.</td></tr>
+    <tr><td><code>effect()</code></td><td>Action déclenchée quand un signal lu change (effet de bord).</td><td>Enregistrer la session, le profil et la semaine en cours dans <code>localStorage</code> ; recharger les commandes quand l'utilisateur connecté change.</td></tr>
+    <tr><td><code>toSignal()</code></td><td>Transforme un Observable (routeur, formulaire) en signal.</td><td>Le <code>:slug</code> de la fiche d'un plat ; les lignes d'ingrédients du formulaire d'administration.</td></tr>
+  </table>
+  <p>Dans le code : <code>signal()</code> dans 18 fichiers, 89 <code>computed()</code>, 14 <code>effect()</code> et <code>toSignal()</code> dans 9 pages.</p>
+
+  <h4>Le modèle suivi dans chaque service</h4>
+  <p>Le signal modifiable est <strong>privé</strong> ; le service expose des valeurs en lecture seule et des méthodes pour les changer. Ainsi, seul le service peut modifier l'état, et les composants ne gardent jamais leur propre copie.</p>
+<pre>// AuthService
+private readonly _session = signal&lt;Session | null&gt;(this.sessionEnregistree());
+readonly utilisateur = computed(() => this._session()?.utilisateur ?? null);
+readonly connecte    = computed(() => this._session() !== null);
+readonly estAdmin    = computed(() => this.utilisateur()?.role === 'admin');
+
+constructor() {
+  // à chaque changement de session : l'enregistrer, ou l'effacer à la déconnexion
+  effect(() => {
+    const session = this._session();
+    session ? this.stockage.ecrire('session', session) : this.stockage.effacer('session');
+  });
+}</pre>
+  <p>Dans un gabarit, un signal se lit en l'appelant : dans l'en-tête, <code>*ngIf="estAdmin()"</code> affiche le lien « Administration » ; dans le compositeur, <code>[restant]="plan.restant()"</code> passe le budget restant au composant enfant.</p>
+
+  <h4>Où ils sont utilisés</h4>
+  <table>
+    <tr><th style="width:24%">Service</th><th style="width:38%">Signaux</th><th>Qui les lit</th></tr>
+    <tr><td><code>AuthService</code></td><td><code>_session</code> → <code>utilisateur</code>, <code>connecte</code>, <code>estAdmin</code>, <code>estNutritionniste</code>, <code>estSuivi</code></td><td>L'en-tête (« Se connecter » ou « Se déconnecter »), les guards, « Mon espace ».</td></tr>
+    <tr><td><code>RegimeService</code></td><td><code>selectedId</code> → <code>selected</code></td><td>Le catalogue, l'accueil ; recopié dans <code>?regime=</code>.</td></tr>
+    <tr><td><code>ProfilService</code></td><td><code>_profil</code> → <code>budget</code>, <code>allergenes</code></td><td>« Mon espace », le compositeur, le catalogue (plats masqués).</td></tr>
+    <tr><td><code>PlatService</code>, <code>AlimentService</code></td><td>Le catalogue et les aliments chargés depuis l'API</td><td>Toutes les pages qui affichent des plats ; mis à jour après chaque ajout, modification ou suppression.</td></tr>
+    <tr><td><code>PlanSemaineService</code></td><td><code>_lignes</code> → <code>total</code>, <code>restant</code>, <code>nombrePlats</code>, <code>erreurs</code>, <code>valide</code>, <code>lienSemaine</code></td><td>Le compositeur, le résumé du budget, le bouton « Valider ma commande », le lien « Ma semaine ».</td></tr>
+    <tr><td><code>CommandeService</code>, <code>PatientService</code></td><td>Les commandes, les demandes de suivi et les patients</td><td>« Mon espace », l'espace diététicienne.</td></tr>
+    <tr><td><code>PlanPatientService</code></td><td><code>_lignes</code> → <code>candidats</code>, statuts des jours, <code>erreurs</code>, <code>avertissements</code></td><td>Le compositeur de la diététicienne et ses jauges par jour.</td></tr>
+  </table>
+
+  <h4>Pourquoi les Signals plutôt que RxJS seul</h4>
+  <p>L'alternative classique est de garder l'état dans des <code>BehaviorSubject</code> RxJS et de s'y abonner. Les signaux ont été préférés pour l'état de l'application :</p>
+  <ul>
+    <li><strong>Valeurs déduites automatiques</strong> : un <code>computed()</code> sait de quels signaux il dépend. Le budget restant ou la liste d'erreurs se recalculent seuls, sans <code>combineLatest</code> ni <code>map</code>.</li>
+    <li><strong>Pas d'abonnement à gérer</strong> : rien à <code>subscribe</code> ni à désabonner, donc pas de fuite mémoire possible et moins de code dans les composants.</li>
+    <li><strong>Lecture directe et synchrone</strong> : <code>this.budget()</code> donne la valeur actuelle, utilisable aussi bien dans un gabarit que dans un guard ou une règle métier.</li>
+    <li><strong>Mise à jour ciblée de l'affichage</strong> : Angular sait quels gabarits lisent quel signal et ne met à jour que ceux-là.</li>
+    <li><strong>Direction actuelle d'Angular</strong> : les signaux sont l'outil recommandé depuis Angular 17 pour l'état local et partagé.</li>
+  </ul>
+  <p>RxJS reste utilisé là où il est le bon outil : les appels <code>HttpClient</code> renvoient des Observables (une réponse qui arrivera plus tard, que l'on peut annuler), et les intercepteurs travaillent sur ces flux. <code>toSignal()</code> fait le pont entre les deux mondes.</p>
+  <div class="note">Règle suivie : un <code>effect()</code> ne sert qu'aux effets de bord (enregistrer, recharger des données, remplir un formulaire) et jamais à calculer une valeur à partir d'une autre ; pour cela, on utilise <code>computed()</code>.</div>
+
+  <h3>4.6 Formulaires réactifs et validateurs personnalisés</h3>
+  <table>
+    <tr><th style="width:32%">Validateur</th><th>Ce qu'il vérifie</th></tr>
+    <tr><td><code>budgetValidator(min, max)</code></td><td>Budget entre 20 et 1 500 DT, au plus trois décimales (millimes).</td></tr>
+    <tr><td><code>motsDePasseIdentiquesValidator</code></td><td>Validateur de groupe : le mot de passe et sa confirmation sont identiques.</td></tr>
+    <tr><td><code>objectifsValidator</code></td><td>4 × protéines + 4 × glucides + 9 × lipides à moins de 10 % des calories saisies.</td></tr>
+    <tr><td><code>nutrimentsValidator</code></td><td>Graisses saturées calculées d'un plat ≤ 5 g.</td></tr>
+    <tr><td><code>pour100gValidator</code></td><td>Sucres ≤ glucides, saturées ≤ lipides, total des macros ≤ 100 g.</td></tr>
+    <tr><td><code>nomUniqueValidator</code></td><td>Nom de plat ou d'aliment unique, sans tenir compte de la casse ni des accents.</td></tr>
+    <tr><td><code>auMoinsUnValidator</code>, <code>rolesUniquesValidator</code></td><td>Au moins une case cochée ; au plus une protéine et un féculent principaux par plat.</td></tr>
+  </table>
+  <p>Sur tous les formulaires, une soumission invalide affiche chaque erreur à côté de son champ et place le focus sur le premier champ incorrect. Les validateurs qui ont besoin de données (unicité d'un nom) reçoivent une fonction plutôt qu'un service : ils restent de simples fonctions, testables sans injection.</p>
+
+  <h3>4.7 HttpClient et intercepteurs</h3>
+  <p>Les services appellent l'API avec <code>HttpClient</code>, l'adresse venant de la configuration d'environnement (<code>/api</code> en production derrière Nginx, <code>http://localhost:5000/api</code> en développement). Trois intercepteurs s'appliquent à chaque requête, dans cet ordre :</p>
+  <ol>
+    <li><code>casseInterceptor</code> convertit les clés JSON : camelCase côté Angular, snake_case côté API. Les modèles TypeScript restent idiomatiques.</li>
+    <li><code>erreurApiInterceptor</code> transforme toute erreur HTTP en message français (celui de l'API, ou un message par défaut) et conserve la liste détaillée des règles enfreintes.</li>
+    <li><code>jetonInterceptor</code> ajoute <code>Authorization: Bearer …</code> aux appels vers l'API et, si un jeton expiré provoque une erreur 401, ferme la session et redirige vers la connexion.</li>
+  </ol>
+
+  <h3>4.8 Routage et guards</h3>
+  <p>Les guards fonctionnels protègent les espaces selon le rôle. Ils ne font que masquer des pages : l'API vérifie le jeton et le rôle à chaque écriture.</p>
+  <table>
+    <tr><th style="width:28%">Guard</th><th>Comportement</th></tr>
+    <tr><td><code>connecteGuard</code></td><td>Compositeur et commandes : sinon, page de connexion avec <code>?retour=</code> pour revenir ensuite.</td></tr>
+    <tr><td><code>patientAutonomeGuard</code></td><td>Compositeur : réservé à un patient qui n'est pas suivi ; sinon « Mon espace », qui explique pourquoi.</td></tr>
+    <tr><td><code>profilCompletGuard</code></td><td>Compositeur : le régime et le budget doivent être renseignés.</td></tr>
+    <tr><td><code>nutritionnisteGuard</code></td><td>Espace diététicienne : jeton valide et rôle <code>nutritionniste</code>.</td></tr>
+    <tr><td><code>adminGuard</code></td><td>Pages <code>/admin/…</code> : jeton valide et rôle <code>admin</code>.</td></tr>
+  </table>
+  <p>Le chargement différé des pages réservées (espace diététicienne, administration, compositeur) garde le paquet initial à 475 ko, sous le budget de 500 ko fixé dans <code>angular.json</code>.</p>
+</section>
+
+<!-- ============ 5. API ============ -->
+<section class="chapitre">
+  <h2>5. Réalisation de l'API REST</h2>
+  <h3>5.1 Organisation</h3>
+  <p>L'API sépare strictement les responsabilités : les <strong>routeurs</strong> valident l'entrée avec un schéma Pydantic, appellent un <strong>service</strong> et renvoient un schéma de sortie ; les services contiennent les règles métier et ne connaissent pas HTTP ; les <strong>modèles</strong> décrivent les tables. Un routeur ne renvoie jamais directement un objet de la base.</p>
+<pre>backend/app/
+  main.py      application, CORS, Swagger sur /swagger, routeurs montés sous /api
+  security.py  hachage Argon2, création et vérification des JWT, dépendances de rôle
+  models/      aliment, plat, utilisateur, dossier, commande (tables SQLModel)
+  schemas/     entrées et sorties (PlatIn, CommandeOut, DossierIn…)
+  services/    règles métier : nutrition, commandes, patients, utilisateurs
+  routers/     auth, plats, aliments, commandes, patients, nutritionnistes, sante</pre>
+
+  <h3>5.2 Points d'accès</h3>
+  <table>
+    <tr><th style="width:15%">Méthodes</th><th style="width:40%">Chemin</th><th>Rôle</th></tr>
+    <tr><td>GET · POST</td><td><code>/api/plats</code></td><td>Catalogue (filtres <code>?regime=</code>, <code>?creneau=</code>) · ajout (admin)</td></tr>
+    <tr><td>GET · PUT · DELETE</td><td><code>/api/plats/{id}</code>, <code>/api/plats/par-slug/{slug}</code></td><td>Détail · modification · suppression (admin)</td></tr>
+    <tr><td>GET · POST · PUT · DELETE</td><td><code>/api/aliments</code>, <code>/api/aliments/{id}</code></td><td>CRUD des aliments ; une modification recalcule les plats concernés</td></tr>
+    <tr><td>POST</td><td><code>/api/auth/inscription</code>, <code>/inscription-nutritionniste</code>, <code>/connexion</code></td><td>Comptes et jeton JWT (formulaire OAuth2)</td></tr>
+    <tr><td>GET · PUT</td><td><code>/api/auth/moi</code>, <code>/api/auth/moi/suivi</code></td><td>Mon compte · demander ou retirer un suivi</td></tr>
+    <tr><td>GET · POST · PUT · DELETE</td><td><code>/api/commandes</code>, <code>/api/commandes/{id}</code></td><td>CRUD des commandes du patient connecté</td></tr>
+    <tr><td>POST</td><td><code>/api/commandes/{id}/annulation</code>, <code>/livraison</code></td><td>Annuler · marquer livrée (admin)</td></tr>
+    <tr><td>GET · POST</td><td><code>/api/patients</code>, <code>/demandes</code>, <code>/{id}/prise-en-charge</code></td><td>Diététicienne : patients, demandes, prise en charge</td></tr>
+    <tr><td>PUT · POST</td><td><code>/api/patients/{id}/dossier</code>, <code>/{id}/fin-de-suivi</code></td><td>Modifier le dossier · arrêter le suivi</td></tr>
+    <tr><td>GET · POST · PUT · DELETE</td><td><code>/api/patients/{id}/programmes[/{commande_id}]</code></td><td>Semaines composées pour un patient (chaque semaine est une commande)</td></tr>
+    <tr><td>GET · POST</td><td><code>/api/nutritionnistes</code>, <code>/{id}/validation</code>, <code>/{id}/refus</code></td><td>Administrateur : validation des diététiciennes</td></tr>
+    <tr><td>GET</td><td><code>/api/sante</code></td><td>Contrôle de santé utilisé par Docker</td></tr>
+  </table>
+  <p>Au total 26 chemins et 38 opérations ; <strong>trois entités ont un CRUD complet</strong> (plat, aliment, commande), au-delà des deux exigées.</p>
+
+  <h3>5.3 Sécurité</h3>
+  <ul>
+    <li>Mots de passe hachés avec <strong>Argon2</strong> (bibliothèque pwdlib) ; jamais stockés ni renvoyés en clair.</li>
+    <li>Jeton <strong>JWT</strong> signé (HS256) avec un secret lu dans l'environnement, valable 120 minutes.</li>
+    <li>Dépendances FastAPI par rôle : <code>UtilisateurCourant</code> (401 sans jeton valide), <code>AdminCourant</code> et <code>NutritionnisteCourant</code> (403 pour un autre rôle).</li>
+    <li>Isolation des données : la commande d'un autre patient répond 404 (on ne révèle pas son existence) ; une diététicienne n'accède qu'à ses patients.</li>
+    <li>CORS limité aux origines configurées ; écritures du catalogue réservées à l'administrateur.</li>
+  </ul>
+
+  <h3>5.4 Règles vérifiées par le serveur</h3>
+  <p>Toutes les règles métier du chapitre 2 sont vérifiées à nouveau dans <code>services/</code>. Le total d'une commande est <strong>recalculé par le serveur</strong> à partir du catalogue : le prix n'est jamais envoyé par le navigateur. Quand plusieurs règles sont enfreintes, l'API les renvoie toutes en une fois :</p>
+<pre>HTTP 422
+{ "detail": "La commande ne respecte pas les règles.",
+  "erreurs": ["Lundi, dejeuner : « Couscous au poulet » n'est pas adapté au régime diabete-type-1.",
+              "Le total (312.500 DT) dépasse le budget (250.000 DT)."] }</pre>
+  <p>Codes utilisés de façon cohérente : 401 non connecté, 403 rôle insuffisant ou compte non validé, 404 introuvable, 409 conflit (nom déjà pris, aliment encore utilisé, patient déjà pris en charge), 422 données invalides ou règle métier.</p>
+
+  <h3>5.5 Documentation Swagger</h3>
+  <p>Chaque point d'accès est documenté : résumé, description, paramètres, corps de requête, schéma de réponse et codes d'erreur possibles. Le bouton <em>Authorize</em> de Swagger UI accepte l'e-mail et le mot de passe d'un compte de démonstration pour tester les routes protégées.</p>
+  <figure><img src="../docs/swagger-ui.png" style="max-height:150mm"><figcaption>Figure 1 · Swagger UI servi par l'API sur http://localhost:5000/swagger</figcaption></figure>
+</section>
+
+<!-- ============ 6. NUTRITION ============ -->
+<section class="chapitre">
+  <h2>6. Calculs nutritionnels</h2>
+  <h3>6.1 Valeurs des plats calculées à partir des aliments</h3>
+  <p>Les valeurs nutritionnelles d'un plat ne sont jamais saisies à la main. Chaque plat est une liste d'ingrédients (aliment + grammes) ; ses valeurs sont la somme des grammes multipliés par les valeurs pour 100 g de chaque aliment, arrondie une seule fois à la fin (kilocalories à l'unité, grammes à une décimale). Le même calcul existe dans Angular (aperçu en direct dans le formulaire d'administration) et en Python (valeur enregistrée) ; un test vérifie que les deux donnent exactement les mêmes résultats pour les 51 plats, arrondi « au demi supérieur » compris.</p>
+  <p>Quand l'administrateur modifie un aliment, l'API recalcule tous les plats qui l'utilisent et refuse la modification si l'un d'eux dépassait 5 g de graisses saturées.</p>
+
+  <h3>6.2 Objectifs proposés à la diététicienne</h3>
+  <p>Le bouton « Proposer selon le profil » calcule une proposition que la diététicienne ajuste ensuite :</p>
+  <ul>
+    <li><strong>Métabolisme de base</strong> (Mifflin-St Jeor) : 10 × poids + 6,25 × taille − 5 × âge + 5 (homme) ou − 161 (femme) ;</li>
+    <li>× facteur d'activité (1,2 / 1,375 / 1,55 / 1,725) ; + 300 kcal pendant la grossesse ; − 15 % si l'IMC dépasse 25 (hors grossesse), avec un plancher de 1 200 kcal (femme) ou 1 500 kcal (homme) ;</li>
+    <li>protéines : 1,2 g par kg, le poids étant plafonné à celui d'un IMC de 25 ;</li>
+    <li>glucides : 40 % de l'énergie en cas de diabète, 45 % sinon ; lipides : le reste de l'énergie.</li>
+  </ul>
+  <div class="encadre"><strong>Exemple vérifié par un test unitaire.</strong> Homme, 48 ans, 175 cm, 82 kg, sédentaire, diabète de type 2 : 1 678,75 × 1,2 = 2 014,5 kcal ; IMC 26,8 → × 0,85 → <strong>1 710 kcal</strong> ; protéines 76,6 kg × 1,2 = <strong>92 g</strong> ; glucides 1 710 × 40 % / 4 = <strong>171 g</strong> ; lipides (1 710 − 368 − 684) / 9 = <strong>73 g</strong>.</div>
+
+  <h3>6.3 Portions ajustables</h3>
+  <p>Pour un patient suivi, seuls la protéine et le féculent principaux d'un plat peuvent varier, entre la moitié et le double de la portion standard. Les apports du plat sont recalculés ainsi : apport de base + (grammes − standard) / 100 × valeur pour 100 g de l'aliment. Le bouton « Ajuster les portions du jour » résout un système linéaire 2 × 2 (un facteur pour toutes les protéines principales, un pour tous les féculents, car les légumineuses apportent les deux) afin d'atteindre les objectifs de protéines et de glucides, puis arrondit et borne les quantités. Une journée est « dans la cible » quand l'énergie et chaque macronutriment sont à ±10 % des objectifs.</p>
+</section>
+
+<!-- ============ 7. PRÉSENTATION ============ -->
+<section class="chapitre">
+  <h2>7. Présentation de l'application</h2>
+  <h3>7.1 Parcours du visiteur</h3>
+  <figure><img src="images/accueil.png"><figcaption>Figure 2 · Page d'accueil : choix du régime dès le premier écran</figcaption></figure>
+  <div class="duo">
+    <figure><img src="images/catalogue.png"><figcaption>Figure 3 · Catalogue filtré pour le diabète de type 2</figcaption></figure>
+    <figure><img src="images/plat.png"><figcaption>Figure 4 · Fiche d'un plat : valeurs calculées, index glycémique</figcaption></figure>
+  </div>
+  <figure><img src="images/inscription.png" style="max-height:95mm"><figcaption>Figure 5 · Inscription : compte patient (avec demande de suivi facultative) ou diététicienne</figcaption></figure>
+
+  <h3>7.2 Patient autonome</h3>
+  <div class="duo">
+    <figure><img src="images/espace-client.png"><figcaption>Figure 6 · Mon espace : profil, budget, allergènes, commandes</figcaption></figure>
+    <figure><img src="images/composer.png"><figcaption>Figure 7 · Compositeur : budget restant en direct</figcaption></figure>
+  </div>
+
+  <h3>7.3 Diététicienne et patient suivi</h3>
+  <div class="duo">
+    <figure><img src="images/nutri-patients.png"><figcaption>Figure 8 · Demandes de suivi et patients suivis</figcaption></figure>
+    <figure><img src="images/nutri-dossier.png"><figcaption>Figure 9 · Dossier d'un patient et ses objectifs</figcaption></figure>
+  </div>
+  <div class="duo">
+    <figure><img src="images/nutri-composer.png"><figcaption>Figure 10 · Compositeur de la diététicienne : jauges et ajustement des portions</figcaption></figure>
+    <figure><img src="images/patient-suivi.png"><figcaption>Figure 11 · Espace du patient suivi : semaines composées pour lui</figcaption></figure>
+  </div>
+
+  <h3>7.4 Administration et mobile</h3>
+  <div class="duo">
+    <figure><img src="images/admin-plats.png"><figcaption>Figure 12 · Gestion des plats</figcaption></figure>
+    <figure><img src="images/admin-dieteticiennes.png"><figcaption>Figure 13 · Validation des comptes de diététiciennes</figcaption></figure>
+  </div>
+  <div class="duo" style="grid-template-columns: 1fr 1fr 2fr; align-items:start">
+    <figure><img src="images/mobile-accueil.png" style="max-height:95mm"><figcaption>Figure 14 · Accueil à 375 px</figcaption></figure>
+    <figure><img src="images/mobile-catalogue.png" style="max-height:95mm"><figcaption>Figure 15 · Catalogue à 375 px</figcaption></figure>
+    <div></div>
+  </div>
+</section>
+
+<!-- ============ 8. QUALITÉ ============ -->
+<section class="chapitre">
+  <h2>8. Qualité : tests, accessibilité, responsive</h2>
+  <h3>8.1 Tests unitaires Angular (Vitest)</h3>
+  <p>Les tests utilisent Vitest, le moteur de tests par défaut d'Angular 21. Sur la machine de développement, la protection Windows « Smart App Control » bloque un binaire natif nécessaire à <code>ng test</code> ; les tests sont donc lancés dans un conteneur Node, ce qui les rend en plus reproductibles sur n'importe quel poste :</p>
+<pre>docker run --rm -v "${PWD}/frontend:/app" -v hfa-test-node-modules:/app/node_modules -w /app node:22-alpine sh -c "npm ci &amp;&amp; npx ng test --watch=false"</pre>
+  <table>
+    <tr><th style="width:36%">Fichier de test</th><th style="width:8%">Tests</th><th>Ce qui est vérifié</th></tr>
+    <tr><td><code>nutrition.service.spec.ts</code></td><td>7</td><td>Service de règles métier pures : IMC et catégories, Mifflin-St Jeor, objectifs proposés (surpoids, grossesse, plancher de 1 200 kcal), statut d'une journée, part d'énergie des macros. Valeurs calculées à la main dans les commentaires.</td></tr>
+    <tr><td><code>auth.service.spec.ts</code></td><td>5</td><td>Service HTTP avec <code>HttpTestingController</code> : formulaire OAuth2 encodé (« + » et « &amp; »), session gardée et restaurée, session expirée ignorée, passage au statut « suivi », déconnexion.</td></tr>
+    <tr><td><code>inscription.component.spec.ts</code></td><td>6</td><td>Composant page avec formulaire réactif, service remplacé par un double (<code>vi.fn()</code>) : erreurs et focus, mots de passe différents, champs requis pour une diététicienne, données envoyées, message de l'API.</td></tr>
+    <tr><td><code>portion-stepper.component.spec.ts</code></td><td>4</td><td>Composant enfant : <code>@Input</code> affichés, <code>@Output</code> émis au clic, boutons désactivés aux bornes.</td></tr>
+    <tr><td><code>prix.pipe.spec.ts</code>, validateurs</td><td>8</td><td>Format des prix ; <code>budgetValidator</code> et <code>motsDePasseIdentiquesValidator</code>.</td></tr>
+    <tr><td><code>app.spec.ts</code></td><td>2</td><td>Le composant racine se crée et affiche l'en-tête.</td></tr>
+  </table>
+  <p><strong>Résultat : 8 fichiers, 32 tests, tous réussis.</strong></p>
+
+  <h3>8.2 Tests de l'API (pytest)</h3>
+  <p><strong>54 tests</strong> couvrent l'API : données de démonstration et parité exacte des calculs avec Angular, CRUD des plats et des aliments, recalcul des plats, plafond de graisses saturées, conflits de noms, authentification, règles des commandes, et tout le parcours de suivi (inscription d'une diététicienne, validation, prise en charge, semaines composées, fin de suivi). Ils s'exécutent sur SQLite en mémoire et aussi sur PostgreSQL : cela a permis de trouver une requête qui fonctionnait sur SQLite mais pas sur PostgreSQL (comparaison de colonnes JSON).</p>
+
+  <h3>8.3 Tests manuels de bout en bout</h3>
+  <p>Chaque fonctionnalité a été vérifiée dans le navigateur contre la pile Docker : inscription des deux types de comptes, validation par l'administrateur, prise en charge, composition et enregistrement d'une semaine, vue du patient suivi, fin de suivi, commande d'un patient autonome, redirections des guards, session expirée.</p>
+
+  <h3>8.4 Accessibilité et responsive</h3>
+  <ul>
+    <li>Contraste du texte d'au moins 4,5:1 (trois couleurs ont été assombries pour l'atteindre) ; aucun texte sous 12 px.</li>
+    <li>Cibles tactiles d'au moins 44 × 44 px sur écran tactile.</li>
+    <li>Boutons bascules avec <code>aria-pressed</code> dans un <code>role="group"</code> étiqueté ; boutons-icônes avec un <code>aria-label</code> qui reflète leur état ; messages d'erreur reliés aux champs par <code>aria-describedby</code> et annoncés (<code>role="alert"</code>).</li>
+    <li>Respect de <code>prefers-reduced-motion</code> et focus visible.</li>
+    <li>Toutes les pages fonctionnent dès 375 px de large ; le menu passe en mode mobile sous 1 180 px.</li>
+  </ul>
+</section>
+
+<!-- ============ 9. GESTION DE PROJET ============ -->
+<section class="chapitre">
+  <h2>9. Gestion du projet</h2>
+  <h3>9.1 Planification</h3>
+  <p>Le travail a été découpé en un plan d'exécution de 35 tâches réparties en 8 phases (<code>docs/plan-execution.md</code>) : mise en place du dépôt, API et base de données, Docker, frontend (catalogue, espace client, compositeur), authentification, espace diététicienne, tests, documentation.</p>
+
+  <h3>9.2 Git et GitHub</h3>
+  <ul>
+    <li>Une branche par fonctionnalité (<code>feature/catalogue-plats</code>, <code>database-addition</code>, <code>feature/api-commandes-auth</code>, <code>feature/tests-rapport-presentation</code>…), fusionnée dans <code>main</code> par Pull Request.</li>
+    <li>Tableau GitHub Project « Suivi du projet - Healthy for All » (colonnes Backlog, À faire, En cours, En revue, Terminé) et une Issue par tâche, avec étiquettes et jalons par phase. [À compléter : lien et capture du tableau une fois créé]</li>
+    <li>Fichiers sensibles exclus du dépôt : <code>.env</code>, <code>node_modules/</code>, <code>dist/</code>.</li>
+  </ul>
+
+  <h3>9.3 Chronologie</h3>
+  <table>
+    <tr><th style="width:22%">Période</th><th>Réalisations</th></tr>
+    <tr><td>Fin novembre 2026</td><td>Cadrage, maquettes, page d'accueil, structure du dépôt imposée par le module.</td></tr>
+    <tr><td>Début décembre</td><td>Catalogue, espace client et compositeur, aliments non aimés, administration des plats, espace diététicienne et portions ajustables.</td></tr>
+    <tr><td>4 décembre</td><td>Valeurs nutritionnelles calculées à partir des aliments ; API FastAPI, PostgreSQL et migrations ; frontend branché sur l'API.</td></tr>
+    <tr><td>9 décembre</td><td>Authentification JWT, commandes côté serveur, Docker Compose, page de connexion, comptes patients et diététiciennes, suivi diététique.</td></tr>
+    <tr><td>10 décembre</td><td>Tests unitaires Angular, rapport et support de présentation.</td></tr>
+  </table>
+</section>
+
+<!-- ============ 10. DIFFICULTÉS ============ -->
+<section class="chapitre">
+  <h2>10. Difficultés rencontrées et solutions</h2>
+  <table>
+    <tr><th style="width:32%">Difficulté</th><th>Solution retenue</th></tr>
+    <tr><td>Valeurs nutritionnelles saisies à la main, incohérentes entre plats</td><td>Création d'une entité <code>Aliment</code> (valeurs pour 100 g) et calcul automatique des plats ; le même calcul en TypeScript et en Python, avec un test de parité.</td></tr>
+    <tr><td>Glucides des herbes et épices en convention américaine (fibres incluses)</td><td>Détecté par la règle « protéines + glucides + fibres + lipides ≤ 100 g » de l'API (thym à 117 g) ; correction en convention européenne pour 18 aliments.</td></tr>
+    <tr><td>Requête valide sur SQLite mais refusée par PostgreSQL (<code>DISTINCT</code> sur des colonnes JSON)</td><td>Réécriture avec une sous-requête ; tests exécutables aussi sur PostgreSQL pour détecter ce type d'écart.</td></tr>
+    <tr><td>« Smart App Control » de Windows bloque <code>ng serve</code> et <code>ng test</code></td><td>Construction avec <code>ng build</code>, application servie par Docker, tests lancés dans un conteneur Node.</td></tr>
+    <tr><td>Paquet initial au-delà du budget de 500 ko</td><td>Chargement différé (<code>loadComponent</code>) des pages réservées à un rôle : 475 ko.</td></tr>
+    <tr><td>Une semaine de diététicienne et une commande de patient pouvaient se chevaucher</td><td>Une semaine de diététicienne est une commande : une seule règle « une commande par personne et par semaine » couvre les deux cas.</td></tr>
+    <tr><td>Clés JSON en snake_case côté API, camelCase côté Angular</td><td>Un intercepteur convertit les clés dans les deux sens pour les seuls appels à notre API.</td></tr>
+  </table>
+</section>
+
+<!-- ============ 11. LIMITES ============ -->
+<section class="chapitre">
+  <h2>11. Limites et perspectives</h2>
+  <h3>Limites actuelles</h3>
+  <ul>
+    <li>Les valeurs des aliments sont des estimations inspirées des tables Ciqual (ANSES) et USDA ; elles doivent être vérifiées une à une contre Ciqual, ce qui est essentiel pour le comptage des glucides.</li>
+    <li>Le profil d'un patient autonome (régime, budget, allergènes) est encore enregistré dans le navigateur et non sur son compte.</li>
+    <li>Pas de paiement en ligne ni de suivi de livraison ; le passage au statut « livrée » se fait par l'administrateur.</li>
+    <li>Les allergènes d'un plat sont cochés à la main au lieu d'être déduits de ses aliments.</li>
+  </ul>
+  <h3>Perspectives</h3>
+  <ul>
+    <li>Enregistrer le profil sur le compte (<code>PUT /api/auth/moi/profil</code>) pour le retrouver sur tous les appareils.</li>
+    <li>Prix variable selon la portion pour les semaines composées par une diététicienne, et budget optionnel pour les patients suivis.</li>
+    <li>Messagerie entre la diététicienne et son patient ; historique du poids et des objectifs.</li>
+    <li>Objectifs caloriques indicatifs pour les patients autonomes.</li>
+    <li>Tests de bout en bout automatisés (Playwright) et intégration continue sur GitHub Actions.</li>
+  </ul>
+</section>
+
+<!-- ============ 12. CONCLUSION ============ -->
+<section class="chapitre">
+  <h2>12. Conclusion</h2>
+  <p>Healthy for All répond au besoin de départ : une personne au régime strict compose et commande sa semaine de repas en sachant que chaque plat respecte son régime, ses allergies et son budget ; si elle le souhaite, une diététicienne s'en charge pour elle et ajuste les portions à ses objectifs.</p>
+  <p>Sur le plan technique, le projet met en œuvre toutes les exigences du module : composants communicant par <code>@Input</code> et <code>@Output</code>, directives structurelles, pipes personnalisés, services injectés, routage avec paramètres, formulaires réactifs avec huit validateurs personnalisés, <code>HttpClient</code> avec CRUD complet sur notre propre API, gestion d'état par signaux, tests unitaires, ainsi que les bonus guards et intercepteurs. L'API FastAPI est documentée avec Swagger, s'appuie sur PostgreSQL et l'ensemble démarre avec une seule commande Docker.</p>
+  <p>Ce projet m'a surtout appris à placer les règles métier au bon endroit (dans les services, et toujours vérifiées par le serveur), à faire des choix de modélisation justifiés (copie du prix dans la commande, semaine de diététicienne traitée comme une commande) et à vérifier mon travail par des tests à plusieurs niveaux.</p>
+</section>
+
+<!-- ============ ANNEXES ============ -->
+<section class="chapitre">
+  <h2>Annexes</h2>
+  <h3>A. Lancer le projet</h3>
+<pre>git clone https://github.com/Developpement-Web-IGL3/bentekaya-emna-healthy-for-all.git
+cd bentekaya-emna-healthy-for-all
+cp .env.example .env          # puis renseigner JWT_SECRET et les mots de passe
+docker compose up --build</pre>
+  <table>
+    <tr><th>Service</th><th>Adresse</th></tr>
+    <tr><td>Application</td><td>http://localhost:4200</td></tr>
+    <tr><td>API · Swagger UI</td><td>http://localhost:5000/api · http://localhost:5000/swagger</td></tr>
+    <tr><td>Adminer (base de données)</td><td>http://localhost:8080</td></tr>
+  </table>
+
+  <h3>B. Comptes de démonstration</h3>
+  <p>Créés au démarrage à partir des variables du fichier <code>.env</code> (voir <code>.env.example</code>) :</p>
+  <table>
+    <tr><th>Compte</th><th>Variables</th><th>Ce qu'il permet de montrer</th></tr>
+    <tr><td>Administrateur</td><td><code>ADMIN_EMAIL</code>, <code>ADMIN_MOT_DE_PASSE</code></td><td>Plats, aliments, validation des diététiciennes</td></tr>
+    <tr><td>Patient autonome</td><td><code>CLIENT_EMAIL</code>, <code>CLIENT_MOT_DE_PASSE</code></td><td>Composer et commander sa semaine</td></tr>
+    <tr><td>Patient qui demande un suivi</td><td><code>PATIENT_EMAIL</code>, <code>PATIENT_MOT_DE_PASSE</code></td><td>Apparaît dans les demandes de suivi</td></tr>
+    <tr><td>Diététicienne validée</td><td><code>NUTRITIONNISTE_EMAIL</code>, <code>NUTRITIONNISTE_MOT_DE_PASSE</code></td><td>Prise en charge et semaines composées</td></tr>
+  </table>
+
+  <h3>C. Sources</h3>
+  <ul>
+    <li>Documentation officielle d'Angular (angular.dev), de FastAPI, de SQLModel, d'Alembic, de PostgreSQL et de Docker.</li>
+    <li>Table de composition nutritionnelle Ciqual (ANSES) et USDA FoodData Central, pour les valeurs des aliments.</li>
+    <li>Mifflin M.D., St Jeor S.T. et al., « A new predictive equation for resting energy expenditure in healthy individuals », <em>American Journal of Clinical Nutrition</em>, 1990.</li>
+    <li>Polices Bricolage Grotesque et Inter (Google Fonts).</li>
+    <li>Assistance par intelligence artificielle : Claude Code (Anthropic) a été utilisé comme assistant de programmation (propositions de code, revue, rédaction de la documentation). Chaque choix a été relu, compris et validé ; il est expliqué dans ce rapport et dans le dépôt pour pouvoir être justifié lors de la soutenance.</li>
+  </ul>
+</section>
+
+</body>
+</html>
