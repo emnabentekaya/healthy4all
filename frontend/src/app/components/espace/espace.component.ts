@@ -7,6 +7,7 @@ import { map } from 'rxjs';
 import { ALLERGENES, BUDGET_MAX, BUDGET_MIN } from '../../models/profil.model';
 import { Commande, STATUT_LABELS } from '../../models/commande.model';
 import { budgetValidator } from '../../validators/budget.validator';
+import { AuthService } from '../../services/auth.service';
 import { CommandeService } from '../../services/commande.service';
 import { PlatService } from '../../services/plat.service';
 import { ProfilService } from '../../services/profil.service';
@@ -16,7 +17,10 @@ import { AlimentsPickerComponent } from '../aliments-picker/aliments-picker.comp
 import { PrixPipe } from '../../pipes/prix.pipe';
 import { RegimeNomPipe } from '../../pipes/regime-nom.pipe';
 
-/** Page /espace: the client's profile (diet, budget, allergens) and their orders. */
+/**
+ * Page /espace: the patient's follow-up (asked, taken in charge by a dietitian, or none), their
+ * profile (diet, budget, allergens, used when they compose their own weeks) and their orders.
+ */
 @Component({
   selector: 'app-espace',
   imports: [
@@ -33,6 +37,14 @@ export class EspaceComponent {
   private readonly regimeService = inject(RegimeService);
   private readonly platService = inject(PlatService);
   private readonly commandeService = inject(CommandeService);
+  private readonly auth = inject(AuthService);
+
+  readonly utilisateur = this.auth.utilisateur;
+  readonly estClient = this.auth.estClient;
+  /** Followed by a dietitian: she composes the weeks, the profile form and the composer are hidden. */
+  readonly estSuivi = this.auth.estSuivi;
+  readonly suiviEnvoi = signal(false);
+  readonly erreur = signal<string | null>(null);
 
   readonly allergenes = ALLERGENES;
   readonly budgetMin = BUDGET_MIN;
@@ -69,6 +81,34 @@ export class EspaceComponent {
     ),
     alimentsExclus: this.fb.nonNullable.control<string[]>(this.profilService.alimentsExclus()),
   });
+
+  constructor() {
+    // A dietitian may have taken the patient in charge (or stopped) since they logged in.
+    if (this.auth.estClient()) {
+      this.auth.rafraichir().subscribe({ error: () => undefined });
+      this.commandeService.recharger().subscribe({ error: () => undefined });
+    }
+  }
+
+  /** Ask for a dietitian, withdraw the request, or stop the follow-up (all the same API call). */
+  changerSuivi(souhaite: boolean): void {
+    if (!souhaite && this.estSuivi()
+      && !confirm("Arrêter le suivi ? Vos semaines pas encore livrées composées par votre diététicienne seront annulées.")) {
+      return;
+    }
+    this.suiviEnvoi.set(true);
+    this.erreur.set(null);
+    this.auth.changerSuivi(souhaite).subscribe({
+      next: () => {
+        this.suiviEnvoi.set(false);
+        this.commandeService.recharger().subscribe({ error: () => undefined });
+      },
+      error: (e: Error) => {
+        this.suiviEnvoi.set(false);
+        this.erreur.set(e.message);
+      },
+    });
+  }
 
   readonly nombreCommandesActives = computed(
     () => this.commandes().filter((c) => c.statut === 'validee').length,
@@ -110,13 +150,15 @@ export class EspaceComponent {
 
   annuler(commande: Commande): void {
     if (confirm('Annuler cette commande ? Elle ne sera pas livrée.')) {
-      this.commandeService.annuler(commande.id);
+      this.erreur.set(null);
+      this.commandeService.annuler(commande.id).subscribe({ error: (e: Error) => this.erreur.set(e.message) });
     }
   }
 
   supprimer(commande: Commande): void {
     if (confirm('Supprimer définitivement cette commande annulée ?')) {
-      this.commandeService.supprimer(commande.id);
+      this.erreur.set(null);
+      this.commandeService.supprimer(commande.id).subscribe({ error: (e: Error) => this.erreur.set(e.message) });
     }
   }
 

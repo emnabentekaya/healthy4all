@@ -1,0 +1,74 @@
+# The whole project in one command:  docker compose up --build
+# Before the first start: copy .env.example to .env (see README).
+#   App       http://localhost:4200
+#   API       http://localhost:5000/api   ·   Swagger UI  http://localhost:5000/swagger
+#   Adminer   http://localhost:8080  (browse the database: server db, user/password/database of .env)
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Copiez .env.example en .env}
+      POSTGRES_USER: ${POSTGRES_USER:?Copiez .env.example en .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copiez .env.example en .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    # Host port 5433, not 5432: a PostgreSQL installed on the machine may already use 5432.
+    # Bound to 127.0.0.1, so only this computer can reach it (pgAdmin, PhpStorm…).
+    ports:
+      - "127.0.0.1:5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ./backend
+    environment:
+      # Same variables as .env, except the database: here it is the `db` container.
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET manquant dans .env}
+      JWT_DUREE_MINUTES: ${JWT_DUREE_MINUTES:-120}
+      CORS_ORIGINES: '${CORS_ORIGINES:-["http://localhost:4200"]}'
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_MOT_DE_PASSE: ${ADMIN_MOT_DE_PASSE:-}
+      CLIENT_EMAIL: ${CLIENT_EMAIL:-}
+      CLIENT_MOT_DE_PASSE: ${CLIENT_MOT_DE_PASSE:-}
+      NUTRITIONNISTE_EMAIL: ${NUTRITIONNISTE_EMAIL:-}
+      NUTRITIONNISTE_MOT_DE_PASSE: ${NUTRITIONNISTE_MOT_DE_PASSE:-}
+      PATIENT_EMAIL: ${PATIENT_EMAIL:-}
+      PATIENT_MOT_DE_PASSE: ${PATIENT_MOT_DE_PASSE:-}
+    volumes:
+      # seed.py loads the foods and meals of the Angular app: one copy of the data.
+      - ./frontend/public/data:/frontend/public/data:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "5000:5000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/api/sante')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "4200:8080"
+
+  adminer:
+    image: adminer:4
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    depends_on:
+      - db
+    ports:
+      - "127.0.0.1:8080:8080"
+
+volumes:
+  db-data:

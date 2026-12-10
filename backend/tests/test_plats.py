@@ -34,8 +34,8 @@ def test_detail_par_id_et_par_slug(client, catalogue):
     assert client.get("/api/plats/999").status_code == 404
 
 
-def test_creer_calcule_les_valeurs(client, catalogue):
-    reponse = client.post("/api/plats", json=NOUVEAU_PLAT)
+def test_creer_calcule_les_valeurs(client, catalogue, admin):
+    reponse = client.post("/api/plats", json=NOUVEAU_PLAT, headers=admin)
     assert reponse.status_code == 201
     plat = reponse.json()
     assert plat["slug"] == "bol-test-poulet-riz-et-brocolis"
@@ -47,49 +47,49 @@ def test_creer_calcule_les_valeurs(client, catalogue):
     }
 
 
-def test_macros_envoyees_sont_ignorees(client, catalogue):
+def test_macros_envoyees_sont_ignorees(client, catalogue, admin):
     triche = {**NOUVEAU_PLAT, "macros": {"calories": 1}}
-    assert client.post("/api/plats", json=triche).json()["macros"]["calories"] == 461
+    assert client.post("/api/plats", json=triche, headers=admin).json()["macros"]["calories"] == 461
 
 
-def test_nom_deja_pris(client, catalogue):
-    reponse = client.post("/api/plats", json={**NOUVEAU_PLAT, "nom": "LABLABI LÉGER"})
+def test_nom_deja_pris(client, catalogue, admin):
+    reponse = client.post("/api/plats", json={**NOUVEAU_PLAT, "nom": "LABLABI LÉGER"}, headers=admin)
     assert reponse.status_code == 409
 
 
-def test_aliment_inconnu(client, catalogue):
+def test_aliment_inconnu(client, catalogue, admin):
     plat = {**NOUVEAU_PLAT, "ingredients": [{"aliment_id": "licorne", "nom": "Licorne", "grammes": 100}]}
-    reponse = client.post("/api/plats", json=plat)
+    reponse = client.post("/api/plats", json=plat, headers=admin)
     assert reponse.status_code == 422
     assert "licorne" in reponse.json()["detail"]
 
 
-def test_trop_de_graisses_saturees(client, catalogue):
+def test_trop_de_graisses_saturees(client, catalogue, admin):
     gras = {**NOUVEAU_PLAT, "ingredients": [*NOUVEAU_PLAT["ingredients"],
             {"aliment_id": "feta", "nom": "Feta", "grammes": 30}]}
-    reponse = client.post("/api/plats", json=gras)
+    reponse = client.post("/api/plats", json=gras, headers=admin)
     assert reponse.status_code == 422
     assert "6.7 g" in reponse.json()["detail"]
 
 
-def test_deux_proteines_principales_refusees(client, catalogue):
+def test_deux_proteines_principales_refusees(client, catalogue, admin):
     lignes = [dict(i) for i in NOUVEAU_PLAT["ingredients"]]
     lignes[2]["role"] = "proteine"
-    assert client.post("/api/plats", json={**NOUVEAU_PLAT, "ingredients": lignes}).status_code == 422
+    assert client.post("/api/plats", json={**NOUVEAU_PLAT, "ingredients": lignes}, headers=admin).status_code == 422
 
 
-def test_modifier_garde_le_slug(client, catalogue):
+def test_modifier_garde_le_slug(client, catalogue, admin):
     plat = client.get("/api/plats/8").json()
     plat["nom"] = "Couscous d'orge renommé"
     plat["ingredients"][1]["grammes"] = 220  # more chicken
-    reponse = client.put("/api/plats/8", json=plat)
+    reponse = client.put("/api/plats/8", json=plat, headers=admin)
     assert reponse.status_code == 200
     assert reponse.json()["slug"] == "couscous-orge-poulet-legumes"
     assert reponse.json()["macros"]["calories"] > 538
 
 
-def test_supprimer(client, catalogue):
-    assert client.delete("/api/plats/8").status_code == 204
+def test_supprimer(client, catalogue, admin):
+    assert client.delete("/api/plats/8", headers=admin).status_code == 204
     assert client.get("/api/plats/8").status_code == 404
     # Its ingredient lines went with it: chicken can now lose one user.
-    assert client.delete("/api/plats/8").status_code == 404
+    assert client.delete("/api/plats/8", headers=admin).status_code == 404

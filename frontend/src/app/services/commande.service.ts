@@ -1,97 +1,120 @@
+import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
+import { Observable, map, tap } from 'rxjs';
+import { environment } from '../../environments/environment';
 import { Commande, LigneCommande } from '../models/commande.model';
+import { AuthService } from './auth.service';
 import { StockageService } from './stockage.service';
 
-export type NouvelleCommande = Pick<Commande, 'regimeId' | 'budget' | 'semaineDu' | 'lignes' | 'total'>;
-export type ModificationCommande = Pick<Commande, 'regimeId' | 'budget' | 'lignes' | 'total'>;
+/** What the composer sends: no price, no total, the API takes them from the catalogue. */
+export interface DonneesCommande {
+  regimeId: string;
+  budget: number;
+  allergenesExclus: string[];
+  lignes: Pick<LigneCommande, 'jour' | 'creneau' | 'platId' | 'quantite'>[];
+}
+
+/** API line: platId is null when an admin removed the meal from the catalogue since. */
+type LigneApi = Omit<LigneCommande, 'platId'> & { platId: number | null };
+type CommandeApi = Omit<Commande, 'lignes'> & { lignes: LigneApi[] };
 
 /**
- * The client's orders: create, read, update, cancel, delete.
- * For now they are kept in the browser (StockageService). When the API exists, each method
- * becomes an HttpClient call (POST/GET/PUT/DELETE /api/commandes) and the signal is refreshed
- * from the response; components don't change.
+ * The logged-in client's orders, through the API (/api/commandes): create, read, update, cancel,
+ * delete. It includes the weeks a dietitian composed for them (nutritionnisteId set), which they
+ * can read but not change. The list is reloaded on every login and emptied on logout.
  */
 @Injectable({ providedIn: 'root' })
 export class CommandeService {
-  private readonly stockage = inject(StockageService);
+  private readonly http = inject(HttpClient);
+  private readonly auth = inject(AuthService);
+  private readonly url = `${environment.apiUrl}/commandes`;
 
-  private readonly _commandes = signal<Commande[]>(this.stockage.lire<Commande[]>('commandes', []));
+  private readonly _commandes = signal<Commande[]>([]);
+  private readonly _charge = signal(false);
 
   /** Most recent first. */
   readonly commandes = computed(() =>
     [...this._commandes()].sort((a, b) => b.creeLe.localeCompare(a.creeLe)),
   );
+  /** False until the first answer: pages wait before saying "order not found". */
+  readonly charge = this._charge.asReadonly();
 
   constructor() {
-    effect(() => this.stockage.ecrire('commandes', this._commandes()));
+    // Orders used to be kept in the browser; they live in the database now.
+    inject(StockageService).effacer('commandes');
+    effect(() => {
+      const utilisateur = this.auth.utilisateur();
+      if (utilisateur?.role === 'client') {
+        this.recharger().subscribe({ error: () => this._charge.set(true) });
+      } else {
+        this._commandes.set([]);
+        this._charge.set(!utilisateur);
+      }
+    });
+  }
+
+  recharger(): Observable<CommandeApi[]> {
+    return this.http.get<CommandeApi[]>(this.url).pipe(
+      tap((liste) => {
+        this._commandes.set(liste.map(versCommande));
+        this._charge.set(true);
+      }),
+    );
   }
 
   parId(id: number): Commande | undefined {
     return this._commandes().find((commande) => commande.id === id);
   }
 
-  /** Business rule: only an order that is placed but not delivered or cancelled can change. */
+  /**
+   * Business rule: only an order that is placed but not delivered or cancelled can change, and
+   * only by whoever composed it (a dietitian's week is changed by the dietitian).
+   */
   estModifiable(commande: Commande): boolean {
-    return commande.statut === 'validee';
+    return commande.statut === 'validee' && commande.nutritionnisteId === null;
   }
 
-  creer(donnees: NouvelleCommande): Commande {
-    const commande: Commande = {
-      ...donnees,
-      lignes: this.copier(donnees.lignes),
-      id: Math.max(0, ...this._commandes().map((c) => c.id)) + 1,
-      statut: 'validee',
-      creeLe: new Date().toISOString(),
-      modifieLe: null,
-    };
-    this._commandes.update((liste) => [...liste, commande]);
-    return commande;
+  creer(donnees: DonneesCommande): Observable<Commande> {
+    return this.ecrire(this.http.post<CommandeApi>(this.url, corps(donnees)));
   }
 
-  modifier(id: number, changements: ModificationCommande): Commande {
-    const commande = this.exiger(id);
-    if (!this.estModifiable(commande)) {
-      throw new Error('Cette commande ne peut plus être modifiée.');
-    }
-    const modifiee: Commande = {
-      ...commande,
-      ...changements,
-      lignes: this.copier(changements.lignes),
-      modifieLe: new Date().toISOString(),
-    };
-    this._commandes.update((liste) => liste.map((c) => (c.id === id ? modifiee : c)));
-    return modifiee;
+  modifier(id: number, donnees: DonneesCommande): Observable<Commande> {
+    return this.ecrire(this.http.put<CommandeApi>(`${this.url}/${id}`, corps(donnees)));
   }
 
-  annuler(id: number): void {
-    const commande = this.exiger(id);
-    if (!this.estModifiable(commande)) {
-      throw new Error('Cette commande ne peut plus être annulée.');
-    }
-    this._commandes.update((liste) =>
-      liste.map((c) =>
-        c.id === id ? { ...c, statut: 'annulee', modifieLe: new Date().toISOString() } : c,
-      ),
-    );
+  annuler(id: number): Observable<Commande> {
+    return this.ecrire(this.http.post<CommandeApi>(`${this.url}/${id}/annulation`, null));
   }
 
   /** Only cancelled orders can be deleted: a placed or delivered order stays in the history. */
-  supprimer(id: number): void {
-    if (this.exiger(id).statut !== 'annulee') {
-      throw new Error("Annulez la commande avant de la supprimer.");
-    }
-    this._commandes.update((liste) => liste.filter((c) => c.id !== id));
+  supprimer(id: number): Observable<void> {
+    return this.http
+      .delete<void>(`${this.url}/${id}`)
+      .pipe(tap(() => this._commandes.update((liste) => liste.filter((c) => c.id !== id))));
   }
 
-  private exiger(id: number): Commande {
-    const commande = this.parId(id);
-    if (!commande) {
-      throw new Error('Commande introuvable.');
-    }
-    return commande;
+  /** Puts the API's answer in the list (replacing the old copy), so every page sees it at once. */
+  private ecrire(requete: Observable<CommandeApi>): Observable<Commande> {
+    return requete.pipe(
+      map(versCommande),
+      tap((commande) =>
+        this._commandes.update((liste) => [...liste.filter((c) => c.id !== commande.id), commande]),
+      ),
+    );
   }
+}
 
-  private copier(lignes: LigneCommande[]): LigneCommande[] {
-    return lignes.map((ligne) => ({ ...ligne }));
-  }
+function corps(donnees: DonneesCommande) {
+  return {
+    regimeId: donnees.regimeId,
+    budget: donnees.budget,
+    allergenesExclus: donnees.allergenesExclus,
+    lignes: donnees.lignes.map(({ jour, creneau, platId, quantite }) => ({ jour, creneau, platId, quantite })),
+  };
+}
+
+/** A line whose meal was removed from the catalogue keeps its name and price; it gets platId 0,
+ * which no meal has, so displays fall back to the saved name. */
+function versCommande(commande: CommandeApi): Commande {
+  return { ...commande, lignes: commande.lignes.map((l) => ({ ...l, platId: l.platId ?? 0 })) };
 }

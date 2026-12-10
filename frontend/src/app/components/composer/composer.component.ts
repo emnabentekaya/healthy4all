@@ -1,7 +1,8 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { DatePipe, DecimalPipe, NgFor, NgIf } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
 import { CRENEAUX, CRENEAU_LABELS, Creneau, Plat } from '../../models/plat.model';
 import { JOURS } from '../../models/commande.model';
 import { CommandeService } from '../../services/commande.service';
@@ -76,6 +77,15 @@ export class ComposerComponent {
 
   readonly enModification = computed(() => this.plan.commandeId() !== null);
   readonly messageErreur = signal<string | null>(null);
+  /** Problems listed by the API when it refuses the order (it checks every rule again). */
+  readonly erreursApi = signal<string[]>([]);
+  readonly envoi = signal(false);
+
+  /** Order being changed (/commandes/:id/modifier), null on /composer. */
+  private readonly idModifie = toSignal(
+    this.route.paramMap.pipe(map((p) => (p.get('id') === null ? null : Number(p.get('id'))))),
+    { initialValue: null },
+  );
 
   constructor() {
     // ?jour=2 when coming back from a meal page: reopen the day the client was on.
@@ -86,8 +96,10 @@ export class ComposerComponent {
       }
     });
 
-    this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
-      const id = params.get('id');
+    // An effect, not a one-off read: orders come from the API, so the order to change may arrive
+    // after the page opens. It re-runs when the URL or the list of orders changes.
+    effect(() => {
+      const id = this.idModifie();
       if (id === null) {
         // /composer: keep a week in progress, but never the copy of an order being changed.
         if (this.plan.commandeId() !== null) {
@@ -95,7 +107,10 @@ export class ComposerComponent {
         }
         return;
       }
-      const commande = this.commandeService.parId(Number(id));
+      if (!this.commandeService.charge()) {
+        return;
+      }
+      const commande = this.commandeService.parId(id);
       if (!commande || !this.commandeService.estModifiable(commande)) {
         this.router.navigate(['/espace']);
         return;
@@ -120,13 +135,24 @@ export class ComposerComponent {
 
   valider(): void {
     const modification = this.enModification();
+    this.messageErreur.set(null);
+    this.erreursApi.set([]);
     try {
-      const commande = this.plan.enregistrer();
-      this.router.navigate(['/commandes', commande.id], {
-        queryParams: { ok: modification ? 'modifiee' : 'creee' },
+      this.envoi.set(true);
+      this.plan.enregistrer().subscribe({
+        next: (commande) =>
+          this.router.navigate(['/commandes', commande.id], {
+            queryParams: { ok: modification ? 'modifiee' : 'creee' },
+          }),
+        error: (e: Error & { erreurs?: string[] }) => {
+          this.messageErreur.set(e.message);
+          this.erreursApi.set(e.erreurs ?? []);
+          this.envoi.set(false);
+        },
       });
     } catch (e) {
       this.messageErreur.set((e as Error).message);
+      this.envoi.set(false);
     }
   }
 

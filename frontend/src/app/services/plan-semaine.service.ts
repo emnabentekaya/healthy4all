@@ -1,8 +1,11 @@
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { Commande, JOURS, LigneAffichee, LigneCommande } from '../models/commande.model';
 import { CRENEAU_LABELS, CRENEAU_MOMENT, Creneau, Plat } from '../models/plat.model';
+import { Observable, tap } from 'rxjs';
+import { AuthService } from './auth.service';
 import { CommandeService } from './commande.service';
 import { PlatService } from './plat.service';
+import { PortionService } from './portion.service';
 import { ProfilService } from './profil.service';
 import { RegimeService } from './regime.service';
 import { StockageService } from './stockage.service';
@@ -47,6 +50,7 @@ export class PlanSemaineService {
   private readonly profilService = inject(ProfilService);
   private readonly regimeService = inject(RegimeService);
   private readonly commandeService = inject(CommandeService);
+  private readonly auth = inject(AuthService);
   private readonly stockage = inject(StockageService);
 
   private readonly _lignes = signal<LigneCommande[]>([]);
@@ -156,6 +160,9 @@ export class PlanSemaineService {
    * Called from the composer, the catalogue and the meal page, so every rule is checked here.
    */
   ajouter(jour: number, creneau: Creneau, plat: Plat): ResultatAjout {
+    if (this.auth.estSuivi()) {
+      return { ok: false, raison: 'Votre diététicienne compose vos semaines : vous ne pouvez pas en composer vous-même.' };
+    }
     if (!this.profilService.complet()) {
       return { ok: false, raison: 'Choisissez votre régime et votre budget dans Mon espace.' };
     }
@@ -209,8 +216,11 @@ export class PlanSemaineService {
     return totauxDuJour(this._lignes(), jour, this.platService);
   }
 
-  /** Places the order (or saves the changes) and resets the composer. */
-  enregistrer(): Commande {
+  /**
+   * Places the order (or saves the changes) through the API, then resets the composer.
+   * The API checks the same rules again; if it refuses, the week stays as it is so the client can fix it.
+   */
+  enregistrer(): Observable<Commande> {
     const regime = this.regimeService.selected();
     if (!this.valide() || !regime) {
       throw new Error(this.erreurs()[0] ?? 'Choisissez un régime.');
@@ -218,34 +228,26 @@ export class PlanSemaineService {
     const donnees = {
       regimeId: regime.id,
       budget: this.budget(),
+      allergenesExclus: this.profilService.allergenes(),
       lignes: this._lignes(),
-      total: this.total(),
     };
     const id = this._commandeId();
-    const commande =
-      id === null
-        ? this.commandeService.creer({ ...donnees, semaineDu: this._semaineDu() })
-        : this.commandeService.modifier(id, donnees);
-    this.nouvelle();
-    return commande;
+    const requete = id === null ? this.commandeService.creer(donnees) : this.commandeService.modifier(id, donnees);
+    return requete.pipe(tap(() => this.nouvelle()));
   }
 
-  /** Reload the saved week, unless it was a copy of an order that can no longer change. */
+  /**
+   * Reload the saved week. Orders now come from the API, after start-up: a copy of an order is
+   * restored as is, and the composer checks the order can still change once the list has arrived.
+   */
   private restaurerBrouillon(): void {
     const brouillon = this.stockage.lire<Brouillon | null>('brouillon', null);
     if (!brouillon) {
       return;
     }
-    if (brouillon.commandeId !== null) {
-      const commande = this.commandeService.parId(brouillon.commandeId);
-      if (!commande || !this.commandeService.estModifiable(commande)) {
-        return;
-      }
-      this._commandeId.set(commande.id);
-      this._semaineDu.set(commande.semaineDu);
-    } else {
-      this._semaineDu.set(prochainLundi()); // a new week always targets next Monday
-    }
+    this._commandeId.set(brouillon.commandeId);
+    // A new week always targets next Monday.
+    this._semaineDu.set(brouillon.commandeId === null ? prochainLundi() : brouillon.semaineDu);
     this._lignes.set(brouillon.lignes);
   }
 
@@ -262,20 +264,35 @@ export class PlanSemaineService {
 export function afficherLignes(lignes: LigneCommande[], platService: PlatService): LigneAffichee[] {
   return lignes.flatMap((ligne) => {
     const plat = platService.parId(ligne.platId);
-    return plat ? [{ plat, quantite: ligne.quantite, prixUnitaire: ligne.prixUnitaire }] : [];
+    return plat
+      ? [{ plat, quantite: ligne.quantite, prixUnitaire: ligne.prixUnitaire, proteine: ligne.proteine, glucide: ligne.glucide }]
+      : [];
   });
 }
 
-export function totauxDuJour(lignes: LigneCommande[], jour: number, platService: PlatService) {
+/**
+ * Price and nutrition of one day. For a dietitian's week, pass the PortionService: each meal's
+ * kcal and carbs are then those of the patient's portions, not of the standard recipe.
+ */
+export function totauxDuJour(
+  lignes: LigneCommande[],
+  jour: number,
+  platService: PlatService,
+  portionService?: PortionService,
+) {
   return lignes
     .filter((l) => l.jour === jour)
     .reduce(
       (t, l) => {
         const plat = platService.parId(l.platId);
+        const apports =
+          plat && portionService && (l.proteine != null || l.glucide != null)
+            ? portionService.apports(plat, l.proteine ?? null, l.glucide ?? null)
+            : plat?.macros;
         return {
           prix: enDinars(enMillimes(t.prix) + enMillimes(l.prixUnitaire) * l.quantite),
-          calories: t.calories + (plat?.macros.calories ?? 0) * l.quantite,
-          glucides: t.glucides + (plat?.macros.glucides ?? 0) * l.quantite,
+          calories: t.calories + (apports?.calories ?? 0) * l.quantite,
+          glucides: t.glucides + (apports?.glucides ?? 0) * l.quantite,
           plats: t.plats + l.quantite,
         };
       },

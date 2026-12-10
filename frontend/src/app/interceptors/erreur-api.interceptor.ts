@@ -7,13 +7,30 @@ import { environment } from '../../environments/environment';
  * Error whose message is ready to show in French. The API already writes its business messages
  * in French ({"detail": "Un plat s'appelle déjà « … »."}); this only adds the cases it can't:
  * server unreachable, and the list format of validation errors (422).
+ * When a business rule fails, the API also lists every problem ("erreurs": orders, weeks):
+ * they travel in ErreurApi.erreurs so the page can show them all.
  */
+export class ErreurApi extends Error {
+  constructor(
+    message: string,
+    readonly statut: number,
+    readonly erreurs: string[] = [],
+  ) {
+    super(message);
+  }
+}
+
 export const erreurApiInterceptor: HttpInterceptorFn = (requete, suivant) => {
   if (!requete.url.startsWith(environment.apiUrl)) {
     return suivant(requete);
   }
   return suivant(requete).pipe(
-    catchError((erreur: HttpErrorResponse) => throwError(() => new Error(messageErreur(erreur)))),
+    catchError((erreur: HttpErrorResponse) => {
+      const liste = erreur.error?.erreurs;
+      return throwError(
+        () => new ErreurApi(messageErreur(erreur), erreur.status, Array.isArray(liste) ? liste : []),
+      );
+    }),
   );
 };
 

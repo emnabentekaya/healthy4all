@@ -14,6 +14,8 @@ gets its own engine, and the API's session dependency is replaced to use it.
 import os
 
 os.environ.setdefault("DATABASE_URL", "sqlite://")
+# Tokens are signed with this test secret, never the one of .env.
+os.environ["JWT_SECRET"] = "secret-de-test-assez-long-pour-hs256-0123456789"
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
@@ -24,6 +26,9 @@ from sqlmodel import Session, SQLModel, create_engine  # noqa: E402
 import app.models  # noqa: E402,F401  (registers the tables)
 from app.database import obtenir_session  # noqa: E402
 from app.main import app  # noqa: E402
+from app.models import Role  # noqa: E402
+from app.schemas.auth import InscriptionIn  # noqa: E402
+from app.services import utilisateurs  # noqa: E402
 from seed import charger  # noqa: E402
 
 
@@ -65,3 +70,36 @@ def client(session):
 def catalogue(session):
     """The 131 foods and 51 meals of the Angular app."""
     return charger(session)
+
+
+def _entete(client, session, email: str, role: Role) -> dict[str, str]:
+    """Creates an account, logs in through the API and returns the Authorization header."""
+    utilisateurs.inscrire(session, InscriptionIn(email=email, mot_de_passe="motdepasse1", nom="Test", prenom="T"), role)
+    jeton = client.post("/api/auth/connexion", data={"username": email, "password": "motdepasse1"}).json()["access_token"]
+    return {"Authorization": f"Bearer {jeton}"}
+
+
+@pytest.fixture
+def admin(client, session):
+    return _entete(client, session, "admin@test.tn", Role.ADMIN)
+
+
+@pytest.fixture
+def cliente(client, session):
+    return _entete(client, session, "salma@test.tn", Role.CLIENT)
+
+
+@pytest.fixture
+def autre_cliente(client, session):
+    return _entete(client, session, "amel@test.tn", Role.CLIENT)
+
+
+@pytest.fixture
+def nutritionniste(client, session):
+    """A dietitian already validated (created directly with the active status)."""
+    return _entete(client, session, "nadia@test.tn", Role.NUTRITIONNISTE)
+
+
+@pytest.fixture
+def autre_nutritionniste(client, session):
+    return _entete(client, session, "rim@test.tn", Role.NUTRITIONNISTE)

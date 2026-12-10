@@ -59,10 +59,15 @@
       <ul *ngIf="plan.lignes().length && plan.erreurs().length" class="erreurs" role="alert">
         <li *ngFor="let erreur of plan.erreurs()">{{ erreur }}</li>
       </ul>
-      <p *ngIf="messageErreur()" class="erreurs" role="alert">{{ messageErreur() }}</p>
+      <div *ngIf="messageErreur()" class="erreurs" role="alert">
+        <p>{{ messageErreur() }}</p>
+        <ul *ngIf="erreursApi().length">
+          <li *ngFor="let erreur of erreursApi()">{{ erreur }}</li>
+        </ul>
+      </div>
 
-      <button type="button" class="btn btn-accent btn-block" [disabled]="!plan.valide()" (click)="valider()">
-        {{ enModification() ? 'Enregistrer les modifications' : 'Valider ma commande' }}
+      <button type="button" class="btn btn-accent btn-block" [disabled]="!plan.valide() || envoi()" (click)="valider()">
+        {{ envoi() ? 'Envoi…' : enModification() ? 'Enregistrer les modifications' : 'Valider ma commande' }}
       </button>
       <button *ngIf="plan.lignes().length" type="button" class="btn btn-light btn-block vider" (click)="vider()">
         Vider la semaine

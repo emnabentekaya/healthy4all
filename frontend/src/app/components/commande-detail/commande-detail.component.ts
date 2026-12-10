@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { DatePipe, DecimalPipe, NgFor, NgIf } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -6,12 +6,17 @@ import { map } from 'rxjs';
 import { CRENEAUX, CRENEAU_LABELS } from '../../models/plat.model';
 import { JOURS, STATUT_LABELS } from '../../models/commande.model';
 import { CommandeService } from '../../services/commande.service';
+import { AuthService } from '../../services/auth.service';
 import { PlatService } from '../../services/plat.service';
+import { PortionService } from '../../services/portion.service';
 import { afficherLignes, totauxDuJour } from '../../services/plan-semaine.service';
 import { PrixPipe } from '../../pipes/prix.pipe';
 import { RegimeNomPipe } from '../../pipes/regime-nom.pipe';
 
-/** Page /commandes/:id: read-only view of one order, with change / cancel / delete actions. */
+/**
+ * Page /commandes/:id: read-only view of one order, with change / cancel / delete actions.
+ * A week composed by the patient's dietitian shows its portions and can't be changed here.
+ */
 @Component({
   selector: 'app-commande-detail',
   imports: [NgFor, NgIf, DatePipe, DecimalPipe, RouterLink, PrixPipe, RegimeNomPipe],
@@ -23,6 +28,9 @@ export class CommandeDetailComponent {
   private readonly router = inject(Router);
   private readonly commandeService = inject(CommandeService);
   private readonly platService = inject(PlatService);
+  private readonly portionService = inject(PortionService);
+  private readonly auth = inject(AuthService);
+  readonly nutritionnisteNom = computed(() => this.auth.utilisateur()?.nutritionnisteNom ?? null);
 
   private readonly id = toSignal(this.route.paramMap.pipe(map((p) => Number(p.get('id')))), {
     initialValue: 0,
@@ -34,6 +42,9 @@ export class CommandeDetailComponent {
   });
 
   readonly chargement = this.platService.chargement;
+  /** Orders come from the API: say "not found" only once the list has arrived. */
+  readonly commandesChargees = this.commandeService.charge;
+  readonly erreur = signal<string | null>(null);
   readonly commande = computed(() => this.commandeService.parId(this.id()));
   readonly statutLabels = STATUT_LABELS;
 
@@ -48,7 +59,7 @@ export class CommandeDetailComponent {
     return JOURS.map((nom, index) => ({
       nom,
       date: new Date(a, m - 1, j + index),
-      totaux: totauxDuJour(commande.lignes, index, this.platService),
+      totaux: totauxDuJour(commande.lignes, index, this.platService, this.portionService),
       creneaux: CRENEAUX.map((creneau) => ({
         label: CRENEAU_LABELS[creneau],
         lignes: afficherLignes(
@@ -70,14 +81,18 @@ export class CommandeDetailComponent {
 
   annuler(): void {
     if (confirm('Annuler cette commande ? Elle ne sera pas livrée.')) {
-      this.commandeService.annuler(this.id());
+      this.erreur.set(null);
+      this.commandeService.annuler(this.id()).subscribe({ error: (e: Error) => this.erreur.set(e.message) });
     }
   }
 
   supprimer(): void {
     if (confirm('Supprimer définitivement cette commande annulée ?')) {
-      this.commandeService.supprimer(this.id());
-      this.router.navigate(['/espace']);
+      this.erreur.set(null);
+      this.commandeService.supprimer(this.id()).subscribe({
+        next: () => this.router.navigate(['/espace']),
+        error: (e: Error) => this.erreur.set(e.message),
+      });
     }
   }
 }

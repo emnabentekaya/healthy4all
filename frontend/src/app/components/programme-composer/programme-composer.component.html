@@ -1,7 +1,7 @@
-<div class="container page" *ngIf="patient() as p">
-  <a [routerLink]="['/nutritionniste/patients', p.id]" class="back">← Fiche de {{ p.prenom }} {{ p.nom }}</a>
-  <span class="eyebrow">Espace nutritionniste</span>
-  <h1 class="page-title">{{ enModification() ? 'Programme' : 'Nouveau programme' }} pour {{ p.prenom }} {{ p.nom }}</h1>
+<div class="container page" *ngIf="pret() && patient() as p">
+  <a [routerLink]="['/nutritionniste/patients', p.id]" class="back">← Dossier de {{ p.prenom }} {{ p.nom }}</a>
+  <span class="eyebrow">Espace diététicienne</span>
+  <h1 class="page-title">{{ enModification() ? 'Semaine' : 'Nouvelle semaine' }} pour {{ p.prenom }} {{ p.nom }}</h1>
   <p class="lead">
     Objectifs : {{ p.objectifs.calories | number }} kcal · {{ p.objectifs.proteines }} g de protéines ·
     {{ p.objectifs.glucides }} g de glucides · {{ p.objectifs.lipides }} g de lipides par jour.
@@ -132,8 +132,12 @@
         <li *ngFor="let a of plan.avertissements()">{{ a }}</li>
       </ul>
 
-      <button type="button" class="btn btn-accent btn-block" [disabled]="!plan.valide()" (click)="enregistrer()">
-        {{ enModification() ? 'Enregistrer les modifications' : 'Enregistrer le programme' }}
+      <ul *ngIf="erreursApi().length" class="erreurs" role="alert">
+        <li *ngFor="let e of erreursApi()">{{ e }}</li>
+      </ul>
+      <p class="hint">Enregistrer commande cette semaine pour le patient. Vous pourrez la modifier jusqu'à sa livraison.</p>
+      <button type="button" class="btn btn-accent btn-block" [disabled]="!plan.valide() || envoi()" (click)="enregistrer()">
+        {{ envoi() ? 'Envoi…' : enModification() ? 'Enregistrer les modifications' : 'Enregistrer et commander' }}
       </button>
       <button type="button" class="btn btn-light btn-block abandonner" (click)="abandonner()">Abandonner</button>
     </aside>

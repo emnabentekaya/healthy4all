@@ -1,0 +1,80 @@
+<div class="container page connexion">
+  <span class="eyebrow">Mon compte</span>
+  <h1 class="page-title">Connexion</h1>
+
+  <p *ngIf="expiree()" class="notice notice-warn" role="alert">
+    Votre session a expiré. Reconnectez-vous pour continuer.
+  </p>
+  <p *ngIf="roleDemande() === 'admin' && !expiree()" class="notice notice-warn" role="alert">
+    Cette page est réservée aux administrateurs. Connectez-vous avec un compte administrateur.
+  </p>
+  <p *ngIf="roleDemande() === 'nutritionniste' && !expiree()" class="notice notice-warn" role="alert">
+    Cet espace est réservé aux diététiciennes. Connectez-vous avec un compte diététicienne validé.
+  </p>
+  <p *ngIf="inscrit()" class="notice notice-ok" role="status">Compte créé. Vous pouvez vous connecter.</p>
+
+  <div *ngIf="utilisateur() as compte; else formulaire" class="panel">
+    <p>
+      Vous êtes connecté·e en tant que <strong>{{ compte.prenom }} {{ compte.nom }}</strong> ({{ compte.email }}).
+    </p>
+    <div class="actions">
+      <a *ngIf="compte.role === 'admin'" routerLink="/admin/plats" class="btn btn-primary">Administration</a>
+      <a *ngIf="compte.role === 'nutritionniste'" routerLink="/nutritionniste" class="btn btn-primary">Mes patients</a>
+      <a *ngIf="compte.role === 'client'" routerLink="/espace" class="btn btn-primary">Mon espace</a>
+      <button type="button" class="btn btn-outline" (click)="seDeconnecter()">Se déconnecter</button>
+    </div>
+  </div>
+
+  <ng-template #formulaire>
+    <form class="panel" [formGroup]="form" (ngSubmit)="seConnecter()" novalidate>
+      <p *ngIf="erreur()" class="notice notice-warn" role="alert">{{ erreur() }}</p>
+
+      <div class="field">
+        <label for="email">Adresse e-mail</label>
+        <input
+          id="email"
+          class="input"
+          type="email"
+          autocomplete="username"
+          formControlName="email"
+          [attr.aria-invalid]="email.touched && email.invalid"
+          aria-describedby="email-erreur"
+        />
+        <span *ngIf="email.touched && email.invalid" id="email-erreur" class="field-error">
+          {{ email.hasError('required') ? 'Indiquez votre adresse e-mail.' : "Cette adresse e-mail n'est pas valide." }}
+        </span>
+      </div>
+
+      <div class="field">
+        <label for="mot-de-passe">Mot de passe</label>
+        <div class="mot-de-passe">
+          <input
+            id="mot-de-passe"
+            class="input"
+            [type]="motDePasseVisible() ? 'text' : 'password'"
+            autocomplete="current-password"
+            formControlName="motDePasse"
+            [attr.aria-invalid]="motDePasse.touched && motDePasse.invalid"
+            aria-describedby="mot-de-passe-erreur"
+          />
+          <button
+            type="button"
+            class="btn btn-outline afficher"
+            [attr.aria-pressed]="motDePasseVisible()"
+            (click)="motDePasseVisible.set(!motDePasseVisible())"
+          >
+            {{ motDePasseVisible() ? 'Masquer' : 'Afficher' }}
+          </button>
+        </div>
+        <span *ngIf="motDePasse.touched && motDePasse.invalid" id="mot-de-passe-erreur" class="field-error">
+          Indiquez votre mot de passe.
+        </span>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block" [disabled]="envoi()">
+        {{ envoi() ? 'Connexion…' : 'Se connecter' }}
+      </button>
+      <p class="hint inscription">Pas encore de compte ? <a routerLink="/inscription">Créer un compte</a></p>
+    </form>
+  </ng-template>
+</div>

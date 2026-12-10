@@ -1,0 +1,43 @@
+<div class="container page">
+  <a routerLink="/admin/plats" class="back">← Gestion des plats</a>
+  <span class="eyebrow">Administration</span>
+  <h1 class="page-title">Diététiciennes</h1>
+  <p class="lead">
+    Vérifiez le numéro d'inscription professionnelle de chaque diététicienne avant de valider son compte.
+    {{ enAttente() ? enAttente() + ' demande' + (enAttente() > 1 ? 's' : '') + ' en attente.' : '' }}
+  </p>
+
+  <p *ngIf="erreur()" class="notice notice-warn" role="alert">{{ erreur() }}</p>
+
+  <div class="filtres" role="group" aria-label="Filtrer par statut">
+    <button *ngFor="let f of filtres" type="button" class="chip" [class.is-active]="filtre() === f.valeur"
+            [attr.aria-pressed]="filtre() === f.valeur" (click)="filtre.set(f.valeur)">
+      {{ f.label }}
+    </button>
+  </div>
+
+  <p *ngIf="chargement()" class="hint">Chargement…</p>
+  <p *ngIf="!chargement() && !comptes().length" class="vide">Aucun compte dans cette liste.</p>
+
+  <ul class="liste">
+    <li *ngFor="let compte of comptes(); trackBy: trackById" class="panel compte">
+      <div class="identite">
+        <strong>{{ compte.prenom }} {{ compte.nom }}</strong>
+        <span class="statut" [attr.data-statut]="compte.statut">{{ labels[compte.statut] }}</span>
+      </div>
+      <dl>
+        <div><dt>N° professionnel</dt><dd>{{ compte.numeroProfessionnel || '—' }}</dd></div>
+        <div><dt>E-mail</dt><dd>{{ compte.email }}</dd></div>
+        <div><dt>Téléphone</dt><dd>{{ compte.telephone || '—' }}</dd></div>
+        <div><dt>Cabinet</dt><dd>{{ compte.adresse || '—' }}</dd></div>
+        <div><dt>Inscrite le</dt><dd>{{ compte.creeLe | date: 'd MMMM y' }}</dd></div>
+      </dl>
+      <div class="actions">
+        <button *ngIf="compte.statut !== 'actif'" type="button" class="btn btn-primary" (click)="valider(compte)">Valider</button>
+        <button *ngIf="compte.statut !== 'refuse'" type="button" class="btn btn-light" (click)="refuser(compte)">
+          {{ compte.statut === 'actif' ? 'Retirer la validation' : 'Refuser' }}
+        </button>
+      </div>
+    </li>
+  </ul>
+</div>

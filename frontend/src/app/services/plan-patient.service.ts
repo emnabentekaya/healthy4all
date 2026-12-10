@@ -1,4 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { Observable, tap } from 'rxjs';
 import { JOURS } from '../models/commande.model';
 import { CRENEAU_MOMENT, ComposantAjustable, Creneau, Plat } from '../models/plat.model';
 import { Objectifs } from '../models/patient.model';
@@ -347,19 +348,21 @@ export class PlanPatientService {
     return this.portionService.composant(plat, composant);
   }
 
-  /** Saves the plan (new or changed) and closes it. */
-  enregistrer(): Programme {
+  /**
+   * Saves the plan (new or changed) through the API, which orders it for the patient, then closes it.
+   * If the API refuses (it checks the rules again), the week stays open so it can be fixed.
+   */
+  enregistrer(): Observable<Programme> {
     const patient = this.patient();
     if (!this.valide() || !patient) {
       throw new Error(this.erreurs()[0] ?? 'Patient introuvable.');
     }
     const id = this._programmeId();
-    const programme =
+    const requete =
       id === null
         ? this.programmeService.creer(patient.id, this._semaineDu(), this._lignes())
-        : this.programmeService.modifier(id, this._semaineDu(), this._lignes());
-    this.fermer();
-    return programme;
+        : this.programmeService.modifier(patient.id, id, this._semaineDu(), this._lignes());
+    return requete.pipe(tap(() => this.fermer()));
   }
 
   private premiereSemaineLibre(patientId: number): string {

@@ -1,7 +1,9 @@
 <div class="container page">
   <a routerLink="/espace" class="back">← Mon espace</a>
 
-  <div *ngIf="!commande()" class="panel introuvable">
+  <p *ngIf="!commande() && !commandesChargees()" class="hint">Chargement de la commande…</p>
+
+  <div *ngIf="!commande() && commandesChargees()" class="panel introuvable">
     <h1>Commande introuvable</h1>
     <p>Elle a peut-être été supprimée.</p>
   </div>
@@ -9,6 +11,11 @@
   <ng-container *ngIf="commande() as c">
     <p *ngIf="ok() === 'creee'" class="notice notice-ok" role="status">✓ Commande validée. Vous pouvez la modifier jusqu'à la livraison.</p>
     <p *ngIf="ok() === 'modifiee'" class="notice notice-ok" role="status">✓ Modifications enregistrées.</p>
+    <p *ngIf="c.nutritionnisteId" class="notice" role="status">
+      Semaine composée par votre diététicienne{{ nutritionnisteNom() ? ', ' + nutritionnisteNom() : '' }} :
+      les portions sont adaptées à vos objectifs. Elle seule peut la modifier.
+    </p>
+    <p *ngIf="erreur()" class="notice notice-warn" role="alert">{{ erreur() }}</p>
 
     <div class="head">
       <div>
@@ -16,13 +23,14 @@
         <h1 class="page-title">Semaine du {{ c.semaineDu | date: 'd MMMM y' }}</h1>
         <p class="meta">
           <span class="statut" [attr.data-statut]="c.statut">{{ statutLabels[c.statut] }}</span>
-          {{ c.regimeId | regimeNom }} · {{ nombrePlats() }} plats · passée le {{ c.creeLe | date: 'd MMMM y à HH:mm' }}
+          <ng-container *ngFor="let regime of c.regimes; let dernier = last">{{ regime | regimeNom }}{{ dernier ? '' : ' + ' }}</ng-container>
+          · {{ nombrePlats() }} plats · passée le {{ c.creeLe | date: 'd MMMM y à HH:mm' }}
           <ng-container *ngIf="c.modifieLe"> · modifiée le {{ c.modifieLe | date: 'd MMMM à HH:mm' }}</ng-container>
         </p>
       </div>
       <div class="total">
         <strong>{{ c.total | prix }}</strong>
-        <span>sur un budget de {{ c.budget | prix }}</span>
+        <span *ngIf="c.budget !== null">sur un budget de {{ c.budget | prix }}</span>
       </div>
     </div>
 
@@ -37,13 +45,19 @@
     <div class="semaine">
       <section *ngFor="let jour of jours()" class="panel jour">
         <h2>{{ jour.nom }} <span>{{ jour.date | date: 'd MMMM' }}</span></h2>
-        <p class="hint">{{ jour.totaux.calories | number }} kcal · {{ jour.totaux.glucides | number }} g de glucides · {{ jour.totaux.prix | prix }}</p>
+        <p class="hint">{{ jour.totaux.calories | number: '1.0-0' }} kcal · {{ jour.totaux.glucides | number: '1.0-1' }} g de glucides · {{ jour.totaux.prix | prix }}</p>
         <div *ngFor="let creneau of jour.creneaux" class="creneau">
           <h3>{{ creneau.label }}</h3>
           <ul>
             <li *ngFor="let ligne of creneau.lignes">
               <a [routerLink]="['/plats', ligne.plat.slug]">{{ ligne.plat.nom }}</a>
               <span>{{ ligne.quantite > 1 ? ligne.quantite + ' × ' : '' }}{{ ligne.prixUnitaire | prix }}</span>
+              <small *ngIf="ligne.proteine || ligne.glucide" class="portions">
+                Portions :
+                <ng-container *ngIf="ligne.proteine">protéine {{ ligne.proteine | number: '1.0-0' }} g</ng-container>
+                <ng-container *ngIf="ligne.proteine && ligne.glucide"> · </ng-container>
+                <ng-container *ngIf="ligne.glucide">féculent {{ ligne.glucide | number: '1.0-0' }} g</ng-container>
+              </small>
             </li>
           </ul>
         </div>

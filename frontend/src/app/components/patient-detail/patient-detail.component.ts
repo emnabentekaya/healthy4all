@@ -1,8 +1,9 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { DatePipe, DecimalPipe, NgFor, NgIf } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { STATUT_LABELS } from '../../models/commande.model';
 import { ACTIVITE_LABELS, SEXE_LABELS } from '../../models/patient.model';
 import { Programme } from '../../models/programme.model';
 import { AlimentService } from '../../services/aliment.service';
@@ -10,18 +11,19 @@ import { CATEGORIE_IMC_LABELS, NutritionService } from '../../services/nutrition
 import { PatientService } from '../../services/patient.service';
 import { PlanPatientService } from '../../services/plan-patient.service';
 import { ProgrammeService } from '../../services/programme.service';
+import { PrixPipe } from '../../pipes/prix.pipe';
 import { RegimeNomPipe } from '../../pipes/regime-nom.pipe';
 
 const MESSAGES: Record<string, string> = {
-  cree: 'Fiche patient créée. Vous pouvez maintenant composer sa semaine.',
-  modifie: 'Fiche patient enregistrée.',
-  programme: 'Programme enregistré.',
+  cree: 'Patient pris en charge. Vous pouvez maintenant composer sa semaine.',
+  modifie: 'Dossier enregistré.',
+  programme: 'Semaine enregistrée et commandée pour le patient.',
 };
 
-/** Page /nutritionniste/patients/:id: the patient's file and their weekly plans. */
+/** Page /nutritionniste/patients/:id: the patient's file and the weeks composed for them. */
 @Component({
   selector: 'app-patient-detail',
-  imports: [NgFor, NgIf, DatePipe, DecimalPipe, RouterLink, RegimeNomPipe],
+  imports: [NgFor, NgIf, DatePipe, DecimalPipe, RouterLink, PrixPipe, RegimeNomPipe],
   templateUrl: './patient-detail.component.html',
   styleUrl: './patient-detail.component.scss',
 })
@@ -37,6 +39,8 @@ export class PatientDetailComponent {
   readonly sexeLabels = SEXE_LABELS;
   readonly activiteLabels = ACTIVITE_LABELS;
   readonly categorieLabels = CATEGORIE_IMC_LABELS;
+  readonly statutLabels = STATUT_LABELS;
+  readonly erreur = signal<string | null>(null);
 
   private readonly id = toSignal(this.route.paramMap.pipe(map((p) => Number(p.get('id')))), { initialValue: NaN });
   readonly message = MESSAGES[this.route.snapshot.queryParamMap.get('ok') ?? ''] ?? null;
@@ -73,9 +77,19 @@ export class PatientDetailComponent {
   });
 
   constructor() {
-    if (!this.patient()) {
-      this.router.navigate(['/nutritionniste']);
-    }
+    // Patients come from the API: leave only once the list has arrived without this one
+    // (someone else's patient, or a follow-up that ended).
+    effect(() => {
+      if (this.patientService.charge() && !this.patient()) {
+        this.router.navigate(['/nutritionniste']);
+      }
+    });
+    effect(() => {
+      const id = this.id();
+      if (Number.isInteger(id)) {
+        this.programmeService.charger(id).subscribe({ error: (e: Error) => this.erreur.set(e.message) });
+      }
+    });
   }
 
   /** "2026-12-07" → Date, in local time (new Date("2026-12-07") would be UTC midnight). */
@@ -84,17 +98,26 @@ export class PatientDetailComponent {
     return new Date(a, m - 1, j);
   }
 
-  supprimerPatient(): void {
+  terminerSuivi(): void {
     const p = this.patient();
-    if (p && confirm(`Supprimer ${p.prenom} ${p.nom} et ses programmes ? Cette action est définitive.`)) {
-      this.patientService.supprimer(p.id);
-      this.router.navigate(['/nutritionniste'], { queryParams: { ok: 'supprime' } });
+    if (
+      p &&
+      confirm(`Arrêter le suivi de ${p.prenom} ${p.nom} ? Les semaines pas encore livrées seront annulées et le patient composera de nouveau lui-même ses semaines.`)
+    ) {
+      this.patientService.terminerSuivi(p.id).subscribe({
+        next: () => this.router.navigate(['/nutritionniste'], { queryParams: { ok: 'fin-de-suivi' } }),
+        error: (e: Error) => this.erreur.set(e.message),
+      });
     }
   }
 
+  /** A week not delivered yet is removed: it simply won't be delivered. */
   supprimerProgramme(programme: Programme): void {
-    if (confirm('Supprimer ce programme ? Cette action est définitive.')) {
-      this.programmeService.supprimer(programme.id);
+    if (confirm('Supprimer cette semaine ? Elle ne sera pas livrée au patient.')) {
+      this.erreur.set(null);
+      this.programmeService
+        .supprimer(programme.patientId, programme.id)
+        .subscribe({ error: (e: Error) => this.erreur.set(e.message) });
     }
   }
 

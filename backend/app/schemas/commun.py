@@ -56,3 +56,8 @@ class ErreurOut(BaseModel):
     """Body of every error answer (400, 404, 409, 422 from a business rule)."""
 
     detail: str = Field(description="Message en français, prêt à afficher.", examples=["Aliment introuvable."])
+    erreurs: list[str] = Field(
+        default_factory=list,
+        description="Chaque règle non respectée, quand il y en a plusieurs (commandes).",
+        examples=[["Lundi, déjeuner : « Lablabi léger » contient gluten."]],
+    )

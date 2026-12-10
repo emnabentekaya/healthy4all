@@ -1,15 +1,33 @@
-.head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 24px;
-}
-
 .lead {
   max-width: 640px;
+  margin-bottom: 24px;
   color: var(--ink-soft);
+}
+
+// Follow-up requests: above the patients, inside a panel.
+.demandes {
+  margin-bottom: 28px;
+
+  h2 {
+    margin: 0 0 4px;
+  }
+
+  .liste {
+    margin-top: 14px;
+  }
+}
+
+.demande {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 14px 18px;
+
+  & + & {
+    border-top: 1px solid var(--border);
+  }
 }
 
 .search {

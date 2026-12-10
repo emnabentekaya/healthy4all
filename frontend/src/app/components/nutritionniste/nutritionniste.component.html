@@ -1,25 +1,41 @@
 <div class="container page">
-  <span class="eyebrow">Espace nutritionniste</span>
-  <div class="head">
-    <div>
-      <h1 class="page-title">Mes patients</h1>
-      <p class="lead">
-        {{ total() }} patient{{ total() > 1 ? 's' : '' }} suivi{{ total() > 1 ? 's' : '' }}.
-        Pour chacun : ses besoins en énergie et en macros, puis ses semaines de repas, portions comprises.
-      </p>
-    </div>
-    <a routerLink="/nutritionniste/patients/nouveau" class="btn btn-accent">+ Nouveau patient</a>
-  </div>
+  <span class="eyebrow">Espace diététicienne</span>
+  <h1 class="page-title">Mes patients</h1>
+  <p class="lead">
+    {{ total() }} patient{{ total() > 1 ? 's' : '' }} suivi{{ total() > 1 ? 's' : '' }}.
+    Pour chacun : ses besoins en énergie et en macros, puis ses semaines de repas, portions comprises.
+    Chaque semaine enregistrée est commandée pour le patient.
+  </p>
 
-  <p *ngIf="supprime() || confirmation" class="notice notice-ok" role="status">{{ supprime() ?? confirmation }}</p>
+  <p *ngIf="confirmation" class="notice notice-ok" role="status">{{ confirmation }}</p>
+  <p *ngIf="!charge()" class="hint">Chargement…</p>
+
+  <section *ngIf="demandes().length" class="panel demandes" aria-labelledby="demandes-titre">
+    <h2 id="demandes-titre">Demandes de suivi ({{ demandes().length }})</h2>
+    <p class="hint">Ces patients souhaitent être suivis. Prendre l'un d'eux en charge, c'est remplir son dossier ; vous composerez ensuite ses semaines.</p>
+    <ul class="liste">
+      <li *ngFor="let d of demandes(); trackBy: trackById" class="demande">
+        <div class="infos">
+          <strong class="nom">{{ d.prenom }} {{ d.nom }}</strong>
+          <p class="meta">
+            {{ d.email }}<ng-container *ngIf="d.telephone"> · {{ d.telephone }}</ng-container>
+            · inscrit·e le {{ d.inscritLe | date: 'd MMMM y' }}
+          </p>
+        </div>
+        <a [routerLink]="['/nutritionniste/patients', d.id, 'prise-en-charge']" class="btn btn-accent"
+           [attr.aria-label]="'Prendre en charge ' + d.prenom + ' ' + d.nom">Prendre en charge</a>
+      </li>
+    </ul>
+  </section>
 
   <div *ngIf="total()" class="field search">
     <label for="recherche">Rechercher</label>
     <input id="recherche" class="input" type="search" placeholder="Nom ou régime" [value]="recherche()" (input)="chercher($event)" />
   </div>
 
-  <p *ngIf="!total()" class="vide">
-    Aucun patient pour l'instant. Commencez par <a routerLink="/nutritionniste/patients/nouveau">créer une fiche patient</a>.
+  <p *ngIf="charge() && !total()" class="vide">
+    Aucun patient pour l'instant.
+    {{ demandes().length ? 'Prenez en charge une des demandes ci-dessus.' : "Aucune demande de suivi en attente." }}
   </p>
   <p *ngIf="total() && !patients().length" class="vide">Aucun patient ne correspond à « {{ recherche() }} ».</p>
 
@@ -38,12 +54,10 @@
       <div class="cible">
         <strong>{{ p.objectifs.calories | number }} kcal</strong>
         <span>P {{ p.objectifs.proteines }} · G {{ p.objectifs.glucides }} · L {{ p.objectifs.lipides }} g</span>
-        <span>{{ nombreProgrammes(p) }} programme{{ nombreProgrammes(p) > 1 ? 's' : '' }}</span>
       </div>
       <div class="actions">
-        <a [routerLink]="['/nutritionniste/patients', p.id]" class="btn btn-primary" [attr.aria-label]="'Ouvrir la fiche de ' + p.prenom + ' ' + p.nom">Ouvrir</a>
-        <a [routerLink]="['/nutritionniste/patients', p.id, 'modifier']" class="btn btn-outline" [attr.aria-label]="'Modifier ' + p.prenom + ' ' + p.nom">Modifier</a>
-        <button type="button" class="btn btn-light" (click)="supprimer(p)" [attr.aria-label]="'Supprimer ' + p.prenom + ' ' + p.nom">Supprimer</button>
+        <a [routerLink]="['/nutritionniste/patients', p.id]" class="btn btn-primary" [attr.aria-label]="'Ouvrir le dossier de ' + p.prenom + ' ' + p.nom">Ouvrir</a>
+        <a [routerLink]="['/nutritionniste/patients', p.id, 'modifier']" class="btn btn-outline" [attr.aria-label]="'Modifier le dossier de ' + p.prenom + ' ' + p.nom">Modifier le dossier</a>
       </div>
     </li>
   </ul>

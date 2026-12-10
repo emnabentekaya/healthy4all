@@ -1,25 +1,19 @@
 <div class="container page">
-  <a [routerLink]="id === null ? '/nutritionniste' : ['/nutritionniste/patients', id]" class="back">
-    ← {{ id === null ? 'Mes patients' : 'Fiche du patient' }}
+  <a [routerLink]="priseEnCharge ? '/nutritionniste' : ['/nutritionniste/patients', id]" class="back">
+    ← {{ priseEnCharge ? 'Mes patients' : 'Dossier du patient' }}
   </a>
-  <span class="eyebrow">Espace nutritionniste</span>
-  <h1 class="page-title">{{ patient ? 'Modifier ' + patient.prenom + ' ' + patient.nom : 'Nouveau patient' }}</h1>
+  <span class="eyebrow">Espace diététicienne</span>
+  <h1 class="page-title">{{ priseEnCharge ? 'Prendre en charge' : 'Modifier le dossier de' }} {{ nomComplet() }}</h1>
+  <p *ngIf="priseEnCharge" class="hint">
+    Remplissez son dossier pour le prendre en charge. Il ne pourra plus composer lui-même ses semaines : c'est vous qui les composerez.
+  </p>
+  <p *ngIf="!charge()" class="hint">Chargement…</p>
+  <p *ngIf="erreurEnregistrement()" class="notice notice-warn" role="alert">{{ erreurEnregistrement() }}</p>
 
-  <form [formGroup]="form" (ngSubmit)="enregistrer()" novalidate class="grille">
+  <form *ngIf="charge()" [formGroup]="form" (ngSubmit)="enregistrer()" novalidate class="grille">
     <fieldset class="panel bloc">
       <legend><h2>Identité</h2></legend>
-      <div class="ligne">
-        <div class="field">
-          <label for="prenom">Prénom</label>
-          <input id="prenom" class="input" formControlName="prenom" autocomplete="off" aria-describedby="prenom-erreur" />
-          <span *ngIf="invalide(c.prenom)" id="prenom-erreur" class="field-error">Indiquez le prénom.</span>
-        </div>
-        <div class="field">
-          <label for="nom">Nom</label>
-          <input id="nom" class="input" formControlName="nom" autocomplete="off" aria-describedby="nom-erreur" />
-          <span *ngIf="invalide(c.nom)" id="nom-erreur" class="field-error">Indiquez le nom.</span>
-        </div>
-      </div>
+      <p class="hint">Le nom et les coordonnées appartiennent au compte du patient : lui seul peut les changer.</p>
       <div class="ligne">
         <div class="field">
           <label for="sexe">Sexe</label>
@@ -140,8 +134,10 @@
 
     <div class="actions">
       <p *ngIf="erreurEnregistrement()" class="field-error" role="alert">{{ erreurEnregistrement() }}</p>
-      <button type="submit" class="btn btn-accent">{{ patient ? 'Enregistrer les modifications' : 'Créer le patient' }}</button>
-      <a [routerLink]="id === null ? '/nutritionniste' : ['/nutritionniste/patients', id]" class="btn btn-light">Annuler</a>
+      <button type="submit" class="btn btn-accent" [disabled]="envoi()">
+        {{ envoi() ? 'Enregistrement…' : priseEnCharge ? 'Prendre en charge' : 'Enregistrer les modifications' }}
+      </button>
+      <a [routerLink]="priseEnCharge ? '/nutritionniste' : ['/nutritionniste/patients', id]" class="btn btn-light">Annuler</a>
     </div>
   </form>
 </div>
