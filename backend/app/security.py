@@ -1,7 +1,7 @@
 """Password hashing, JWT tokens and the dependencies that protect routes by role.
 
 A route asks for `utilisateur: UtilisateurCourant` (any logged-in user), `NutritionnisteCourant`
-(validated dietitians) or `AdminCourant` (administrators); FastAPI runs the check before the route
+(validated dietitians), `AdminCourant` (administrators) or `GestionnaireCatalogue` (either); FastAPI runs the check before the route
 and answers 401 or 403 itself.
 """
 
@@ -87,6 +87,18 @@ def exiger_nutritionniste(utilisateur: Annotated[Utilisateur, Depends(utilisateu
     return utilisateur
 
 
+def exiger_gestion_catalogue(utilisateur: Annotated[Utilisateur, Depends(utilisateur_courant)]) -> Utilisateur:
+    """403 unless an administrator or a dietitian: both may add meals and foods. Which ones a
+    dietitian may then change (only her own) is a business rule, checked in the services."""
+    if utilisateur.role not in (Role.ADMIN, Role.NUTRITIONNISTE):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Action réservée aux administrateurs et aux diététiciennes.",
+        )
+    return utilisateur
+
+
 UtilisateurCourant = Annotated[Utilisateur, Depends(utilisateur_courant)]
 AdminCourant = Annotated[Utilisateur, Depends(exiger_admin)]
 NutritionnisteCourant = Annotated[Utilisateur, Depends(exiger_nutritionniste)]
+GestionnaireCatalogue = Annotated[Utilisateur, Depends(exiger_gestion_catalogue)]

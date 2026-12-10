@@ -1,4 +1,5 @@
-"""Rules for meals: unique names, slugs that never change, nutrition always calculated."""
+"""Rules for meals: unique names, slugs that never change, nutrition always calculated, and who
+may change a meal (an administrator: any meal; a dietitian: only the meals she created)."""
 
 from collections.abc import Mapping, Sequence
 from decimal import Decimal
@@ -6,12 +7,27 @@ from typing import Any
 
 from sqlmodel import Session, select
 
-from app.models import Aliment, LigneCommande, Plat, PlatIngredient
-from app.schemas.commun import SATURES_MAX
+from app.models import Aliment, LigneCommande, Plat, PlatIngredient, Role, Utilisateur
 from app.schemas.plat import IngredientIn, PlatIn
 from app.services import commandes, nutrition
-from app.services.erreurs import Conflit, Introuvable, Invalide
+from app.services.erreurs import Conflit, Interdit, Introuvable, Invalide
 from app.services.texte import normaliser, slug
+
+
+def auteur_id(utilisateur: Utilisateur | None) -> int | None:
+    """The author recorded on a new meal or food: the dietitian who creates it. An administrator
+    (or seed.py) adds to the house catalogue, which has no author."""
+    return utilisateur.id if utilisateur and utilisateur.role == Role.NUTRITIONNISTE else None
+
+
+def peut_gerer(utilisateur: Utilisateur, objet: Plat | Aliment) -> bool:
+    """An administrator manages everything; a dietitian only what she created."""
+    return utilisateur.role == Role.ADMIN or (objet.auteur_id is not None and objet.auteur_id == utilisateur.id)
+
+
+def _verifier_droits(utilisateur: Utilisateur, plat: Plat) -> None:
+    if not peut_gerer(utilisateur, plat):
+        raise Interdit(f"« {plat.nom} » n'a pas été créé par vous : seul un administrateur peut le modifier ou le supprimer.")
 
 
 def lister(session: Session, regime: str | None = None, creneau: str | None = None) -> list[Plat]:
@@ -37,15 +53,16 @@ def obtenir_par_slug(session: Session, slug_plat: str) -> Plat:
     return plat
 
 
-def creer(session: Session, donnees: PlatIn, plat_id: int | None = None) -> Plat:
-    """`plat_id` is only given by seed.py, to keep the ids of plats.json (orders point to them)."""
+def creer(session: Session, donnees: PlatIn, utilisateur: Utilisateur | None = None, plat_id: int | None = None) -> Plat:
+    """`utilisateur`: who creates it (a dietitian becomes its author). `plat_id` is only given by
+    seed.py, to keep the ids of plats.json (orders point to them)."""
     _verifier_nom(session, donnees.nom.strip(), sauf_id=None)
-    calcul = _calcul_valide(session, donnees.ingredients)
+    calcul = nutriments(session, donnees.ingredients)
     base = slug(donnees.nom, "plat")
     valeur, n = base, 2
     while session.exec(select(Plat).where(Plat.slug == valeur)).first():
         valeur, n = f"{base}-{n}", n + 1
-    plat = Plat(id=plat_id, slug=valeur, **_champs(donnees), **calcul)
+    plat = Plat(id=plat_id, slug=valeur, auteur_id=auteur_id(utilisateur), **_champs(donnees), **calcul)
     plat.ingredients = _lignes(donnees.ingredients)
     session.add(plat)
     session.commit()
@@ -53,11 +70,13 @@ def creer(session: Session, donnees: PlatIn, plat_id: int | None = None) -> Plat
     return plat
 
 
-def modifier(session: Session, plat_id: int, donnees: PlatIn) -> Plat:
-    """The slug is kept: it is the meal's public URL, and links already shared must keep working."""
+def modifier(session: Session, utilisateur: Utilisateur, plat_id: int, donnees: PlatIn) -> Plat:
+    """The slug is kept: it is the meal's public URL, and links already shared must keep working.
+    The author is kept too, even when an administrator edits a dietitian's meal."""
     plat = obtenir(session, plat_id)
+    _verifier_droits(utilisateur, plat)
     _verifier_nom(session, donnees.nom.strip(), sauf_id=plat_id)
-    calcul = _calcul_valide(session, donnees.ingredients)
+    calcul = nutriments(session, donnees.ingredients)
     for cle, valeur in {**_champs(donnees), **calcul}.items():
         setattr(plat, cle, valeur)
     plat.ingredients = _lignes(donnees.ingredients)  # old lines are deleted (delete-orphan)
@@ -67,10 +86,11 @@ def modifier(session: Session, plat_id: int, donnees: PlatIn) -> Plat:
     return plat
 
 
-def supprimer(session: Session, plat_id: int) -> None:
+def supprimer(session: Session, utilisateur: Utilisateur, plat_id: int) -> None:
     """A meal in an order still to deliver can't be deleted. Delivered or cancelled orders keep
     their lines (name, price, quantity): only the link to the meal is cleared."""
     plat = obtenir(session, plat_id)
+    _verifier_droits(utilisateur, plat)
     if commandes.plat_a_livrer(session, plat_id):
         raise Conflit(f"« {plat.nom} » fait partie d'une commande à livrer : il ne peut pas être supprimé.")
     for ligne in session.exec(select(LigneCommande).where(LigneCommande.plat_id == plat_id)):
@@ -103,17 +123,6 @@ def recalculer(session: Session, plat: Plat) -> None:
     calcul = nutriments(session, plat.ingredients)
     plat.macros, plat.micros = calcul["macros"], calcul["micros"]
     session.add(plat)
-
-
-def _calcul_valide(session: Session, ingredients: Sequence[IngredientIn]) -> dict:
-    calcul = nutriments(session, ingredients)
-    satures = calcul["macros"]["graisses_saturees"]
-    if satures > SATURES_MAX:
-        raise Invalide(
-            f"Trop de graisses saturées : {satures} g pour {SATURES_MAX} g au maximum. "
-            "Nous ne servons que des plats pauvres en graisses saturées."
-        )
-    return calcul
 
 
 def _verifier_nom(session: Session, nom: str, sauf_id: int | None) -> None:

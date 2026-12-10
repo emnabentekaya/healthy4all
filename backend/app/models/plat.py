@@ -6,6 +6,8 @@ from typing import Any, Optional
 from sqlalchemy import JSON, Column, Numeric
 from sqlmodel import Field, Relationship, SQLModel
 
+from app.models.utilisateur import Utilisateur
+
 
 class Plat(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
@@ -27,6 +29,11 @@ class Plat(SQLModel, table=True):
     # catalogue doesn't recalculate 51 meals. Recalculated when a food used by the meal changes.
     macros: dict[str, Any] = Field(sa_column=Column(JSON, nullable=False))
     micros: dict[str, Any] = Field(sa_column=Column(JSON, nullable=False))
+    # The dietitian who created the meal, shown on its page. NULL = the house catalogue (created by
+    # an administrator). Only its author or an administrator may change or delete it.
+    # SET NULL: if her account is deleted, the meal stays and joins the house catalogue.
+    auteur_id: int | None = Field(default=None, foreign_key="utilisateur.id", ondelete="SET NULL", index=True)
+    auteur: Optional[Utilisateur] = Relationship()
 
     ingredients: list["PlatIngredient"] = Relationship(
         back_populates="plat",

@@ -1,14 +1,20 @@
 <div class="container page">
-  <span class="eyebrow">Administration</span>
+  <a *ngIf="!espaceAdmin" routerLink="/nutritionniste" class="back">← Mes patients</a>
+  <span class="eyebrow">{{ espaceAdmin ? 'Administration' : 'Espace diététicienne' }}</span>
   <div class="head">
     <div>
       <h1 class="page-title">Gestion des plats</h1>
-      <p class="lead">{{ total() }} plats au catalogue.</p>
+      <p class="lead">
+        {{ total() }} plats au catalogue.
+        <ng-container *ngIf="!espaceAdmin">
+          Vous pouvez modifier et supprimer les plats que vous avez créés ; ils portent votre nom sur leur page.
+        </ng-container>
+      </p>
     </div>
     <div class="head-actions">
-      <a routerLink="/admin/aliments" class="btn btn-outline">Gérer les aliments</a>
-      <a routerLink="/admin/nutritionnistes" class="btn btn-outline">Diététiciennes</a>
-      <a routerLink="/admin/plats/nouveau" class="btn btn-accent">+ Ajouter un plat</a>
+      <a [routerLink]="base + '/aliments'" class="btn btn-outline">Gérer les aliments</a>
+      <a *ngIf="espaceAdmin" routerLink="/admin/nutritionnistes" class="btn btn-outline">Diététiciennes</a>
+      <a [routerLink]="base + '/plats/nouveau'" class="btn btn-accent">+ Ajouter un plat</a>
     </div>
   </div>
 
@@ -23,12 +29,20 @@
       <label for="recherche">Rechercher</label>
       <input id="recherche" class="input" type="search" placeholder="Nom, cuisine ou régime" [value]="recherche()" (input)="chercher($event)" />
     </div>
+    <div *ngIf="!espaceAdmin" class="filtres" role="group" aria-label="Plats affichés">
+      <button type="button" class="chip" [class.is-active]="!seulementLesMiens()" [attr.aria-pressed]="!seulementLesMiens()"
+              (click)="seulementLesMiens.set(false)">Tous les plats</button>
+      <button type="button" class="chip" [class.is-active]="seulementLesMiens()" [attr.aria-pressed]="seulementLesMiens()"
+              (click)="seulementLesMiens.set(true)">Mes plats ({{ nombreMiens() }})</button>
+    </div>
   </div>
 
   <p *ngIf="chargement()" class="hint">Chargement des plats…</p>
-  <p *ngIf="!chargement() && !plats().length" class="vide">Aucun plat ne correspond à « {{ recherche() }} ».</p>
+  <p *ngIf="!chargement() && !plats().length" class="vide">
+    {{ seulementLesMiens() && !recherche() ? "Vous n'avez pas encore créé de plat." : 'Aucun plat ne correspond à « ' + recherche() + ' ».' }}
+  </p>
 
-  <ul class="liste" *ngIf="!chargement()">
+  <ul class="liste" *ngIf="!chargement() && plats().length">
     <li *ngFor="let p of plats(); trackBy: trackById" class="plat">
       <div class="infos">
         <strong class="nom">{{ p.nom }}</strong>
@@ -40,12 +54,17 @@
         <p class="meta">
           <ng-container *ngFor="let r of p.regimes; let dernier = last">{{ r | regimeNom }}{{ dernier ? '' : ', ' }}</ng-container>
         </p>
+        <p class="meta auteur">
+          {{ p.auteur ? 'Par ' + p.auteur.prenom + ' ' + p.auteur.nom + ', diététicienne' : 'Catalogue Healthy for All' }}
+        </p>
       </div>
       <strong class="prix">{{ p.prix | prix }}</strong>
       <div class="actions">
         <a [routerLink]="['/plats', p.slug]" class="btn btn-outline" [attr.aria-label]="'Voir ' + p.nom">Voir</a>
-        <a [routerLink]="['/admin/plats', p.id, 'modifier']" class="btn btn-outline" [attr.aria-label]="'Modifier ' + p.nom">Modifier</a>
-        <button type="button" class="btn btn-light" (click)="supprimer(p)" [attr.aria-label]="'Supprimer ' + p.nom">Supprimer</button>
+        <ng-container *ngIf="peutGerer(p)">
+          <a [routerLink]="[base, 'plats', p.id, 'modifier']" class="btn btn-outline" [attr.aria-label]="'Modifier ' + p.nom">Modifier</a>
+          <button type="button" class="btn btn-light" (click)="supprimer(p)" [attr.aria-label]="'Supprimer ' + p.nom">Supprimer</button>
+        </ng-container>
       </div>
     </li>
   </ul>

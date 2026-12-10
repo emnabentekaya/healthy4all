@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Aliment, AlimentSaisie, CATEGORIES_ALIMENTS, CategorieAliment } from '../../models/aliment.model';
 import { MACROS_CLES, MICROS_CLES, MICRO_LABELS, MICRO_UNITES, Macros, Micros } from '../../models/plat.model';
 import { AlimentService } from '../../services/aliment.service';
+import { AuthService } from '../../services/auth.service';
 import { PlatService } from '../../services/plat.service';
 import { nomUniqueValidator } from '../../validators/nom-unique.validator';
 import { pour100gValidator } from '../../validators/pour-100g.validator';
@@ -24,7 +25,7 @@ const MACROS: { cle: keyof Macros; label: string; unite: string; max: number }[]
 const MICROS = MICROS_CLES.map((cle) => ({ cle, label: MICRO_LABELS[cle], unite: MICRO_UNITES[cle] }));
 
 /**
- * Pages /admin/aliments/nouveau and /admin/aliments/:id/modifier.
+ * Pages …/aliments/nouveau and …/aliments/:id/modifier, in /admin and /nutritionniste.
  * Values are per 100 g, as weighed in recipes. Saving goes through PlatService.enregistrerAliment:
  * the API recalculates the meals that use the food, then the catalogue is read again.
  */
@@ -40,6 +41,7 @@ export class AdminAlimentFormComponent {
   private readonly router = inject(Router);
   private readonly alimentService = inject(AlimentService);
   private readonly platService = inject(PlatService);
+  private readonly auth = inject(AuthService);
 
   readonly categories = CATEGORIES_ALIMENTS;
   readonly champsMacros = MACROS;
@@ -50,6 +52,18 @@ export class AdminAlimentFormComponent {
   /** null on …/nouveau, the food's id on …/:id/modifier. The id never changes (recipes point to it). */
   readonly id: string | null = this.route.snapshot.paramMap.get('id');
   readonly aliment = computed(() => (this.id === null ? undefined : this.alimentService.alimentParId(this.id)));
+
+  /** '/admin' or '/nutritionniste' (route data): where the links and the redirect after saving go. */
+  readonly base: string = this.route.snapshot.data['base'] ?? '/admin';
+  readonly espaceAdmin = this.base === '/admin';
+  /**
+   * Editing something the user may not change (a dietitian on a URL typed by hand): the form is
+   * not shown. The API would refuse the save anyway (403).
+   */
+  readonly interdit = computed(() => {
+    const objet = this.aliment();
+    return !!objet && !this.auth.peutGerer(objet);
+  });
   /** Meals using the food: the admin sees what a change will recalculate. */
   readonly plats = computed(() => (this.id === null ? [] : this.platService.platsAvecAliment(this.id)));
   readonly erreurEnregistrement = signal<string | null>(null);
@@ -108,7 +122,7 @@ export class AdminAlimentFormComponent {
     this.envoi.set(true);
     this.platService.enregistrerAliment(this.id, this.versSaisie()).subscribe({
       next: ({ aliment, platsRecalcules }) =>
-        this.router.navigate(['/admin/aliments'], {
+        this.router.navigate([this.base + '/aliments'], {
           queryParams: { ok: this.id === null ? 'cree' : 'modifie', nom: aliment.nom, plats: platsRecalcules },
         }),
       error: (e: Error) => {

@@ -6,6 +6,10 @@
     Pour chacun : ses besoins en énergie et en macros, puis ses semaines de repas, portions comprises.
     Chaque semaine enregistrée est commandée pour le patient.
   </p>
+  <nav class="outils" aria-label="Catalogue">
+    <a routerLink="/nutritionniste/plats" class="btn btn-outline">Gérer les plats</a>
+    <a routerLink="/nutritionniste/aliments" class="btn btn-outline">Gérer les aliments</a>
+  </nav>
 
   <p *ngIf="confirmation" class="notice notice-ok" role="status">{{ confirmation }}</p>
   <p *ngIf="!charge()" class="hint">Chargement…</p>

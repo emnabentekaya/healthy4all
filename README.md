@@ -52,7 +52,7 @@ avec l'e-mail et le mot de passe de `.env` :
 | Administrateur | `ADMIN_EMAIL` / `ADMIN_MOT_DE_PASSE` | Plats, aliments, validation des diététiciennes (`/admin/nutritionnistes`) |
 | Patient autonome | `CLIENT_EMAIL` / `CLIENT_MOT_DE_PASSE` | Compose et commande lui-même ses semaines, selon son budget |
 | Patient qui demande un suivi | `PATIENT_EMAIL` / `PATIENT_MOT_DE_PASSE` | Apparaît dans les « Demandes de suivi » des diététiciennes |
-| Diététicienne (déjà validée) | `NUTRITIONNISTE_EMAIL` / `NUTRITIONNISTE_MOT_DE_PASSE` | Prend en charge des patients et compose leurs semaines (`/nutritionniste`) |
+| Diététicienne (déjà validée) | `NUTRITIONNISTE_EMAIL` / `NUTRITIONNISTE_MOT_DE_PASSE` | Prend en charge des patients et compose leurs semaines (`/nutritionniste`) ; crée ses propres plats et aliments (`/nutritionniste/plats`) |
 
 Un patient crée son compte sur `/inscription` et peut s'en servir tout de suite ; une diététicienne aussi, mais
 son compte attend qu'un administrateur l'ait validé.
@@ -143,7 +143,7 @@ Tests unitaires Angular (Vitest, 32 tests : services, composants, pipe, validate
 docker run --rm -v "${PWD}/frontend:/app" -v hfa-test-node-modules:/app/node_modules -w /app node:22-alpine sh -c "npm ci && npx ng test --watch=false"
 ```
 
-Le volume `hfa-test-node-modules` garde les dépendances Linux entre deux lancements. Tests de l'API (54 tests pytest) : voir [backend/README.md](backend/README.md).
+Le volume `hfa-test-node-modules` garde les dépendances Linux entre deux lancements. Tests de l'API (61 tests pytest) : voir [backend/README.md](backend/README.md).
 
 ## Livrables
 

@@ -56,13 +56,16 @@ def test_modifier_recalcule_les_plats(client, catalogue, admin):
     assert client.get("/api/plats/8").json()["macros"]["calories"] == 549
 
 
-def test_modification_refusee_si_un_plat_devient_trop_gras(client, catalogue, admin):
+def test_modification_acceptee_meme_si_un_plat_devient_plus_gras(client, catalogue, admin):
+    # No saturated fat ceiling any more (removed 2026-12-10): the meals are simply recalculated.
+    souvlaki = next(p for p in client.get("/api/plats").json() if "Souvlaki" in p["nom"])
     feta = client.get("/api/aliments/feta").json()
     feta["pour100g"]["macros"]["graisses_saturees"] = 20
     reponse = client.put("/api/aliments/feta", json=feta, headers=admin)
-    assert reponse.status_code == 422
-    assert "Souvlaki" in reponse.json()["detail"]
-    assert client.get("/api/aliments/feta").json()["pour100g"]["macros"]["graisses_saturees"] == 15
+    assert reponse.status_code == 200
+    assert client.get("/api/aliments/feta").json()["pour100g"]["macros"]["graisses_saturees"] == 20
+    apres = client.get(f"/api/plats/{souvlaki['id']}").json()
+    assert apres["macros"]["graisses_saturees"] > souvlaki["macros"]["graisses_saturees"]
 
 
 def test_aliment_utilise_ne_peut_pas_etre_supprime(client, catalogue, admin):

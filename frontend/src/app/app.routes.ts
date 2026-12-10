@@ -94,6 +94,51 @@ export const routes: Routes = [
     loadComponent: () => import('./components/nutritionniste/nutritionniste.component').then((m) => m.NutritionnisteComponent),
     title: 'Mes patients · Healthy for All',
   },
+  // Dietitians manage meals and foods too, with the same pages as the admin. `data.base` tells each
+  // page which space it is in (its links and its title); the API lets a dietitian change only
+  // what she created, and the pages hide the buttons for the rest.
+  {
+    path: 'nutritionniste/plats',
+    component: AdminPlatsComponent,
+    canActivate: [nutritionnisteGuard],
+    data: { base: '/nutritionniste' },
+    title: 'Gestion des plats · Healthy for All',
+  },
+  {
+    path: 'nutritionniste/plats/nouveau',
+    component: AdminPlatFormComponent,
+    canActivate: [nutritionnisteGuard],
+    data: { base: '/nutritionniste' },
+    title: 'Ajouter un plat · Healthy for All',
+  },
+  {
+    path: 'nutritionniste/plats/:id/modifier',
+    component: AdminPlatFormComponent,
+    canActivate: [nutritionnisteGuard],
+    data: { base: '/nutritionniste' },
+    title: 'Modifier un plat · Healthy for All',
+  },
+  {
+    path: 'nutritionniste/aliments',
+    canActivate: [nutritionnisteGuard],
+    data: { base: '/nutritionniste' },
+    loadComponent: () => import('./components/admin-aliments/admin-aliments.component').then((m) => m.AdminAlimentsComponent),
+    title: 'Gestion des aliments · Healthy for All',
+  },
+  {
+    path: 'nutritionniste/aliments/nouveau',
+    canActivate: [nutritionnisteGuard],
+    data: { base: '/nutritionniste' },
+    loadComponent: () => import('./components/admin-aliment-form/admin-aliment-form.component').then((m) => m.AdminAlimentFormComponent),
+    title: 'Ajouter un aliment · Healthy for All',
+  },
+  {
+    path: 'nutritionniste/aliments/:id/modifier',
+    canActivate: [nutritionnisteGuard],
+    data: { base: '/nutritionniste' },
+    loadComponent: () => import('./components/admin-aliment-form/admin-aliment-form.component').then((m) => m.AdminAlimentFormComponent),
+    title: 'Modifier un aliment · Healthy for All',
+  },
   {
     // Taking a patient who asked for follow-up in charge = filling in their file (same form).
     path: 'nutritionniste/patients/:id/prise-en-charge',

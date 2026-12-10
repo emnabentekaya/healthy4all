@@ -1,9 +1,11 @@
 """Table `aliment`: a food and its nutrition values per 100 g."""
 
-from typing import Any
+from typing import Any, Optional
 
 from sqlalchemy import JSON, Column
-from sqlmodel import Field, SQLModel
+from sqlmodel import Field, Relationship, SQLModel
+
+from app.models.utilisateur import Utilisateur
 
 
 class Aliment(SQLModel, table=True):
@@ -15,3 +17,7 @@ class Aliment(SQLModel, table=True):
     familles: list[str] = Field(default_factory=list, sa_column=Column(JSON, nullable=False))
     # {"macros": {...7 values}, "micros": {...8 values}}, same shape as the API and Angular.
     pour100g: dict[str, Any] = Field(sa_column=Column(JSON, nullable=False))
+    # The dietitian who added the food; NULL = a base food of the catalogue (administrators).
+    # Only its author or an administrator may change or delete it.
+    auteur_id: int | None = Field(default=None, foreign_key="utilisateur.id", ondelete="SET NULL", index=True)
+    auteur: Optional[Utilisateur] = Relationship()

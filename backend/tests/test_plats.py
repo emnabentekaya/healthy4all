@@ -64,12 +64,13 @@ def test_aliment_inconnu(client, catalogue, admin):
     assert "licorne" in reponse.json()["detail"]
 
 
-def test_trop_de_graisses_saturees(client, catalogue, admin):
+def test_plus_de_plafond_de_graisses_saturees(client, catalogue, admin):
+    # The 5 g per portion rule was removed on 2026-12-10: a richer meal is accepted as calculated.
     gras = {**NOUVEAU_PLAT, "ingredients": [*NOUVEAU_PLAT["ingredients"],
             {"aliment_id": "feta", "nom": "Feta", "grammes": 30}]}
     reponse = client.post("/api/plats", json=gras, headers=admin)
-    assert reponse.status_code == 422
-    assert "6.7 g" in reponse.json()["detail"]
+    assert reponse.status_code == 201
+    assert reponse.json()["macros"]["graisses_saturees"] == 6.7
 
 
 def test_deux_proteines_principales_refusees(client, catalogue, admin):

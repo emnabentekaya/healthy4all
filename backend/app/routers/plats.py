@@ -3,7 +3,7 @@
 from fastapi import APIRouter, Path, Query, status
 
 from app.database import SessionDep
-from app.security import AdminCourant
+from app.security import GestionnaireCatalogue
 from app.schemas.commun import Creneau, ErreurOut, RegimeId
 from app.schemas.plat import PlatIn, PlatOut
 from app.services import plats as service
@@ -11,14 +11,15 @@ from app.services import plats as service
 router = APIRouter(prefix="/plats", tags=["Plats"])
 
 ID = Path(description="Identifiant du plat.", examples=[8])
-# Writing to the catalogue is for administrators: 401 without a token, 403 with a client's token.
+# Administrators and dietitians may add; a dietitian may change or delete only what she created.
+# 401 without a token, 403 with a client's token or on someone else's item.
 ADMIN = {
     401: {"model": ErreurOut, "description": "Jeton absent, invalide ou expiré."},
-    403: {"model": ErreurOut, "description": "Réservé aux administrateurs."},
+    403: {"model": ErreurOut, "description": "Réservé aux administrateurs et aux diététiciennes ; une diététicienne ne modifie que ses plats."},
 }
 INTROUVABLE = {404: {"model": ErreurOut, "description": "Plat introuvable."}}
 NOM_PRIS = {409: {"model": ErreurOut, "description": "Un plat porte déjà ce nom."}}
-INVALIDE = {422: {"description": "Données invalides, aliment inconnu ou plus de 5 g de graisses saturées."}}
+INVALIDE = {422: {"description": "Données invalides ou aliment inconnu."}}
 
 
 @router.get("", summary="Lister les plats", response_model=list[PlatOut])
@@ -53,10 +54,11 @@ def obtenir(session: SessionDep, plat_id: int = ID) -> PlatOut:
     status_code=status.HTTP_201_CREATED,
     responses={**ADMIN, **NOM_PRIS, **INVALIDE},
 )
-def creer(session: SessionDep, _admin: AdminCourant, donnees: PlatIn) -> PlatOut:
+def creer(session: SessionDep, utilisateur: GestionnaireCatalogue, donnees: PlatIn) -> PlatOut:
     """Crée un plat. Ses valeurs nutritionnelles sont calculées à partir des ingrédients
-    (grammes × valeurs pour 100 g de chaque aliment) ; l'adresse (slug) est faite à partir du nom. **Administrateurs uniquement.**"""
-    return PlatOut.model_validate(service.creer(session, donnees))
+    (grammes × valeurs pour 100 g de chaque aliment) ; l'adresse (slug) est faite à partir du nom. **Administrateurs et diététiciennes** ; un plat créé par une
+    diététicienne porte son nom (`auteur`)."""
+    return PlatOut.model_validate(service.creer(session, donnees, utilisateur))
 
 
 @router.put(
@@ -65,9 +67,10 @@ def creer(session: SessionDep, _admin: AdminCourant, donnees: PlatIn) -> PlatOut
     response_model=PlatOut,
     responses={**ADMIN, **INTROUVABLE, **NOM_PRIS, **INVALIDE},
 )
-def modifier(session: SessionDep, _admin: AdminCourant, donnees: PlatIn, plat_id: int = ID) -> PlatOut:
-    """Remplace un plat et recalcule ses valeurs nutritionnelles. L'adresse (slug) ne change pas. **Administrateurs uniquement.**"""
-    return PlatOut.model_validate(service.modifier(session, plat_id, donnees))
+def modifier(session: SessionDep, utilisateur: GestionnaireCatalogue, donnees: PlatIn, plat_id: int = ID) -> PlatOut:
+    """Remplace un plat et recalcule ses valeurs nutritionnelles. L'adresse (slug) et l'auteur ne changent pas.
+    **Administrateurs** (tous les plats) **et diététiciennes** (seulement les plats qu'elles ont créés)."""
+    return PlatOut.model_validate(service.modifier(session, utilisateur, plat_id, donnees))
 
 
 @router.delete(
@@ -76,8 +79,8 @@ def modifier(session: SessionDep, _admin: AdminCourant, donnees: PlatIn, plat_id
     status_code=status.HTTP_204_NO_CONTENT,
     responses={**ADMIN, **INTROUVABLE, 409: {"model": ErreurOut, "description": "Le plat fait partie d'une commande à livrer."}},
 )
-def supprimer(session: SessionDep, _admin: AdminCourant, plat_id: int = ID) -> None:
+def supprimer(session: SessionDep, utilisateur: GestionnaireCatalogue, plat_id: int = ID) -> None:
     """Supprime un plat et ses lignes d'ingrédients. Refusé tant qu'il figure dans une commande à livrer ;
     les commandes livrées ou annulées gardent leurs lignes (nom et prix), avec `plat_id` à `null`.
-    **Administrateurs uniquement.**"""
-    service.supprimer(session, plat_id)
+    **Administrateurs** (tous les plats) **et diététiciennes** (seulement les plats qu'elles ont créés)."""
+    service.supprimer(session, utilisateur, plat_id)

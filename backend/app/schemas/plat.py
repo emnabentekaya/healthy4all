@@ -2,7 +2,7 @@
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from app.schemas.commun import Allergene, Creneau, IndexGlycemique, Macros, Micros, RegimeId, RoleIngredient
+from app.schemas.commun import Allergene, AuteurOut, Creneau, IndexGlycemique, Macros, Micros, RegimeId, RoleIngredient
 
 
 class IngredientIn(BaseModel):
@@ -61,3 +61,6 @@ class PlatOut(PlatIn):
     ingredients: list[IngredientOut]
     macros: Macros = Field(description="Calculées à partir des ingrédients.")
     micros: Micros = Field(description="Calculées à partir des ingrédients.")
+    auteur: AuteurOut | None = Field(
+        default=None, description="La diététicienne qui a créé le plat ; `null` pour le catalogue de la maison."
+    )

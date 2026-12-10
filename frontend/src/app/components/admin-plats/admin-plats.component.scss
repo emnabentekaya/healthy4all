@@ -104,3 +104,23 @@
     grid-column: 1 / -1;
   }
 }
+
+.filtres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.auteur {
+  font-style: italic;
+}
+
+.filtres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.auteur {
+  font-style: italic;
+}

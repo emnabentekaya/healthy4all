@@ -3,11 +3,13 @@ import { DecimalPipe, NgFor, NgIf } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Aliment, CATEGORIES_ALIMENTS, CategorieAliment } from '../../models/aliment.model';
 import { AlimentService, normaliser } from '../../services/aliment.service';
+import { AuthService } from '../../services/auth.service';
 import { PlatService } from '../../services/plat.service';
 
 /**
- * Page /admin/aliments: the foods meals are made of, with their values per 100 g.
- * Search on the name, filter by category, and how many meals use each food (a used food can't be deleted).
+ * Pages /admin/aliments and /nutritionniste/aliments: the foods meals are made of, with their values
+ * per 100 g. Search on the name, filter by category, and how many meals use each food (a used food
+ * can't be deleted). A dietitian adds foods for her recipes and may change or delete only hers.
  */
 @Component({
   selector: 'app-admin-aliments',
@@ -19,6 +21,11 @@ export class AdminAlimentsComponent {
   private readonly alimentService = inject(AlimentService);
   private readonly platService = inject(PlatService);
   private readonly route = inject(ActivatedRoute);
+  private readonly auth = inject(AuthService);
+
+  /** '/admin' or '/nutritionniste': where the links of this page go. */
+  readonly base: string = this.route.snapshot.data['base'] ?? '/admin';
+  readonly espaceAdmin = this.base === '/admin';
 
   readonly categories = CATEGORIES_ALIMENTS;
   readonly categorieLabels = Object.fromEntries(CATEGORIES_ALIMENTS.map((c) => [c.id, c.label])) as Record<CategorieAliment, string>;
@@ -64,6 +71,10 @@ export class AdminAlimentsComponent {
 
   filtrer(evenement: Event): void {
     this.categorie.set((evenement.target as HTMLSelectElement).value as CategorieAliment | '');
+  }
+
+  peutGerer(al: Aliment): boolean {
+    return this.auth.peutGerer(al);
   }
 
   nombrePlats(al: Aliment): number {

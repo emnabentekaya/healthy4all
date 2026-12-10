@@ -166,7 +166,7 @@
     <tr><td>Visiteur</td><td>Découvre l'offre, choisit un régime, consulte le catalogue et le détail des plats, crée un compte.</td></tr>
     <tr><td>Patient autonome</td><td>Règle son profil (régime, budget hebdomadaire, allergènes, aliments non aimés), compose sa semaine, commande, modifie ou annule tant que la commande n'est pas livrée.</td></tr>
     <tr><td>Patient suivi</td><td>A demandé un suivi diététique. Une diététicienne l'a pris en charge : il consulte les semaines composées pour lui mais ne commande plus lui-même.</td></tr>
-    <tr><td>Diététicienne</td><td>Crée un compte professionnel (validé par l'administrateur), prend en charge les patients qui demandent un suivi, remplit leur dossier, fixe leurs objectifs et compose leurs semaines.</td></tr>
+    <tr><td>Diététicienne</td><td>Crée un compte professionnel (validé par l'administrateur), prend en charge les patients qui demandent un suivi, remplit leur dossier, fixe leurs objectifs et compose leurs semaines. Elle peut aussi créer ses propres plats et aliments, qui portent son nom.</td></tr>
     <tr><td>Administrateur</td><td>Gère le catalogue (plats et aliments) et valide ou refuse les comptes de diététiciennes.</td></tr>
   </table>
 
@@ -183,10 +183,11 @@
     <li>Liste des demandes de suivi et des patients suivis ; prise en charge manuelle en remplissant le dossier (mesures, régimes combinables, allergies, objectifs journaliers).</li>
     <li>Proposition automatique des objectifs (équation de Mifflin-St Jeor), toujours modifiable.</li>
     <li>Compositeur de semaine avec portions ajustables, jauges par jour et ajustement automatique ; chaque semaine enregistrée est commandée pour le patient.</li>
+    <li>Gestion des plats et des aliments avec les mêmes pages que l'administrateur : elle voit tout le catalogue, crée ses recettes et modifie ou supprime seulement ce qu'elle a créé. Ses plats affichent « Recette proposée par … , diététicienne ».</li>
   </ul>
   <h4>Côté administrateur</h4>
   <ul>
-    <li>CRUD des plats (ingrédients en grammes, valeurs calculées) et des aliments (valeurs pour 100 g).</li>
+    <li>CRUD des plats (ingrédients en grammes, valeurs calculées) et des aliments (valeurs pour 100 g), y compris ceux créés par les diététiciennes.</li>
     <li>Validation des comptes de diététiciennes après vérification du numéro professionnel.</li>
   </ul>
 
@@ -198,7 +199,8 @@
     <tr><td>Semaine</td><td>Une seule commande par personne et par semaine (du lundi au dimanche suivant).</td></tr>
     <tr><td>Suivi diététique</td><td>Une diététicienne ne voit que les patients qui ont demandé un suivi ; premier arrivé, premier servi. Un patient suivi ne peut pas commander. Arrêter le suivi annule les semaines non livrées.</td></tr>
     <tr><td>Semaine composée par une diététicienne</td><td>Pas de budget ; les plats doivent convenir à <strong>tous</strong> les régimes du dossier ; portions de la protéine et du féculent principaux entre la moitié et le double du standard.</td></tr>
-    <tr><td>Qualité nutritionnelle</td><td>Pas de friture ; au plus <strong>5 g de graisses saturées par portion</strong> ; règles grossesse (œufs bien cuits, fromages pasteurisés, poissons cuits et pauvres en mercure, pas de foie).</td></tr>
+    <tr><td>Catalogue partagé</td><td>Un plat ou un aliment a un auteur : vide pour le catalogue de la maison, sinon la diététicienne qui l'a créé. Elle seule (et l'administrateur) peut le modifier ou le supprimer. Elle ne peut modifier un de ses aliments que si tous les plats qui l'utilisent sont aussi à elle, car la modification recalcule ces plats.</td></tr>
+    <tr><td>Qualité nutritionnelle</td><td>Pas de friture ni de plats en sauce grasse ; règles grossesse (œufs bien cuits, fromages pasteurisés, poissons cuits et pauvres en mercure, pas de foie).</td></tr>
     <tr><td>Comptes</td><td>Un patient est actif dès l'inscription ; un compte de diététicienne reste <code>en_attente</code> jusqu'à sa validation ; un compte en attente ou refusé ne peut pas se connecter.</td></tr>
   </table>
   <p>Ces règles sont des <strong>règles métier</strong> : elles vivent dans les services Angular (pour un retour immédiat à l'utilisateur) et sont vérifiées à nouveau dans les services de l'API, car le serveur ne doit jamais faire confiance aux données envoyées par le navigateur.</p>
@@ -232,10 +234,10 @@
   <p>Une solution « Backend as a Service » (type Firebase) a été écartée : le module exige une API propre, documentée avec Swagger et conteneurisée.</p>
 
   <h3>3.3 Modèle de données</h3>
-  <p>Huit tables, créées par trois migrations Alembic. Les listes (régimes, allergènes, créneaux) et les valeurs imbriquées (macros d'un plat, valeurs pour 100 g d'un aliment) sont stockées en colonnes JSON, toujours lues et écrites en entier.</p>
+  <p>Huit tables, créées par quatre migrations Alembic. Les listes (régimes, allergènes, créneaux) et les valeurs imbriquées (macros d'un plat, valeurs pour 100 g d'un aliment) sont stockées en colonnes JSON, toujours lues et écrites en entier.</p>
   <div class="entites">
-    <div class="entite"><b>aliment</b><div><i>id</i> (slug) · nom · categorie · familles (JSON) · pour100g (JSON : 7 macros, 8 micros)</div></div>
-    <div class="entite"><b>plat</b><div><i>id</i> · slug (unique, fixe) · nom · cuisine · creneaux · regimes · allergenes · prix NUMERIC(8,3) · macros et micros calculés (JSON) · index glycémique</div></div>
+    <div class="entite"><b>aliment</b><div><i>id</i> (slug) · nom · categorie · familles (JSON) · pour100g (JSON : 7 macros, 8 micros) · auteur_id → utilisateur (SET NULL)</div></div>
+    <div class="entite"><b>plat</b><div><i>id</i> · slug (unique, fixe) · nom · cuisine · creneaux · regimes · allergenes · prix NUMERIC(8,3) · macros et micros calculés (JSON) · index glycémique · auteur_id → utilisateur (SET NULL)</div></div>
     <div class="entite"><b>plat_ingredient</b><div><i>id</i> · plat_id → plat (CASCADE) · aliment_id → aliment (RESTRICT) · grammes · nom affiché · rôle (protéine / glucide)</div></div>
     <div class="entite"><b>utilisateur</b><div><i>id</i> · email (unique) · hash Argon2 · nom · prénom · role (client, nutritionniste, admin) · statut · numero_professionnel · souhaite_suivi · nutritionniste_id → utilisateur</div></div>
     <div class="entite"><b>dossier_patient</b><div><i>utilisateur_id</i> → utilisateur (CASCADE) · sexe · âge · taille · poids · activité · régimes · allergènes · aliments exclus · objectifs (JSON) · notes</div></div>
@@ -265,7 +267,7 @@
   models/        interfaces TypeScript (Plat, Commande, Patient, Utilisateur…)
   services/      15 services injectables (données, règles métier, état)
   pipes/         PrixPipe, RegimeNomPipe
-  validators/    8 validateurs personnalisés
+  validators/    7 validateurs personnalisés
   guards/        5 guards de route
   interceptors/  3 intercepteurs HTTP
   app.routes.ts  23 routes, dont 16 chargées à la demande</pre>
@@ -278,7 +280,7 @@
     <tr><td>Pipes personnalisés</td><td><code>PrixPipe</code> (12,5 → « 12,500 DT », trois décimales pour les millimes) et <code>RegimeNomPipe</code> (identifiant → nom du régime).</td></tr>
     <tr><td>Services et injection de dépendances</td><td>15 services <code>providedIn: 'root'</code>, injectés avec <code>inject()</code> : <code>PlatService</code>, <code>PlanSemaineService</code>, <code>AuthService</code>, <code>PatientService</code>…</td></tr>
     <tr><td>Routage et paramètres</td><td>Paramètres de route (<code>/plats/:slug</code>, <code>/commandes/:id</code>, <code>/nutritionniste/patients/:id/programmes/:programmeId</code>) et de requête (<code>?regime=</code>, <code>?retour=</code>) ; 16 pages chargées avec <code>loadComponent</code>.</td></tr>
-    <tr><td>Formulaires réactifs et validateur personnalisé</td><td>Profil, inscription, connexion, plat, aliment, dossier patient ; 8 validateurs personnalisés (voir 4.6).</td></tr>
+    <tr><td>Formulaires réactifs et validateur personnalisé</td><td>Profil, inscription, connexion, plat, aliment, dossier patient ; 7 validateurs personnalisés (voir 4.6).</td></tr>
     <tr><td>HttpClient et CRUD complet</td><td>Plats, aliments, commandes, patients, semaines et comptes de diététiciennes passent par l'API (voir 4.7).</td></tr>
     <tr><td>Gestion d'état avec Signals</td><td>Catalogue, régime choisi, profil, semaine en cours, commandes, session, patients : tous des signaux dans les services (voir 4.5).</td></tr>
     <tr><td>Tests unitaires</td><td>32 tests Vitest (2 services, 2 composants, 1 pipe, 2 validateurs et le composant racine) : voir chapitre 8.</td></tr>
@@ -367,7 +369,6 @@ constructor() {
     <tr><td><code>budgetValidator(min, max)</code></td><td>Budget entre 20 et 1 500 DT, au plus trois décimales (millimes).</td></tr>
     <tr><td><code>motsDePasseIdentiquesValidator</code></td><td>Validateur de groupe : le mot de passe et sa confirmation sont identiques.</td></tr>
     <tr><td><code>objectifsValidator</code></td><td>4 × protéines + 4 × glucides + 9 × lipides à moins de 10 % des calories saisies.</td></tr>
-    <tr><td><code>nutrimentsValidator</code></td><td>Graisses saturées calculées d'un plat ≤ 5 g.</td></tr>
     <tr><td><code>pour100gValidator</code></td><td>Sucres ≤ glucides, saturées ≤ lipides, total des macros ≤ 100 g.</td></tr>
     <tr><td><code>nomUniqueValidator</code></td><td>Nom de plat ou d'aliment unique, sans tenir compte de la casse ni des accents.</td></tr>
     <tr><td><code>auMoinsUnValidator</code>, <code>rolesUniquesValidator</code></td><td>Au moins une case cochée ; au plus une protéine et un féculent principaux par plat.</td></tr>
@@ -392,7 +393,8 @@ constructor() {
     <tr><td><code>nutritionnisteGuard</code></td><td>Espace diététicienne : jeton valide et rôle <code>nutritionniste</code>.</td></tr>
     <tr><td><code>adminGuard</code></td><td>Pages <code>/admin/…</code> : jeton valide et rôle <code>admin</code>.</td></tr>
   </table>
-  <p>Le chargement différé des pages réservées (espace diététicienne, administration, compositeur) garde le paquet initial à 475 ko, sous le budget de 500 ko fixé dans <code>angular.json</code>.</p>
+  <p><strong>Une page, deux espaces.</strong> Les quatre pages de gestion des plats et des aliments servent à la fois sous <code>/admin/…</code> et sous <code>/nutritionniste/…</code>. La route leur passe <code>data: { base: '/nutritionniste' }</code> : la page en déduit ses liens, la redirection après l'enregistrement et son sur-titre. Les boutons Modifier et Supprimer n'apparaissent que si <code>AuthService.peutGerer()</code> le permet (même règle que l'API). Cela évite de dupliquer quatre composants.</p>
+  <p>Le chargement différé des pages réservées (espace diététicienne, administration, compositeur) garde le paquet initial à 480 ko, sous le budget de 500 ko fixé dans <code>angular.json</code>.</p>
 </section>
 
 <!-- ============ 5. API ============ -->
@@ -411,9 +413,9 @@ constructor() {
   <h3>5.2 Points d'accès</h3>
   <table>
     <tr><th style="width:15%">Méthodes</th><th style="width:40%">Chemin</th><th>Rôle</th></tr>
-    <tr><td>GET · POST</td><td><code>/api/plats</code></td><td>Catalogue (filtres <code>?regime=</code>, <code>?creneau=</code>) · ajout (admin)</td></tr>
-    <tr><td>GET · PUT · DELETE</td><td><code>/api/plats/{id}</code>, <code>/api/plats/par-slug/{slug}</code></td><td>Détail · modification · suppression (admin)</td></tr>
-    <tr><td>GET · POST · PUT · DELETE</td><td><code>/api/aliments</code>, <code>/api/aliments/{id}</code></td><td>CRUD des aliments ; une modification recalcule les plats concernés</td></tr>
+    <tr><td>GET · POST</td><td><code>/api/plats</code></td><td>Catalogue (filtres <code>?regime=</code>, <code>?creneau=</code>) · ajout (admin ou diététicienne)</td></tr>
+    <tr><td>GET · PUT · DELETE</td><td><code>/api/plats/{id}</code>, <code>/api/plats/par-slug/{slug}</code></td><td>Détail · modification · suppression (admin, ou la diététicienne auteure)</td></tr>
+    <tr><td>GET · POST · PUT · DELETE</td><td><code>/api/aliments</code>, <code>/api/aliments/{id}</code></td><td>CRUD des aliments (mêmes droits) ; une modification recalcule les plats concernés</td></tr>
     <tr><td>POST</td><td><code>/api/auth/inscription</code>, <code>/inscription-nutritionniste</code>, <code>/connexion</code></td><td>Comptes et jeton JWT (formulaire OAuth2)</td></tr>
     <tr><td>GET · PUT</td><td><code>/api/auth/moi</code>, <code>/api/auth/moi/suivi</code></td><td>Mon compte · demander ou retirer un suivi</td></tr>
     <tr><td>GET · POST · PUT · DELETE</td><td><code>/api/commandes</code>, <code>/api/commandes/{id}</code></td><td>CRUD des commandes du patient connecté</td></tr>
@@ -430,9 +432,9 @@ constructor() {
   <ul>
     <li>Mots de passe hachés avec <strong>Argon2</strong> (bibliothèque pwdlib) ; jamais stockés ni renvoyés en clair.</li>
     <li>Jeton <strong>JWT</strong> signé (HS256) avec un secret lu dans l'environnement, valable 120 minutes.</li>
-    <li>Dépendances FastAPI par rôle : <code>UtilisateurCourant</code> (401 sans jeton valide), <code>AdminCourant</code> et <code>NutritionnisteCourant</code> (403 pour un autre rôle).</li>
+    <li>Dépendances FastAPI par rôle : <code>UtilisateurCourant</code> (401 sans jeton valide), <code>AdminCourant</code>, <code>NutritionnisteCourant</code> et <code>GestionnaireCatalogue</code> (admin ou diététicienne) (403 pour un autre rôle).</li>
     <li>Isolation des données : la commande d'un autre patient répond 404 (on ne révèle pas son existence) ; une diététicienne n'accède qu'à ses patients.</li>
-    <li>CORS limité aux origines configurées ; écritures du catalogue réservées à l'administrateur.</li>
+    <li>CORS limité aux origines configurées ; écritures du catalogue réservées à l'administrateur et aux diététiciennes, qui ne touchent qu'à leurs propres plats et aliments (403 sinon).</li>
   </ul>
 
   <h3>5.4 Règles vérifiées par le serveur</h3>
@@ -453,7 +455,7 @@ constructor() {
   <h2>6. Calculs nutritionnels</h2>
   <h3>6.1 Valeurs des plats calculées à partir des aliments</h3>
   <p>Les valeurs nutritionnelles d'un plat ne sont jamais saisies à la main. Chaque plat est une liste d'ingrédients (aliment + grammes) ; ses valeurs sont la somme des grammes multipliés par les valeurs pour 100 g de chaque aliment, arrondie une seule fois à la fin (kilocalories à l'unité, grammes à une décimale). Le même calcul existe dans Angular (aperçu en direct dans le formulaire d'administration) et en Python (valeur enregistrée) ; un test vérifie que les deux donnent exactement les mêmes résultats pour les 51 plats, arrondi « au demi supérieur » compris.</p>
-  <p>Quand l'administrateur modifie un aliment, l'API recalcule tous les plats qui l'utilisent et refuse la modification si l'un d'eux dépassait 5 g de graisses saturées.</p>
+  <p>Quand l'administrateur modifie un aliment, l'API recalcule tous les plats qui l'utilisent, dans la même transaction.</p>
 
   <h3>6.2 Objectifs proposés à la diététicienne</h3>
   <p>Le bouton « Proposer selon le profil » calcule une proposition que la diététicienne ajuste ensuite :</p>
@@ -526,7 +528,7 @@ constructor() {
   <p><strong>Résultat : 8 fichiers, 32 tests, tous réussis.</strong></p>
 
   <h3>8.2 Tests de l'API (pytest)</h3>
-  <p><strong>54 tests</strong> couvrent l'API : données de démonstration et parité exacte des calculs avec Angular, CRUD des plats et des aliments, recalcul des plats, plafond de graisses saturées, conflits de noms, authentification, règles des commandes, et tout le parcours de suivi (inscription d'une diététicienne, validation, prise en charge, semaines composées, fin de suivi). Ils s'exécutent sur SQLite en mémoire et aussi sur PostgreSQL : cela a permis de trouver une requête qui fonctionnait sur SQLite mais pas sur PostgreSQL (comparaison de colonnes JSON).</p>
+  <p><strong>61 tests</strong> couvrent l'API : données de démonstration et parité exacte des calculs avec Angular, CRUD des plats et des aliments, recalcul des plats, conflits de noms, authentification, règles des commandes, et tout le parcours de suivi (inscription d'une diététicienne, validation, prise en charge, semaines composées, fin de suivi) et les droits sur le catalogue (une diététicienne ne modifie que ses plats et aliments ; l'auteur est conservé quand l'administrateur modifie). Ils s'exécutent sur SQLite en mémoire et aussi sur PostgreSQL : cela a permis de trouver une requête qui fonctionnait sur SQLite mais pas sur PostgreSQL (comparaison de colonnes JSON).</p>
 
   <h3>8.3 Tests manuels de bout en bout</h3>
   <p>Chaque fonctionnalité a été vérifiée dans le navigateur contre la pile Docker : inscription des deux types de comptes, validation par l'administrateur, prise en charge, composition et enregistrement d'une semaine, vue du patient suivi, fin de suivi, commande d'un patient autonome, redirections des guards, session expirée.</p>
@@ -561,7 +563,7 @@ constructor() {
     <tr><td>Début décembre</td><td>Catalogue, espace client et compositeur, aliments non aimés, administration des plats, espace diététicienne et portions ajustables.</td></tr>
     <tr><td>4 décembre</td><td>Valeurs nutritionnelles calculées à partir des aliments ; API FastAPI, PostgreSQL et migrations ; frontend branché sur l'API.</td></tr>
     <tr><td>9 décembre</td><td>Authentification JWT, commandes côté serveur, Docker Compose, page de connexion, comptes patients et diététiciennes, suivi diététique.</td></tr>
-    <tr><td>10 décembre</td><td>Tests unitaires Angular, rapport et support de présentation.</td></tr>
+    <tr><td>10 décembre</td><td>Tests unitaires Angular ; plats et aliments créés par les diététiciennes, avec leur nom ; rapport et support de présentation.</td></tr>
   </table>
 </section>
 
@@ -574,7 +576,7 @@ constructor() {
     <tr><td>Glucides des herbes et épices en convention américaine (fibres incluses)</td><td>Détecté par la règle « protéines + glucides + fibres + lipides ≤ 100 g » de l'API (thym à 117 g) ; correction en convention européenne pour 18 aliments.</td></tr>
     <tr><td>Requête valide sur SQLite mais refusée par PostgreSQL (<code>DISTINCT</code> sur des colonnes JSON)</td><td>Réécriture avec une sous-requête ; tests exécutables aussi sur PostgreSQL pour détecter ce type d'écart.</td></tr>
     <tr><td>« Smart App Control » de Windows bloque <code>ng serve</code> et <code>ng test</code></td><td>Construction avec <code>ng build</code>, application servie par Docker, tests lancés dans un conteneur Node.</td></tr>
-    <tr><td>Paquet initial au-delà du budget de 500 ko</td><td>Chargement différé (<code>loadComponent</code>) des pages réservées à un rôle : 475 ko.</td></tr>
+    <tr><td>Paquet initial au-delà du budget de 500 ko</td><td>Chargement différé (<code>loadComponent</code>) des pages réservées à un rôle : 480 ko.</td></tr>
     <tr><td>Une semaine de diététicienne et une commande de patient pouvaient se chevaucher</td><td>Une semaine de diététicienne est une commande : une seule règle « une commande par personne et par semaine » couvre les deux cas.</td></tr>
     <tr><td>Clés JSON en snake_case côté API, camelCase côté Angular</td><td>Un intercepteur convertit les clés dans les deux sens pour les seuls appels à notre API.</td></tr>
   </table>
@@ -604,7 +606,7 @@ constructor() {
 <section class="chapitre">
   <h2>12. Conclusion</h2>
   <p>Healthy for All répond au besoin de départ : une personne au régime strict compose et commande sa semaine de repas en sachant que chaque plat respecte son régime, ses allergies et son budget ; si elle le souhaite, une diététicienne s'en charge pour elle et ajuste les portions à ses objectifs.</p>
-  <p>Sur le plan technique, le projet met en œuvre toutes les exigences du module : composants communicant par <code>@Input</code> et <code>@Output</code>, directives structurelles, pipes personnalisés, services injectés, routage avec paramètres, formulaires réactifs avec huit validateurs personnalisés, <code>HttpClient</code> avec CRUD complet sur notre propre API, gestion d'état par signaux, tests unitaires, ainsi que les bonus guards et intercepteurs. L'API FastAPI est documentée avec Swagger, s'appuie sur PostgreSQL et l'ensemble démarre avec une seule commande Docker.</p>
+  <p>Sur le plan technique, le projet met en œuvre toutes les exigences du module : composants communicant par <code>@Input</code> et <code>@Output</code>, directives structurelles, pipes personnalisés, services injectés, routage avec paramètres, formulaires réactifs avec sept validateurs personnalisés, <code>HttpClient</code> avec CRUD complet sur notre propre API, gestion d'état par signaux, tests unitaires, ainsi que les bonus guards et intercepteurs. L'API FastAPI est documentée avec Swagger, s'appuie sur PostgreSQL et l'ensemble démarre avec une seule commande Docker.</p>
   <p>Ce projet m'a surtout appris à placer les règles métier au bon endroit (dans les services, et toujours vérifiées par le serveur), à faire des choix de modélisation justifiés (copie du prix dans la commande, semaine de diététicienne traitée comme une commande) et à vérifier mon travail par des tests à plusieurs niveaux.</p>
 </section>
 
@@ -630,7 +632,7 @@ docker compose up --build</pre>
     <tr><td>Administrateur</td><td><code>ADMIN_EMAIL</code>, <code>ADMIN_MOT_DE_PASSE</code></td><td>Plats, aliments, validation des diététiciennes</td></tr>
     <tr><td>Patient autonome</td><td><code>CLIENT_EMAIL</code>, <code>CLIENT_MOT_DE_PASSE</code></td><td>Composer et commander sa semaine</td></tr>
     <tr><td>Patient qui demande un suivi</td><td><code>PATIENT_EMAIL</code>, <code>PATIENT_MOT_DE_PASSE</code></td><td>Apparaît dans les demandes de suivi</td></tr>
-    <tr><td>Diététicienne validée</td><td><code>NUTRITIONNISTE_EMAIL</code>, <code>NUTRITIONNISTE_MOT_DE_PASSE</code></td><td>Prise en charge et semaines composées</td></tr>
+    <tr><td>Diététicienne validée</td><td><code>NUTRITIONNISTE_EMAIL</code>, <code>NUTRITIONNISTE_MOT_DE_PASSE</code></td><td>Prise en charge, semaines composées, ses propres plats et aliments</td></tr>
   </table>
 
   <h3>C. Sources</h3>

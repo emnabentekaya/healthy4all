@@ -1,15 +1,18 @@
 <div class="container page">
-  <a routerLink="/admin/plats" class="back">← Gestion des plats</a>
-  <span class="eyebrow">Administration</span>
+  <a [routerLink]="base + '/plats'" class="back">← Gestion des plats</a>
+  <span class="eyebrow">{{ espaceAdmin ? 'Administration' : 'Espace diététicienne' }}</span>
   <div class="head">
     <div>
       <h1 class="page-title">Gestion des aliments</h1>
       <p class="lead">
         {{ total() }} aliments. Les valeurs pour 100 g servent à calculer chaque plat :
         modifier un aliment recalcule les plats qui l'utilisent.
+        <ng-container *ngIf="!espaceAdmin">
+          Vous pouvez ajouter les aliments qui manquent à vos recettes, puis modifier ou supprimer ceux que vous avez ajoutés.
+        </ng-container>
       </p>
     </div>
-    <a routerLink="/admin/aliments/nouveau" class="btn btn-accent">+ Ajouter un aliment</a>
+    <a [routerLink]="base + '/aliments/nouveau'" class="btn btn-accent">+ Ajouter un aliment</a>
   </div>
 
   <p *ngIf="confirmation && !message()" class="notice notice-ok" role="status">{{ confirmation }}</p>
@@ -41,6 +44,7 @@
         <p class="meta">
           {{ categorieLabels[al.categorie] }} ·
           {{ nombrePlats(al) ? 'dans ' + nombrePlats(al) + ' plat' + (nombrePlats(al) > 1 ? 's' : '') : 'utilisé par aucun plat' }}
+          <ng-container *ngIf="al.auteur"> · ajouté par {{ al.auteur.prenom }} {{ al.auteur.nom }}</ng-container>
         </p>
       </div>
       <p class="valeurs" [attr.aria-label]="'Pour 100 g : ' + al.pour100g.macros.calories + ' kilocalories'">
@@ -48,8 +52,10 @@
         <span>P {{ al.pour100g.macros.proteines | number: '1.0-1' }} · G {{ al.pour100g.macros.glucides | number: '1.0-1' }} · L {{ al.pour100g.macros.lipides | number: '1.0-1' }} g</span>
       </p>
       <div class="actions">
-        <a [routerLink]="['/admin/aliments', al.id, 'modifier']" class="btn btn-outline" [attr.aria-label]="'Modifier ' + al.nom">Modifier</a>
-        <button type="button" class="btn btn-light" (click)="supprimer(al)" [attr.aria-label]="'Supprimer ' + al.nom">Supprimer</button>
+        <ng-container *ngIf="peutGerer(al)">
+          <a [routerLink]="[base, 'aliments', al.id, 'modifier']" class="btn btn-outline" [attr.aria-label]="'Modifier ' + al.nom">Modifier</a>
+          <button type="button" class="btn btn-light" (click)="supprimer(al)" [attr.aria-label]="'Supprimer ' + al.nom">Supprimer</button>
+        </ng-container>
       </div>
     </li>
   </ul>
