@@ -40,6 +40,21 @@ class InscriptionNutritionnisteIn(BaseModel):
     )
 
 
+class CompteModifIn(BaseModel):
+    """Changes to one's own account. The current password is always required: someone who finds an
+    open session can't take the account over by changing its e-mail or password."""
+
+    prenom: str = Field(min_length=1, max_length=80, examples=["Nadia"])
+    nom: str = Field(min_length=1, max_length=80, examples=["Trabelsi"])
+    email: EmailStr = Field(examples=["nadia@cabinet.tn"])
+    telephone: str | None = Field(default=None, max_length=30, description="Obligatoire pour un diététicien.")
+    adresse: str | None = Field(default=None, max_length=255, examples=["Cabinet, Lac 2, Tunis"])
+    mot_de_passe_actuel: str = Field(min_length=1, max_length=128, description="Mot de passe actuel, pour confirmer.")
+    nouveau_mot_de_passe: str | None = Field(
+        default=None, min_length=8, max_length=128, description="Laisser vide pour garder le mot de passe actuel."
+    )
+
+
 class SuiviIn(BaseModel):
     souhaite_suivi: bool = Field(description="`true` : demander un suivi · `false` : le retirer (ou arrêter le suivi en cours).")
 

@@ -5,9 +5,9 @@ from datetime import datetime, timezone
 from sqlmodel import Session, select
 
 from app.models import Commande, Role, StatutCommande, StatutCompte, Utilisateur
-from app.schemas.auth import InscriptionIn, InscriptionNutritionnisteIn, UtilisateurOut
+from app.schemas.auth import CompteModifIn, InscriptionIn, InscriptionNutritionnisteIn, UtilisateurOut
 from app.security import hacher_mot_de_passe, verifier_mot_de_passe
-from app.services.erreurs import Conflit, Interdit, Introuvable
+from app.services.erreurs import Conflit, Interdit, Introuvable, Invalide
 
 
 def inscrire(session: Session, donnees: InscriptionIn, role: Role = Role.CLIENT) -> Utilisateur:
@@ -38,6 +38,28 @@ def vers_out(session: Session, utilisateur: Utilisateur) -> UtilisateurOut:
         if nutritionniste is not None:
             out.nutritionniste_nom = f"{nutritionniste.prenom} {nutritionniste.nom}"
     return out
+
+
+def modifier_compte(session: Session, utilisateur: Utilisateur, donnees: CompteModifIn) -> Utilisateur:
+    """Name, e-mail, phone, address and (optionally) password of one's own account. Role, status and
+    professional number stay as they are: the number was checked by an administrator."""
+    if not verifier_mot_de_passe(donnees.mot_de_passe_actuel, utilisateur.mot_de_passe_hash):
+        raise Interdit("Mot de passe actuel incorrect.")
+    email = donnees.email.lower()
+    autre = session.exec(select(Utilisateur).where(Utilisateur.email == email, Utilisateur.id != utilisateur.id)).first()
+    if autre is not None:
+        raise Conflit("Un compte existe déjà avec cet e-mail.")
+    telephone = (donnees.telephone or "").strip() or None
+    if utilisateur.role == Role.NUTRITIONNISTE and (telephone is None or len(telephone) < 6):
+        raise Invalide("Le téléphone est obligatoire pour un diététicien.")
+    utilisateur.prenom = donnees.prenom.strip()
+    utilisateur.nom = donnees.nom.strip()
+    utilisateur.email = email
+    utilisateur.telephone = telephone
+    utilisateur.adresse = (donnees.adresse or "").strip() or None
+    if donnees.nouveau_mot_de_passe:
+        utilisateur.mot_de_passe_hash = hacher_mot_de_passe(donnees.nouveau_mot_de_passe)
+    return _enregistrer(session, utilisateur)
 
 
 def changer_suivi(session: Session, utilisateur: Utilisateur, souhaite: bool) -> Utilisateur:

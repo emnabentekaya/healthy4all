@@ -9,7 +9,7 @@ from fastapi.security import OAuth2PasswordRequestForm
 from app.config import parametres
 from app.database import SessionDep
 from app.models import StatutCompte
-from app.schemas.auth import InscriptionIn, InscriptionNutritionnisteIn, JetonOut, SuiviIn, UtilisateurOut
+from app.schemas.auth import CompteModifIn, InscriptionIn, InscriptionNutritionnisteIn, JetonOut, SuiviIn, UtilisateurOut
 from app.schemas.commun import ErreurOut
 from app.security import UtilisateurCourant, creer_jeton, message_statut
 from app.services import utilisateurs as service
@@ -84,6 +84,24 @@ def connexion(session: SessionDep, formulaire: Annotated[OAuth2PasswordRequestFo
 def moi(session: SessionDep, utilisateur: UtilisateurCourant) -> UtilisateurOut:
     """Le compte correspondant au jeton envoyé (avec, pour un patient suivi, le nom de son diététicien)."""
     return service.vers_out(session, utilisateur)
+
+
+@router.put(
+    "/moi",
+    summary="Modifier mon compte",
+    response_model=UtilisateurOut,
+    responses={
+        401: {"model": ErreurOut, "description": "Jeton absent, invalide ou expiré."},
+        403: {"model": ErreurOut, "description": "Mot de passe actuel incorrect."},
+        409: {"model": ErreurOut, "description": "Un autre compte utilise déjà cet e-mail."},
+        422: {"model": ErreurOut, "description": "Données invalides (téléphone manquant pour un diététicien, mot de passe trop court…)."},
+    },
+)
+def modifier_moi(session: SessionDep, utilisateur: UtilisateurCourant, donnees: CompteModifIn) -> UtilisateurOut:
+    """Change le prénom, le nom, l'e-mail, le téléphone, l'adresse et, si `nouveau_mot_de_passe` est rempli,
+    le mot de passe du compte connecté. Le mot de passe actuel est demandé à chaque fois. Le rôle, le statut
+    et le numéro professionnel ne changent pas ici. Le jeton reste valable après un changement d'e-mail."""
+    return service.vers_out(session, service.modifier_compte(session, utilisateur, donnees))
 
 
 @router.put(

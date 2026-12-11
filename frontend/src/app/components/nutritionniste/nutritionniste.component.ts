@@ -5,6 +5,7 @@ import { DemandeSuivi, Patient } from '../../models/patient.model';
 import { normaliser } from '../../services/aliment.service';
 import { NutritionService } from '../../services/nutrition.service';
 import { PatientService } from '../../services/patient.service';
+import { AuthService } from '../../services/auth.service';
 import { RegimeService } from '../../services/regime.service';
 import { RegimeNomPipe } from '../../pipes/regime-nom.pipe';
 
@@ -23,6 +24,8 @@ export class NutritionnisteComponent {
   private readonly regimeService = inject(RegimeService);
   private readonly nutrition = inject(NutritionService);
 
+  /** Who is logged in, read from the session signal: it updates as soon as the account is changed. */
+  readonly moi = inject(AuthService).utilisateur;
   readonly recherche = signal('');
   readonly charge = this.patientService.charge;
   readonly demandes = this.patientService.demandes;
@@ -31,7 +34,9 @@ export class NutritionnisteComponent {
   readonly confirmation =
     inject(ActivatedRoute).snapshot.queryParamMap.get('ok') === 'fin-de-suivi'
       ? 'Suivi arrêté : le patient compose de nouveau lui-même ses semaines.'
-      : null;
+      : inject(ActivatedRoute).snapshot.queryParamMap.get('ok') === 'compte'
+        ? 'Votre compte est enregistré.'
+        : null;
 
   readonly patients = computed(() => {
     const terme = normaliser(this.recherche());

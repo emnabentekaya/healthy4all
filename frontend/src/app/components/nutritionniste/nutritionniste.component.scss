@@ -127,3 +127,14 @@
   gap: 8px;
   margin-bottom: 24px;
 }
+
+.identite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin: 0.5rem 0 1.25rem;
+  .qui { margin: 0; }
+  .meta { margin: 0.25rem 0 0; color: var(--ink-muted); font-size: 0.875rem; overflow-wrap: anywhere; }
+}
