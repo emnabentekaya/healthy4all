@@ -15,10 +15,10 @@ ERREURS_ADMIN = {
     401: {"model": ErreurOut, "description": "Jeton absent, invalide ou expiré."},
     403: {"model": ErreurOut, "description": "Action réservée aux administrateurs."},
 }
-COMPTE_ID = Path(description="Identifiant du compte de la Diététicien.", examples=[3])
+COMPTE_ID = Path(description="Identifiant du compte du diététicien.", examples=[3])
 
 
-@router.get("", summary="Lister les comptes de Diététiciens", response_model=list[UtilisateurOut], responses=ERREURS_ADMIN)
+@router.get("", summary="Lister les comptes de diététiciens", response_model=list[UtilisateurOut], responses=ERREURS_ADMIN)
 def lister(
     session: SessionDep,
     _admin: AdminCourant,
@@ -31,22 +31,22 @@ def lister(
 
 @router.post(
     "/{compte_id}/validation",
-    summary="Valider une Diététicien",
+    summary="Valider un diététicien",
     response_model=UtilisateurOut,
     responses={**ERREURS_ADMIN, 404: {"model": ErreurOut, "description": "Diététicien introuvable."}},
 )
 def valider(session: SessionDep, _admin: AdminCourant, compte_id: int = COMPTE_ID) -> UtilisateurOut:
-    """Le compte passe au statut `actif` : la Diététicien peut se connecter et prendre des patients en charge."""
+    """Le compte passe au statut `actif` : le diététicien peut se connecter et prendre des patients en charge."""
     return service.vers_out(session, service.changer_statut_nutritionniste(session, compte_id, StatutCompte.ACTIF))
 
 
 @router.post(
     "/{compte_id}/refus",
-    summary="Refuser une Diététicien",
+    summary="Refuser un diététicien",
     response_model=UtilisateurOut,
     responses={**ERREURS_ADMIN, 404: {"model": ErreurOut, "description": "Diététicien introuvable."}},
 )
 def refuser(session: SessionDep, _admin: AdminCourant, compte_id: int = COMPTE_ID) -> UtilisateurOut:
-    """Le compte passe au statut `refuse` : la connexion est refusée. Si la Diététicien suivait déjà des
+    """Le compte passe au statut `refuse` : la connexion est refusée. Si le diététicien suivait déjà des
     patients, leur suivi s'arrête et leurs semaines pas encore livrées sont annulées."""
     return service.vers_out(session, service.changer_statut_nutritionniste(session, compte_id, StatutCompte.REFUSE))

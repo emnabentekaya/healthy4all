@@ -46,7 +46,7 @@ def test_l_admin_gere_les_plats_des_dieteticiennes_et_garde_l_auteur(client, cat
 
 def test_un_client_ne_peut_pas_ajouter_de_plat(client, catalogue, cliente):
     reponse = client.post("/api/plats", json=NOUVEAU_PLAT, headers=cliente)
-    assert reponse.status_code == 403 and "Diététiciens" in reponse.json()["detail"]
+    assert reponse.status_code == 403 and "diététiciens" in reponse.json()["detail"]
 
 
 def test_aliments_de_la_dieteticienne(client, catalogue, nutritionniste, autre_nutritionniste):

@@ -69,8 +69,8 @@ def utilisateur_courant(jeton: Annotated[str, Depends(schema_oauth2)], session: 
 def message_statut(utilisateur: Utilisateur) -> str:
     """Why an account that isn't active can't be used (shown on the login page)."""
     if utilisateur.statut == StatutCompte.EN_ATTENTE:
-        return "Votre compte de Diététicien est en attente de validation par un administrateur."
-    return "Votre demande de compte de Diététicien a été refusée. Contactez-nous pour en savoir plus."
+        return "Votre compte de diététicien est en attente de validation par un administrateur."
+    return "Votre demande de compte de diététicien a été refusée. Contactez-nous pour en savoir plus."
 
 
 def exiger_admin(utilisateur: Annotated[Utilisateur, Depends(utilisateur_courant)]) -> Utilisateur:
@@ -83,7 +83,7 @@ def exiger_admin(utilisateur: Annotated[Utilisateur, Depends(utilisateur_courant
 def exiger_nutritionniste(utilisateur: Annotated[Utilisateur, Depends(utilisateur_courant)]) -> Utilisateur:
     """403 if the logged-in user is not a dietitian (validation is already checked above)."""
     if utilisateur.role != Role.NUTRITIONNISTE:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Action réservée aux Diététiciens.")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Action réservée aux diététiciens.")
     return utilisateur
 
 
@@ -93,7 +93,7 @@ def exiger_gestion_catalogue(utilisateur: Annotated[Utilisateur, Depends(utilisa
     if utilisateur.role not in (Role.ADMIN, Role.NUTRITIONNISTE):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Action réservée aux administrateurs et aux Diététiciens.",
+            detail="Action réservée aux administrateurs et aux diététiciens.",
         )
     return utilisateur
 

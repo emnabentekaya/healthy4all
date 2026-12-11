@@ -13,7 +13,8 @@
           <span>{{ plan.unit }}</span>
         </p>
         <a
-          href="#profil"
+          routerLink="/inscription"
+          [queryParams]="{ formule: plan.id, suivi: plan.suiviDieteticien ? 1 : null }"
           class="btn btn-block"
           [class.btn-light]="plan.featured"
           [class.btn-outline]="!plan.featured"

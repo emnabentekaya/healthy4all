@@ -136,7 +136,7 @@
 <section class="chapitre">
   <h2>1. Introduction et contexte</h2>
   <p>Les personnes qui suivent un régime alimentaire strict pour raison médicale (diabète de type 1 ou 2) ou à une période particulière de leur vie (grossesse, post-partum, ménopause) doivent contrôler chaque repas : quantité de glucides, index glycémique, graisses saturées, allergènes, aliments à éviter pendant la grossesse. Préparer chaque semaine des repas conformes demande du temps et des connaissances en nutrition.</p>
-  <p><strong>Healthy4all</strong> est une application web de livraison de repas thérapeutiques pensée pour la Tunisie. Une fois par semaine, l'utilisateur compose sa semaine de repas (petit-déjeuner, déjeuner, dîner, collation) à partir d'un catalogue filtré selon son régime, dans la limite de son budget, puis la commande. Une personne qui le souhaite peut aussi être suivie par une Diététicien, qui compose alors ses semaines à sa place et ajuste les portions à ses objectifs nutritionnels.</p>
+  <p><strong>Healthy4all</strong> est une application web de livraison de repas thérapeutiques pensée pour la Tunisie. Une fois par semaine, l'utilisateur compose sa semaine de repas (petit-déjeuner, déjeuner, dîner, collation) à partir d'un catalogue filtré selon son régime, dans la limite de son budget, puis la commande. Une personne qui le souhaite peut aussi être suivie par un Diététicien, qui compose alors ses semaines à sa place et ajuste les portions à ses objectifs nutritionnels.</p>
 
   <h3>Objectifs du projet</h3>
   <ul>
@@ -165,8 +165,8 @@
     <tr><th style="width:24%">Acteur</th><th>Rôle dans l'application</th></tr>
     <tr><td>Visiteur</td><td>Découvre l'offre, choisit un régime, consulte le catalogue et le détail des plats, crée un compte.</td></tr>
     <tr><td>Patient autonome</td><td>Règle son profil (régime, budget hebdomadaire, allergènes, aliments non aimés), compose sa semaine, commande, modifie ou annule tant que la commande n'est pas livrée.</td></tr>
-    <tr><td>Patient suivi</td><td>A demandé un suivi diététique. Une Diététicien l'a pris en charge : il consulte les semaines composées pour lui mais ne commande plus lui-même.</td></tr>
-    <tr><td>Diététicien</td><td>Crée un compte professionnel (validé par l'administrateur), prend en charge les patients qui demandent un suivi, remplit leur dossier, fixe leurs objectifs et compose leurs semaines. Elle peut aussi créer ses propres plats et aliments, qui portent son nom.</td></tr>
+    <tr><td>Patient suivi</td><td>A demandé un suivi diététique. un Diététicien l'a pris en charge : il consulte les semaines composées pour lui mais ne commande plus lui-même.</td></tr>
+    <tr><td>Diététicien</td><td>Crée un compte professionnel (validé par l'administrateur), prend en charge les patients qui demandent un suivi, remplit leur dossier, fixe leurs objectifs et compose leurs semaines. Il peut aussi créer ses propres plats et aliments, qui portent son nom.</td></tr>
     <tr><td>Administrateur</td><td>Gère le catalogue (plats et aliments) et valide ou refuse les comptes de Diététiciens.</td></tr>
   </table>
 
@@ -183,7 +183,7 @@
     <li>Liste des demandes de suivi et des patients suivis ; prise en charge manuelle en remplissant le dossier (mesures, régimes combinables, allergies, objectifs journaliers).</li>
     <li>Proposition automatique des objectifs (équation de Mifflin-St Jeor), toujours modifiable.</li>
     <li>Compositeur de semaine avec portions ajustables, jauges par jour et ajustement automatique ; chaque semaine enregistrée est commandée pour le patient.</li>
-    <li>Gestion des plats et des aliments avec les mêmes pages que l'administrateur : elle voit tout le catalogue, crée ses recettes et modifie ou supprime seulement ce qu'elle a créé. Ses plats affichent « Recette proposée par … , Diététicien ».</li>
+    <li>Gestion des plats et des aliments avec les mêmes pages que l'administrateur : il voit tout le catalogue, crée ses recettes et modifie ou supprime seulement ce qu'il a créé. Ses plats affichent « Recette proposée par … , Diététicien ».</li>
   </ul>
   <h4>Côté administrateur</h4>
   <ul>
@@ -197,9 +197,9 @@
     <tr><td>Commande d'un patient autonome</td><td>Au moins un plat ; chaque plat existe, est servi à ce repas, convient au régime et ne contient aucun allergène exclu ; le total, calculé par le serveur, ne dépasse pas le budget (20 à 1 500 DT). Les prix sont additionnés en millimes (entiers).</td></tr>
     <tr><td>Cycle de vie d'une commande</td><td><code>validee</code> → <code>livree</code> ou <code>annulee</code>. Seule une commande validée peut être modifiée ou annulée ; seule une commande annulée peut être supprimée. Un plat déjà commandé garde son prix.</td></tr>
     <tr><td>Semaine</td><td>Une seule commande par personne et par semaine (du lundi au dimanche suivant).</td></tr>
-    <tr><td>Suivi diététique</td><td>Une Diététicien ne voit que les patients qui ont demandé un suivi ; premier arrivé, premier servi. Un patient suivi ne peut pas commander. Arrêter le suivi annule les semaines non livrées.</td></tr>
-    <tr><td>Semaine composée par une Diététicien</td><td>Pas de budget ; les plats doivent convenir à <strong>tous</strong> les régimes du dossier ; portions de la protéine et du féculent principaux entre la moitié et le double du standard.</td></tr>
-    <tr><td>Catalogue partagé</td><td>Un plat ou un aliment a un auteur : vide pour le catalogue de la maison, sinon la Diététicien qui l'a créé. Elle seule (et l'administrateur) peut le modifier ou le supprimer. Elle ne peut modifier un de ses aliments que si tous les plats qui l'utilisent sont aussi à elle, car la modification recalcule ces plats.</td></tr>
+    <tr><td>Suivi diététique</td><td>un Diététicien ne voit que les patients qui ont demandé un suivi ; premier arrivé, premier servi. Un patient suivi ne peut pas commander. Arrêter le suivi annule les semaines non livrées.</td></tr>
+    <tr><td>Semaine composée par un Diététicien</td><td>Pas de budget ; les plats doivent convenir à <strong>tous</strong> les régimes du dossier ; portions de la protéine et du féculent principaux entre la moitié et le double du standard.</td></tr>
+    <tr><td>Catalogue partagé</td><td>Un plat ou un aliment a un auteur : vide pour le catalogue de la maison, sinon le Diététicien qui l'a créé. Lui seul (et l'administrateur) peut le modifier ou le supprimer. Il ne peut modifier un de ses aliments que si tous les plats qui l'utilisent sont aussi à lui, car la modification recalcule ces plats.</td></tr>
     <tr><td>Qualité nutritionnelle</td><td>Pas de friture ni de plats en sauce grasse ; règles grossesse (œufs bien cuits, fromages pasteurisés, poissons cuits et pauvres en mercure, pas de foie).</td></tr>
     <tr><td>Comptes</td><td>Un patient est actif dès l'inscription ; un compte de Diététicien reste <code>en_attente</code> jusqu'à sa validation ; un compte en attente ou refusé ne peut pas se connecter.</td></tr>
   </table>
@@ -241,10 +241,10 @@
     <div class="entite"><b>plat_ingredient</b><div><i>id</i> · plat_id → plat (CASCADE) · aliment_id → aliment (RESTRICT) · grammes · nom affiché · rôle (protéine / glucide)</div></div>
     <div class="entite"><b>utilisateur</b><div><i>id</i> · email (unique) · hash Argon2 · nom · prénom · role (client, nutritionniste, admin) · statut · numero_professionnel · souhaite_suivi · nutritionniste_id → utilisateur</div></div>
     <div class="entite"><b>dossier_patient</b><div><i>utilisateur_id</i> → utilisateur (CASCADE) · sexe · âge · taille · poids · activité · régimes · allergènes · aliments exclus · objectifs (JSON) · notes</div></div>
-    <div class="entite"><b>commande</b><div><i>id</i> · utilisateur_id · nutritionniste_id (nul pour une commande du patient) · regimes · budget (nul pour la Diététicien) · semaine_du · statut · total NUMERIC(9,3)</div></div>
+    <div class="entite"><b>commande</b><div><i>id</i> · utilisateur_id · nutritionniste_id (nul pour une commande du patient) · regimes · budget (nul pour le Diététicien) · semaine_du · statut · total NUMERIC(9,3)</div></div>
     <div class="entite"><b>ligne_commande</b><div><i>id</i> · commande_id · jour (0–6) · créneau · plat_id → plat (SET NULL) · nom_plat et prix_unitaire copiés · quantité · protéine / glucide (g)</div></div>
   </div>
-  <p>Deux choix méritent une explication. <strong>Le nom et le prix d'un plat sont copiés dans la ligne de commande</strong> : si l'administrateur change un prix ou supprime un plat, les commandes passées restent exactes. <strong>Une semaine composée par une Diététicien est une commande</strong> (avec <code>nutritionniste_id</code>) plutôt qu'une table séparée : la cuisine ne prépare qu'une liste de commandes, et la règle « une semaine par personne » s'applique naturellement aux deux cas.</p>
+  <p>Deux choix méritent une explication. <strong>Le nom et le prix d'un plat sont copiés dans la ligne de commande</strong> : si l'administrateur change un prix ou supprime un plat, les commandes passées restent exactes. <strong>Une semaine composée par un Diététicien est une commande</strong> (avec <code>nutritionniste_id</code>) plutôt qu'une table séparée : la cuisine ne prépare qu'une liste de commandes, et la règle « une semaine par personne » s'applique naturellement aux deux cas.</p>
 
   <h3>3.4 Conteneurs Docker</h3>
   <table>
@@ -349,7 +349,7 @@ constructor() {
     <tr><td><code>PlatService</code>, <code>AlimentService</code></td><td>Le catalogue et les aliments chargés depuis l'API</td><td>Toutes les pages qui affichent des plats ; mis à jour après chaque ajout, modification ou suppression.</td></tr>
     <tr><td><code>PlanSemaineService</code></td><td><code>_lignes</code> → <code>total</code>, <code>restant</code>, <code>nombrePlats</code>, <code>erreurs</code>, <code>valide</code>, <code>lienSemaine</code></td><td>Le compositeur, le résumé du budget, le bouton « Valider ma commande », le lien « Ma semaine ».</td></tr>
     <tr><td><code>CommandeService</code>, <code>PatientService</code></td><td>Les commandes, les demandes de suivi et les patients</td><td>« Mon espace », l'espace Diététicien.</td></tr>
-    <tr><td><code>PlanPatientService</code></td><td><code>_lignes</code> → <code>candidats</code>, statuts des jours, <code>erreurs</code>, <code>avertissements</code></td><td>Le compositeur de la Diététicien et ses jauges par jour.</td></tr>
+    <tr><td><code>PlanPatientService</code></td><td><code>_lignes</code> → <code>candidats</code>, statuts des jours, <code>erreurs</code>, <code>avertissements</code></td><td>Le compositeur du Diététicien et ses jauges par jour.</td></tr>
   </table>
 
   <h4>Pourquoi les Signals plutôt que RxJS seul</h4>
@@ -415,7 +415,7 @@ constructor() {
   <table>
     <tr><th style="width:15%">Méthodes</th><th style="width:40%">Chemin</th><th>Rôle</th></tr>
     <tr><td>GET · POST</td><td><code>/api/plats</code></td><td>Catalogue (filtres <code>?regime=</code>, <code>?creneau=</code>) · ajout (admin ou Diététicien)</td></tr>
-    <tr><td>GET · PUT · DELETE</td><td><code>/api/plats/{id}</code>, <code>/api/plats/par-slug/{slug}</code></td><td>Détail · modification · suppression (admin, ou la Diététicien auteure)</td></tr>
+    <tr><td>GET · PUT · DELETE</td><td><code>/api/plats/{id}</code>, <code>/api/plats/par-slug/{slug}</code></td><td>Détail · modification · suppression (admin, ou le Diététicien auteure)</td></tr>
     <tr><td>GET · POST · PUT · DELETE</td><td><code>/api/aliments</code>, <code>/api/aliments/{id}</code></td><td>CRUD des aliments (mêmes droits) ; une modification recalcule les plats concernés</td></tr>
     <tr><td>POST</td><td><code>/api/auth/inscription</code>, <code>/inscription-nutritionniste</code>, <code>/connexion</code></td><td>Comptes et jeton JWT (formulaire OAuth2)</td></tr>
     <tr><td>GET · PUT</td><td><code>/api/auth/moi</code>, <code>/api/auth/moi/suivi</code></td><td>Mon compte · demander ou retirer un suivi</td></tr>
@@ -434,7 +434,7 @@ constructor() {
     <li>Mots de passe hachés avec <strong>Argon2</strong> (bibliothèque pwdlib) ; jamais stockés ni renvoyés en clair.</li>
     <li>Jeton <strong>JWT</strong> signé (HS256) avec un secret lu dans l'environnement, valable 120 minutes.</li>
     <li>Dépendances FastAPI par rôle : <code>UtilisateurCourant</code> (401 sans jeton valide), <code>AdminCourant</code>, <code>NutritionnisteCourant</code> et <code>GestionnaireCatalogue</code> (admin ou Diététicien) (403 pour un autre rôle).</li>
-    <li>Isolation des données : la commande d'un autre patient répond 404 (on ne révèle pas son existence) ; une Diététicien n'accède qu'à ses patients.</li>
+    <li>Isolation des données : la commande d'un autre patient répond 404 (on ne révèle pas son existence) ; un Diététicien n'accède qu'à ses patients.</li>
     <li>CORS limité aux origines configurées ; écritures du catalogue réservées à l'administrateur et aux Diététiciens, qui ne touchent qu'à leurs propres plats et aliments (403 sinon).</li>
   </ul>
 
@@ -458,8 +458,8 @@ constructor() {
   <p>Les valeurs nutritionnelles d'un plat ne sont jamais saisies à la main. Chaque plat est une liste d'ingrédients (aliment + grammes) ; ses valeurs sont la somme des grammes multipliés par les valeurs pour 100 g de chaque aliment, arrondie une seule fois à la fin (kilocalories à l'unité, grammes à une décimale). Le même calcul existe dans Angular (aperçu en direct dans le formulaire d'administration) et en Python (valeur enregistrée) ; un test vérifie que les deux donnent exactement les mêmes résultats pour les 51 plats, arrondi « au demi supérieur » compris.</p>
   <p>Quand l'administrateur modifie un aliment, l'API recalcule tous les plats qui l'utilisent, dans la même transaction.</p>
 
-  <h3>6.2 Objectifs proposés à la Diététicien</h3>
-  <p>Le bouton « Proposer selon le profil » calcule une proposition que la Diététicien ajuste ensuite :</p>
+  <h3>6.2 Objectifs proposés à le Diététicien</h3>
+  <p>Le bouton « Proposer selon le profil » calcule une proposition que le Diététicien ajuste ensuite :</p>
   <ul>
     <li><strong>Métabolisme de base</strong> (Mifflin-St Jeor) : 10 × poids + 6,25 × taille − 5 × âge + 5 (homme) ou − 161 (femme) ;</li>
     <li>× facteur d'activité (1,2 / 1,375 / 1,55 / 1,725) ; + 300 kcal pendant la grossesse ; − 15 % si l'IMC dépasse 25 (hors grossesse), avec un plancher de 1 200 kcal (femme) ou 1 500 kcal (homme) ;</li>
@@ -495,7 +495,7 @@ constructor() {
     <figure><img src="images/nutri-dossier.png"><figcaption>Figure 9 · Dossier d'un patient et ses objectifs</figcaption></figure>
   </div>
   <div class="duo">
-    <figure><img src="images/nutri-composer.png"><figcaption>Figure 10 · Compositeur de la Diététicien : jauges et ajustement des portions</figcaption></figure>
+    <figure><img src="images/nutri-composer.png"><figcaption>Figure 10 · Compositeur du Diététicien : jauges et ajustement des portions</figcaption></figure>
     <figure><img src="images/patient-suivi.png"><figcaption>Figure 11 · Espace du patient suivi : semaines composées pour lui</figcaption></figure>
   </div>
 
@@ -521,7 +521,7 @@ constructor() {
     <tr><th style="width:36%">Fichier de test</th><th style="width:8%">Tests</th><th>Ce qui est vérifié</th></tr>
     <tr><td><code>nutrition.service.spec.ts</code></td><td>7</td><td>Service de règles métier pures : IMC et catégories, Mifflin-St Jeor, objectifs proposés (surpoids, grossesse, plancher de 1 200 kcal), statut d'une journée, part d'énergie des macros. Valeurs calculées à la main dans les commentaires.</td></tr>
     <tr><td><code>auth.service.spec.ts</code></td><td>5</td><td>Service HTTP avec <code>HttpTestingController</code> : formulaire OAuth2 encodé (« + » et « &amp; »), session gardée et restaurée, session expirée ignorée, passage au statut « suivi », déconnexion.</td></tr>
-    <tr><td><code>inscription.component.spec.ts</code></td><td>6</td><td>Composant page avec formulaire réactif, service remplacé par un double (<code>vi.fn()</code>) : erreurs et focus, mots de passe différents, champs requis pour une Diététicien, données envoyées, message de l'API.</td></tr>
+    <tr><td><code>inscription.component.spec.ts</code></td><td>6</td><td>Composant page avec formulaire réactif, service remplacé par un double (<code>vi.fn()</code>) : erreurs et focus, mots de passe différents, champs requis pour un Diététicien, données envoyées, message de l'API.</td></tr>
     <tr><td><code>portion-stepper.component.spec.ts</code></td><td>4</td><td>Composant enfant : <code>@Input</code> affichés, <code>@Output</code> émis au clic, boutons désactivés aux bornes.</td></tr>
     <tr><td><code>prix.pipe.spec.ts</code>, validateurs</td><td>8</td><td>Format des prix ; <code>budgetValidator</code> et <code>motsDePasseIdentiquesValidator</code>.</td></tr>
     <tr><td><code>app.spec.ts</code></td><td>2</td><td>Le composant racine se crée et affiche l'en-tête.</td></tr>
@@ -529,7 +529,7 @@ constructor() {
   <p><strong>Résultat : 8 fichiers, 32 tests, tous réussis.</strong></p>
 
   <h3>8.2 Tests de l'API (pytest)</h3>
-  <p><strong>61 tests</strong> couvrent l'API : données de démonstration et parité exacte des calculs avec Angular, CRUD des plats et des aliments, recalcul des plats, conflits de noms, authentification, règles des commandes, et tout le parcours de suivi (inscription d'une Diététicien, validation, prise en charge, semaines composées, fin de suivi) et les droits sur le catalogue (une Diététicien ne modifie que ses plats et aliments ; l'auteur est conservé quand l'administrateur modifie). Ils s'exécutent sur SQLite en mémoire et aussi sur PostgreSQL : cela a permis de trouver une requête qui fonctionnait sur SQLite mais pas sur PostgreSQL (comparaison de colonnes JSON).</p>
+  <p><strong>61 tests</strong> couvrent l'API : données de démonstration et parité exacte des calculs avec Angular, CRUD des plats et des aliments, recalcul des plats, conflits de noms, authentification, règles des commandes, et tout le parcours de suivi (inscription d'un Diététicien, validation, prise en charge, semaines composées, fin de suivi) et les droits sur le catalogue (un Diététicien ne modifie que ses plats et aliments ; l'auteur est conservé quand l'administrateur modifie). Ils s'exécutent sur SQLite en mémoire et aussi sur PostgreSQL : cela a permis de trouver une requête qui fonctionnait sur SQLite mais pas sur PostgreSQL (comparaison de colonnes JSON).</p>
 
   <h3>8.3 Tests manuels de bout en bout</h3>
   <p>Chaque fonctionnalité a été vérifiée dans le navigateur contre la pile Docker : inscription des deux types de comptes, validation par l'administrateur, prise en charge, composition et enregistrement d'une semaine, vue du patient suivi, fin de suivi, commande d'un patient autonome, redirections des guards, session expirée.</p>
@@ -599,8 +599,8 @@ constructor() {
   <h3>Perspectives</h3>
   <ul>
     <li>Enregistrer le profil sur le compte (<code>PUT /api/auth/moi/profil</code>) pour le retrouver sur tous les appareils.</li>
-    <li>Prix variable selon la portion pour les semaines composées par une Diététicien, et budget optionnel pour les patients suivis.</li>
-    <li>Messagerie entre la Diététicien et son patient ; historique du poids et des objectifs.</li>
+    <li>Prix variable selon la portion pour les semaines composées par un Diététicien, et budget optionnel pour les patients suivis.</li>
+    <li>Messagerie entre le Diététicien et son patient ; historique du poids et des objectifs.</li>
     <li>Objectifs caloriques indicatifs pour les patients autonomes.</li>
     <li>Tests de bout en bout automatisés (Playwright) et intégration continue sur GitHub Actions.</li>
   </ul>
@@ -609,7 +609,7 @@ constructor() {
 <!-- ============ 12. CONCLUSION ============ -->
 <section class="chapitre">
   <h2>12. Conclusion</h2>
-  <p>Healthy4all répond au besoin de départ : une personne au régime strict compose et commande sa semaine de repas en sachant que chaque plat respecte son régime, ses allergies et son budget ; si elle le souhaite, une Diététicien s'en charge pour elle et ajuste les portions à ses objectifs.</p>
+  <p>Healthy4all répond au besoin de départ : une personne au régime strict compose et commande sa semaine de repas en sachant que chaque plat respecte son régime, ses allergies et son budget ; si elle le souhaite, un Diététicien s'en charge pour elle et ajuste les portions à ses objectifs.</p>
   <p>Sur le plan technique, le projet met en œuvre toutes les exigences du module : composants communicant par <code>@Input</code> et <code>@Output</code>, directives structurelles, pipes personnalisés, services injectés, routage avec paramètres, formulaires réactifs avec sept validateurs personnalisés, <code>HttpClient</code> avec CRUD complet sur notre propre API, gestion d'état par signaux, tests unitaires, ainsi que les bonus guards et intercepteurs. L'API FastAPI est documentée avec Swagger, s'appuie sur PostgreSQL et l'ensemble démarre avec une seule commande Docker.</p>
   <p>Ce projet m'a surtout appris à placer les règles métier au bon endroit (dans les services, et toujours vérifiées par le serveur), à faire des choix de modélisation justifiés (copie du prix dans la commande, semaine de Diététicien traitée comme une commande) et à vérifier mon travail par des tests à plusieurs niveaux.</p>
 </section>
@@ -636,7 +636,7 @@ docker compose up --build</pre>
     <tr><td>Administrateur</td><td><code>ADMIN_EMAIL</code>, <code>ADMIN_MOT_DE_PASSE</code></td><td>Plats, aliments, validation des Diététiciens</td></tr>
     <tr><td>Patient autonome</td><td><code>CLIENT_EMAIL</code>, <code>CLIENT_MOT_DE_PASSE</code></td><td>Composer et commander sa semaine</td></tr>
     <tr><td>Patient qui demande un suivi</td><td><code>PATIENT_EMAIL</code>, <code>PATIENT_MOT_DE_PASSE</code></td><td>Apparaît dans les demandes de suivi</td></tr>
-    <tr><td>Diététicien validée</td><td><code>NUTRITIONNISTE_EMAIL</code>, <code>NUTRITIONNISTE_MOT_DE_PASSE</code></td><td>Prise en charge, semaines composées, ses propres plats et aliments</td></tr>
+    <tr><td>Diététicien validé</td><td><code>NUTRITIONNISTE_EMAIL</code>, <code>NUTRITIONNISTE_MOT_DE_PASSE</code></td><td>Prise en charge, semaines composées, ses propres plats et aliments</td></tr>
   </table>
 
   <h3>C. Sources</h3>

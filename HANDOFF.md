@@ -51,6 +51,10 @@ The course requires: Angular app + our own REST API documented with Swagger UI +
 
 - 2026-12-11: "Mon espace" for admins and dietitians goes to their own space: header link per role, and `espacePatientGuard` on `/espace` redirects them (other pages link to `/espace` too). Checked in the browser for both roles. The demo dietitian account answered "demande en attente" at login in the Docker database: validate it again from `/admin/nutritionnistes` before the demo.
 
+- 2026-12-11: pricing "Choisir" → `/inscription?formule=…`; Équilibré adds `suivi=1` and the follow-up box starts ticked. Checked in the browser.
+
+- 2026-12-11: dietitian wording made neutral (generic "diététicien", lower case mid-sentence, agreements fixed: il / le / un / validé, or sentences without a pronoun) in the Angular UI, API error messages and Swagger descriptions; one pytest assertion updated. 61 pytest + 32 Vitest pass. Report (29 pages) and deck (18 slides) updated to the same wording the same day; their screenshots still show the old UI text.
+
 ## Decisions taken
 
 | Topic | Decision |

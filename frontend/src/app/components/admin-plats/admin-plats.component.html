@@ -1,6 +1,6 @@
 <div class="container page">
   <a *ngIf="!espaceAdmin" routerLink="/nutritionniste" class="back">← Mes patients</a>
-  <span class="eyebrow">{{ espaceAdmin ? 'Administration' : 'Espace Diététicien' }}</span>
+  <span class="eyebrow">{{ espaceAdmin ? 'Administration' : 'Espace diététicien' }}</span>
   <div class="head">
     <div>
       <h1 class="page-title">Gestion des plats</h1>
@@ -55,7 +55,7 @@
           <ng-container *ngFor="let r of p.regimes; let dernier = last">{{ r | regimeNom }}{{ dernier ? '' : ', ' }}</ng-container>
         </p>
         <p class="meta auteur">
-          {{ p.auteur ? 'Par ' + p.auteur.prenom + ' ' + p.auteur.nom + ', Diététicien' : 'Catalogue Healthy4all' }}
+          {{ p.auteur ? 'Par ' + p.auteur.prenom + ' ' + p.auteur.nom + ', diététicien' : 'Catalogue Healthy4all' }}
         </p>
       </div>
       <strong class="prix">{{ p.prix | prix }}</strong>

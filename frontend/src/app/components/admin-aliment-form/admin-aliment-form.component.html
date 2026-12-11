@@ -1,6 +1,6 @@
 <div class="container page">
   <a [routerLink]="base + '/aliments'" class="back">← Gestion des aliments</a>
-  <span class="eyebrow">{{ espaceAdmin ? 'Administration' : 'Espace Diététicien' }}</span>
+  <span class="eyebrow">{{ espaceAdmin ? 'Administration' : 'Espace diététicien' }}</span>
   <h1 class="page-title">{{ id === null ? 'Ajouter un aliment' : 'Modifier un aliment' }}</h1>
 
   <p *ngIf="id !== null && chargement()" class="hint">Chargement de l'aliment…</p>

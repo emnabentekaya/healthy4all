@@ -49,8 +49,14 @@ export class InscriptionComponent {
 
   constructor() {
     // ?type=nutritionniste: the homepage's professional banner opens the dietitian form directly.
-    if (inject(ActivatedRoute).snapshot.queryParamMap.get('type') === 'nutritionniste') {
+    const parametres = inject(ActivatedRoute).snapshot.queryParamMap;
+    if (parametres.get('type') === 'nutritionniste') {
       this.choisirType('nutritionniste');
+    }
+    // ?suivi=1: the homepage's "Équilibré" plan includes dietitian follow-up, so the box starts ticked
+    // (the patient can still untick it).
+    if (parametres.get('suivi') === '1') {
+      this.c.souhaiteSuivi.setValue(true);
     }
   }
 

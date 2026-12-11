@@ -9,7 +9,7 @@
     Cette page est réservée aux administrateurs. Connectez-vous avec un compte administrateur.
   </p>
   <p *ngIf="roleDemande() === 'nutritionniste' && !expiree()" class="notice notice-warn" role="alert">
-    Cet espace est réservé aux Diététiciens. Connectez-vous avec un compte Diététicien validé.
+    Cet espace est réservé aux diététiciens. Connectez-vous avec un compte diététicien validé.
   </p>
   <p *ngIf="inscrit()" class="notice notice-ok" role="status">Compte créé. Vous pouvez vous connecter.</p>
 
