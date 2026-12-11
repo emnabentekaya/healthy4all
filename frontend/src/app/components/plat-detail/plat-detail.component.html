@@ -18,7 +18,7 @@
         </ul>
         <h1>{{ p.nom }}</h1>
         <p class="description">{{ p.description }}</p>
-        <p *ngIf="p.auteur" class="auteur">Recette proposée par <strong>{{ p.auteur.prenom }} {{ p.auteur.nom }}</strong>, diététicienne</p>
+        <p *ngIf="p.auteur" class="auteur">Recette proposée par <strong>{{ p.auteur.prenom }} {{ p.auteur.nom }}</strong>, Diététicien</p>
 
         <div class="meta">
           <span class="prix">{{ p.prix | prix }}</span>

@@ -83,7 +83,7 @@ def changer_statut_nutritionniste(session: Session, compte_id: int, statut: Stat
     their patients then go back to composing their own weeks."""
     compte = session.get(Utilisateur, compte_id)
     if compte is None or compte.role != Role.NUTRITIONNISTE:
-        raise Introuvable("Diététicienne introuvable.")
+        raise Introuvable("Diététicien introuvable.")
     compte.statut = statut
     if statut == StatutCompte.REFUSE:
         for patient in session.exec(select(Utilisateur).where(Utilisateur.nutritionniste_id == compte.id)):

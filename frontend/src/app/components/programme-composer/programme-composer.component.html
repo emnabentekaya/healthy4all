@@ -1,6 +1,6 @@
 <div class="container page" *ngIf="pret() && patient() as p">
   <a [routerLink]="['/nutritionniste/patients', p.id]" class="back">← Dossier de {{ p.prenom }} {{ p.nom }}</a>
-  <span class="eyebrow">Espace diététicienne</span>
+  <span class="eyebrow">Espace Diététicien</span>
   <h1 class="page-title">{{ enModification() ? 'Semaine' : 'Nouvelle semaine' }} pour {{ p.prenom }} {{ p.nom }}</h1>
   <p class="lead">
     Objectifs : {{ p.objectifs.calories | number }} kcal · {{ p.objectifs.proteines }} g de protéines ·

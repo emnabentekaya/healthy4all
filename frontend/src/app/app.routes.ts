@@ -1,3 +1,4 @@
+import { espacePatientGuard } from './guards/espace-patient.guard';
 import { Routes } from '@angular/router';
 import { HomeComponent } from './components/home/home.component';
 import { CatalogueComponent } from './components/catalogue/catalogue.component';
@@ -27,7 +28,7 @@ export const routes: Routes = [
     loadComponent: () => import('./components/inscription/inscription.component').then((m) => m.InscriptionComponent),
     title: 'Créer un compte · Healthy4all',
   },
-  { path: 'espace', component: EspaceComponent, title: 'Mon espace · Healthy4all' },
+  { path: 'espace', component: EspaceComponent, canActivate: [espacePatientGuard], title: 'Mon espace · Healthy4all' },
   {
     path: 'composer',
     // Lazy: only logged-in patients open it, so visitors don't download it.
@@ -84,7 +85,7 @@ export const routes: Routes = [
     path: 'admin/nutritionnistes',
     canActivate: [adminGuard],
     loadComponent: () => import('./components/admin-nutritionnistes/admin-nutritionnistes.component').then((m) => m.AdminNutritionnistesComponent),
-    title: 'Diététiciennes · Healthy4all',
+    title: 'Diététiciens · Healthy4all',
   },
   // Dietitian space, loaded on demand (loadComponent): patients never download it.
   // Validated dietitians only (nutritionnisteGuard on each route).

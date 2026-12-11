@@ -4,7 +4,7 @@
     <span class="prix">{{ plat.prix | prix }}</span>
   </div>
 
-  <span class="cuisine">{{ plat.cuisine }}<ng-container *ngIf="plat.auteur"> · par {{ plat.auteur.prenom }} {{ plat.auteur.nom }}, diététicienne</ng-container></span>
+  <span class="cuisine">{{ plat.cuisine }}<ng-container *ngIf="plat.auteur"> · par {{ plat.auteur.prenom }} {{ plat.auteur.nom }}, Diététicien</ng-container></span>
   <!-- The title link is stretched over the whole card (see .lien::after), so the card stays clickable
        while the "Ajouter" button below remains a separate control (a button can't sit inside a link). -->
   <h3><a class="lien" [routerLink]="['/plats', plat.slug]">{{ plat.nom }}</a></h3>

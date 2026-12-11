@@ -20,7 +20,9 @@ export class HeaderComponent {
   readonly utilisateur = this.auth.utilisateur;
   readonly estAdmin = this.auth.estAdmin;
   /** "Mon espace" leads to each role's own space (same label, so the header width doesn't change). */
-  readonly lienEspace = computed(() => (this.auth.estNutritionniste() ? '/nutritionniste' : '/espace'));
+  readonly lienEspace = computed(() =>
+    this.auth.estAdmin() ? '/admin/plats' : this.auth.estNutritionniste() ? '/nutritionniste' : '/espace',
+  );
 
   readonly links: NavLink[] = this.content.getNavLinks();
   menuOpen = false;

@@ -14,29 +14,29 @@ router = APIRouter(prefix="/patients", tags=["Patients"])
 
 ERREURS_ROLE = {
     401: {"model": ErreurOut, "description": "Jeton absent, invalide ou expiré."},
-    403: {"model": ErreurOut, "description": "Action réservée aux diététiciennes validées."},
+    403: {"model": ErreurOut, "description": "Action réservée aux Diététiciens validées."},
 }
-INTROUVABLE = {404: {"model": ErreurOut, "description": "Patient introuvable (ou suivi par une autre diététicienne)."}}
+INTROUVABLE = {404: {"model": ErreurOut, "description": "Patient introuvable (ou suivi par une autre Diététicien)."}}
 PATIENT_ID = Path(description="Identifiant du compte du patient.", examples=[2])
 PROGRAMME_ID = Path(description="Identifiant de la semaine (c'est une commande).", examples=[1])
 
 
 @router.get("/demandes", summary="Demandes de suivi", response_model=list[PatientOut], responses=ERREURS_ROLE)
 def demandes(session: SessionDep, _moi: NutritionnisteCourant) -> list[PatientOut]:
-    """Les patients qui ont demandé un suivi et qu'aucune diététicienne n'a encore pris en charge
+    """Les patients qui ont demandé un suivi et qu'aucune Diététicien n'a encore pris en charge
     (les plus anciennes demandes d'abord). Les patients qui veulent seulement les repas n'y figurent pas."""
     return [service.vers_out(session, p) for p in service.demandes(session)]
 
 
 @router.get("", summary="Mes patients", response_model=list[PatientOut], responses=ERREURS_ROLE)
 def mes_patients(session: SessionDep, moi: NutritionnisteCourant) -> list[PatientOut]:
-    """Les patients que la diététicienne connectée suit, avec leur dossier, par nom."""
+    """Les patients que la Diététicien connectée suit, avec leur dossier, par nom."""
     return [service.vers_out(session, p) for p in service.mes_patients(session, moi)]
 
 
 @router.get("/{patient_id}", summary="Un patient", response_model=PatientOut, responses={**ERREURS_ROLE, **INTROUVABLE})
 def obtenir(session: SessionDep, moi: NutritionnisteCourant, patient_id: int = PATIENT_ID) -> PatientOut:
-    """Un patient suivi par la diététicienne connectée, avec son dossier."""
+    """Un patient suivi par la Diététicien connectée, avec son dossier."""
     return service.vers_out(session, service.obtenir(session, moi, patient_id))
 
 
@@ -47,14 +47,14 @@ def obtenir(session: SessionDep, moi: NutritionnisteCourant, patient_id: int = P
     responses={
         **ERREURS_ROLE,
         404: {"model": ErreurOut, "description": "Pas de demande de suivi pour ce compte."},
-        409: {"model": ErreurOut, "description": "Une autre diététicienne a déjà pris ce patient en charge."},
+        409: {"model": ErreurOut, "description": "Une autre Diététicien a déjà pris ce patient en charge."},
         422: {"model": ErreurOut, "description": "Dossier incomplet ou incohérent (objectifs, régimes…)."},
     },
 )
 def prendre_en_charge(
     session: SessionDep, moi: NutritionnisteCourant, dossier: DossierIn, patient_id: int = PATIENT_ID
 ) -> PatientOut:
-    """La diététicienne prend en charge un patient qui a demandé un suivi, en remplissant son dossier
+    """La Diététicien prend en charge un patient qui a demandé un suivi, en remplissant son dossier
     (régimes, allergènes, objectifs…). À partir de là, c'est elle qui compose ses semaines."""
     return service.vers_out(session, service.prendre_en_charge(session, moi, patient_id, dossier))
 
@@ -81,7 +81,7 @@ def modifier_dossier(
 )
 def terminer_suivi(session: SessionDep, moi: NutritionnisteCourant, patient_id: int = PATIENT_ID) -> Response:
     """Le patient compose de nouveau lui-même ses semaines et revient dans les demandes de suivi.
-    Les semaines que la diététicienne avait commandées et qui ne sont pas encore livrées sont annulées."""
+    Les semaines que la Diététicien avait commandées et qui ne sont pas encore livrées sont annulées."""
     service.terminer_suivi(session, moi, patient_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
@@ -94,7 +94,7 @@ def terminer_suivi(session: SessionDep, moi: NutritionnisteCourant, patient_id: 
 )
 def programmes(session: SessionDep, moi: NutritionnisteCourant, patient_id: int = PATIENT_ID) -> list[CommandeOut]:
     """Toutes les commandes du patient, la semaine la plus récente d'abord : celles composées par la
-    diététicienne (`nutritionniste_id` renseigné) et celles que le patient a passées lui-même avant."""
+    Diététicien (`nutritionniste_id` renseigné) et celles que le patient a passées lui-même avant."""
     return [CommandeOut.model_validate(c) for c in service.programmes(session, moi, patient_id)]
 
 

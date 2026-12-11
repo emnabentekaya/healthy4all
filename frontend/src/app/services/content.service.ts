@@ -23,7 +23,7 @@ export class ContentService {
       },
       {
         number: '02',
-        title: 'Bilan avec une diététicienne',
+        title: 'Bilan avec une Diététicien',
         description: 'Ordonnance, analyses, allergies : on ajuste calories, glucides, fer et calcium.',
       },
       {

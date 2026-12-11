@@ -1,6 +1,6 @@
 <div class="container page">
   <a [routerLink]="base + '/plats'" class="back">← Retour à la gestion des plats</a>
-  <span class="eyebrow">{{ espaceAdmin ? 'Administration' : 'Espace diététicienne' }}</span>
+  <span class="eyebrow">{{ espaceAdmin ? 'Administration' : 'Espace Diététicien' }}</span>
   <h1 class="page-title">{{ id === null ? 'Ajouter un plat' : 'Modifier un plat' }}</h1>
 
   <p *ngIf="id !== null && chargement()" class="hint">Chargement du plat…</p>

@@ -68,7 +68,7 @@ describe('AuthService', () => {
     expect(service.jetonValide()).toBe('valide');
   });
 
-  it('met à jour le suivi : le patient devient suivi quand une diététicienne le prend en charge', () => {
+  it('met à jour le suivi : le patient devient suivi quand une Diététicien le prend en charge', () => {
     localStorage.setItem('hfa.session', JSON.stringify({ jeton: 'j', expireLe: Date.now() + 60_000, utilisateur: patient }));
     creer();
     expect(service.estSuivi()).toBe(false);

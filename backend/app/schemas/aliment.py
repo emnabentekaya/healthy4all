@@ -35,7 +35,7 @@ class AlimentOut(AlimentIn):
 
     id: str = Field(description="Identifiant lisible, fait à partir du nom ; ne change jamais.", examples=["blanc-poulet"])
     auteur: AuteurOut | None = Field(
-        default=None, description="La diététicienne qui a ajouté l'aliment ; `null` pour les aliments de base."
+        default=None, description="La Diététicien qui a ajouté l'aliment ; `null` pour les aliments de base."
     )
 
 

@@ -66,8 +66,8 @@ class LigneOut(BaseModel):
     nom_plat: str = Field(description="Nom du plat au moment de la commande.")
     prix_unitaire: float = Field(description="Prix au moment de la commande.")
     quantite: int
-    proteine: float | None = Field(description="Semaines d'une diététicienne : grammes de la protéine principale (`null` = standard).")
-    glucide: float | None = Field(description="Semaines d'une diététicienne : grammes du féculent principal (`null` = standard).")
+    proteine: float | None = Field(description="Semaines d'une Diététicien : grammes de la protéine principale (`null` = standard).")
+    glucide: float | None = Field(description="Semaines d'une Diététicien : grammes du féculent principal (`null` = standard).")
 
 
 class CommandeOut(BaseModel):
@@ -75,9 +75,9 @@ class CommandeOut(BaseModel):
 
     id: int
     utilisateur_id: int
-    nutritionniste_id: int | None = Field(description="La diététicienne qui a composé cette semaine, `null` si c'est le client.")
+    nutritionniste_id: int | None = Field(description="La Diététicien qui a composé cette semaine, `null` si c'est le client.")
     regimes: list[str] = Field(description="Régimes vérifiés : celui choisi par le client, ou tous ceux du dossier du patient.")
-    budget: float | None = Field(description="`null` pour une semaine composée par une diététicienne (pas de budget).")
+    budget: float | None = Field(description="`null` pour une semaine composée par une Diététicien (pas de budget).")
     allergenes_exclus: list[str]
     semaine_du: date = Field(description="Lundi de la semaine livrée.")
     statut: Statut

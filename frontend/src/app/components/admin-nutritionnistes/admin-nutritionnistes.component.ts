@@ -19,9 +19,9 @@ export class AdminNutritionnistesComponent {
   readonly labels = STATUT_COMPTE_LABELS;
   readonly filtres: { valeur: Filtre; label: string }[] = [
     { valeur: 'en_attente', label: 'En attente' },
-    { valeur: 'actif', label: 'Validées' },
-    { valeur: 'refuse', label: 'Refusées' },
-    { valeur: 'tous', label: 'Toutes' },
+    { valeur: 'actif', label: 'Validés' },
+    { valeur: 'refuse', label: 'Refusés' },
+    { valeur: 'tous', label: 'Tous' },
   ];
   readonly filtre = signal<Filtre>('en_attente');
   readonly chargement = signal(true);

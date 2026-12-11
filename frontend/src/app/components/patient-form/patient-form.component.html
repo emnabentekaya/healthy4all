@@ -2,7 +2,7 @@
   <a [routerLink]="priseEnCharge ? '/nutritionniste' : ['/nutritionniste/patients', id]" class="back">
     ← {{ priseEnCharge ? 'Mes patients' : 'Dossier du patient' }}
   </a>
-  <span class="eyebrow">Espace diététicienne</span>
+  <span class="eyebrow">Espace Diététicien</span>
   <h1 class="page-title">{{ priseEnCharge ? 'Prendre en charge' : 'Modifier le dossier de' }} {{ nomComplet() }}</h1>
   <p *ngIf="priseEnCharge" class="hint">
     Remplissez son dossier pour le prendre en charge. Il ne pourra plus composer lui-même ses semaines : c'est vous qui les composerez.
