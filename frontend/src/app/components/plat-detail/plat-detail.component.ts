@@ -145,7 +145,7 @@ export class PlatDetailComponent {
     effect(() => {
       const plat = this.plat();
       if (plat) {
-        this.title.setTitle(`${plat.nom} · Healthy for All`);
+        this.title.setTitle(`${plat.nom} · Healthy4all`);
       }
     });
   }

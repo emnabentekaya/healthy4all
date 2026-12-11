@@ -2,7 +2,7 @@
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from app.schemas.commun import CategorieAliment, Nutriments
+from app.schemas.commun import AuteurOut, CategorieAliment, Nutriments
 
 
 class AlimentIn(BaseModel):
@@ -34,6 +34,9 @@ class AlimentOut(AlimentIn):
     model_config = ConfigDict(from_attributes=True)
 
     id: str = Field(description="Identifiant lisible, fait à partir du nom ; ne change jamais.", examples=["blanc-poulet"])
+    auteur: AuteurOut | None = Field(
+        default=None, description="La diététicienne qui a ajouté l'aliment ; `null` pour les aliments de base."
+    )
 
 
 class AlimentModifie(BaseModel):

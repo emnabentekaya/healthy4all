@@ -1,6 +1,6 @@
 # Backend · API FastAPI
 
-API REST de Healthy for All (FastAPI, SQLModel, PostgreSQL), documentée avec Swagger UI sur `/swagger`.
+API REST de Healthy4all (FastAPI, SQLModel, PostgreSQL), documentée avec Swagger UI sur `/swagger`.
 Le plan des tâches est dans la phase 1 du [plan d'exécution](../docs/plan-execution.md).
 
 ## Prérequis

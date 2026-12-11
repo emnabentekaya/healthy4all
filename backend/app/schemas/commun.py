@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 # Fixed lists, same values as the Angular models (plat.model.ts, aliment.model.ts, profil.model.ts).
 Creneau = Literal["petit-dejeuner", "dejeuner", "diner", "collation"]
@@ -18,8 +18,6 @@ CategorieAliment = Literal[
 ]
 RoleIngredient = Literal["proteine", "glucide"]
 
-# Saturated fat allowed in one portion, in grams (house rule: no fried food, no fatty stews).
-SATURES_MAX = 5
 
 
 class Macros(BaseModel):
@@ -61,3 +59,13 @@ class ErreurOut(BaseModel):
         description="Chaque règle non respectée, quand il y en a plusieurs (commandes).",
         examples=[["Lundi, déjeuner : « Lablabi léger » contient gluten."]],
     )
+
+
+class AuteurOut(BaseModel):
+    """Who created a meal or a food: a dietitian. `null` in the answers for the house catalogue."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    prenom: str = Field(examples=["Nadia"])
+    nom: str = Field(examples=["Trabelsi"])

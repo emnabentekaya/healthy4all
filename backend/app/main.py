@@ -34,7 +34,7 @@ def creer_application() -> FastAPI:
         title=p.titre,
         version=p.version,
         description=(
-            "API REST de Healthy for All : repas thérapeutiques livrés chaque semaine "
+            "API REST de Healthy4all : repas thérapeutiques livrés chaque semaine "
             "(diabète de type 1 et 2, grossesse, post-partum, ménopause). "
             "Comptes (patients, diététiciennes), plats, aliments, commandes et suivi des patients par une diététicienne."
         ),

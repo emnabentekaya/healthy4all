@@ -1,4 +1,4 @@
-import { Macros, Micros } from './plat.model';
+import { Auteur, Macros, Micros } from './plat.model';
 
 /** Family a food belongs to, to group the lists. */
 export type CategorieAliment =
@@ -44,10 +44,12 @@ export interface Aliment {
    */
   familles: string[];
   pour100g: Nutriments;
+  /** The dietitian who added the food; null for the base foods. Set by the API, never sent. */
+  auteur?: Auteur | null;
 }
 
-/** What the admin fills in: the id is made from the name by AlimentService and never changes. */
-export type AlimentSaisie = Omit<Aliment, 'id'>;
+/** What the admin or a dietitian fills in: the id is made from the name and never changes. */
+export type AlimentSaisie = Omit<Aliment, 'id' | 'auteur'>;
 
 export const CATEGORIES_ALIMENTS: { id: CategorieAliment; label: string }[] = [
   { id: 'legumes', label: 'Légumes' },

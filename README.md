@@ -1,4 +1,4 @@
-# Healthy for All
+# Healthy4all
 
 Application de repas thérapeutiques livrés chaque semaine (Tunisie). Une personne suivant un régime strict (diabète de type 1 ou 2, grossesse, post-partum, ménopause) choisit son profil et son budget hebdomadaire, puis compose sa semaine de repas (petit-déjeuner, déjeuner, dîner, collation) parmi des plats compatibles. L'application vérifie le respect du régime et du budget avant la commande.
 
@@ -52,7 +52,7 @@ avec l'e-mail et le mot de passe de `.env` :
 | Administrateur | `ADMIN_EMAIL` / `ADMIN_MOT_DE_PASSE` | Plats, aliments, validation des diététiciennes (`/admin/nutritionnistes`) |
 | Patient autonome | `CLIENT_EMAIL` / `CLIENT_MOT_DE_PASSE` | Compose et commande lui-même ses semaines, selon son budget |
 | Patient qui demande un suivi | `PATIENT_EMAIL` / `PATIENT_MOT_DE_PASSE` | Apparaît dans les « Demandes de suivi » des diététiciennes |
-| Diététicienne (déjà validée) | `NUTRITIONNISTE_EMAIL` / `NUTRITIONNISTE_MOT_DE_PASSE` | Prend en charge des patients et compose leurs semaines (`/nutritionniste`) |
+| Diététicienne (déjà validée) | `NUTRITIONNISTE_EMAIL` / `NUTRITIONNISTE_MOT_DE_PASSE` | Prend en charge des patients et compose leurs semaines (`/nutritionniste`) ; crée ses propres plats et aliments (`/nutritionniste/plats`) |
 
 Un patient crée son compte sur `/inscription` et peut s'en servir tout de suite ; une diététicienne aussi, mais
 son compte attend qu'un administrateur l'ait validé.
@@ -69,6 +69,14 @@ docker compose down            # arrêter (les données sont conservées)
 
 Si `docker compose up` s'arrête sur « Copiez .env.example en .env », il manque une variable dans `.env`
 (par exemple `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`) : la recopier depuis `.env.example`.
+
+### Mode développement (rechargement à chaud)
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+```
+
+Le code de `frontend/` et `backend/` est monté dans les conteneurs : à chaque enregistrement, `ng serve` recompile et recharge la page (http://localhost:4200) et l'API redémarre (`uvicorn --reload`). Pour revenir au mode production (Nginx), relancer `docker compose up --build`.
 
 ## URL d'accès
 
@@ -133,7 +141,7 @@ le fichier OpenAPI brut sur http://localhost:5000/openapi.json. Chaque route dé
 son corps de requête et ses codes de réponse. Les routes marquées d'un cadenas demandent un jeton :
 bouton **Authorize**, puis l'e-mail et le mot de passe d'un compte de démo.
 
-![Swagger UI de l'API Healthy for All : routes d'authentification, commandes, plats, aliments et santé](docs/swagger-ui.png)
+![Swagger UI de l'API Healthy4all : routes d'authentification, commandes, plats, aliments et santé](docs/swagger-ui.png)
 
 ## Tests
 
@@ -143,7 +151,7 @@ Tests unitaires Angular (Vitest, 32 tests : services, composants, pipe, validate
 docker run --rm -v "${PWD}/frontend:/app" -v hfa-test-node-modules:/app/node_modules -w /app node:22-alpine sh -c "npm ci && npx ng test --watch=false"
 ```
 
-Le volume `hfa-test-node-modules` garde les dépendances Linux entre deux lancements. Tests de l'API (54 tests pytest) : voir [backend/README.md](backend/README.md).
+Le volume `hfa-test-node-modules` garde les dépendances Linux entre deux lancements. Tests de l'API (61 tests pytest) : voir [backend/README.md](backend/README.md).
 
 ## Livrables
 
@@ -153,7 +161,7 @@ Le volume `hfa-test-node-modules` garde les dépendances Linux entre deux lancem
 ## Suivi du projet
 
 - Plan d'exécution : [docs/plan-execution.md](docs/plan-execution.md)
-- Kanban : GitHub Projects « Suivi du projet - Healthy for All » (à créer)
+- Kanban : GitHub Projects « Suivi du projet - Healthy4all » (à créer)
 
 ## Sources
 

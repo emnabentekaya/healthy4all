@@ -9,6 +9,7 @@ import {
   Session,
   Utilisateur,
 } from '../models/auth.model';
+import { Auteur } from '../models/plat.model';
 import { StockageService } from './stockage.service';
 
 /**
@@ -32,6 +33,16 @@ export class AuthService {
   readonly estClient = computed(() => this.utilisateur()?.role === 'client');
   /** A patient followed by a dietitian: she composes their weeks, they don't order themselves. */
   readonly estSuivi = computed(() => this.utilisateur()?.nutritionnisteId != null);
+
+  /**
+   * May the logged-in user change or delete this meal or food? An administrator: always. A dietitian:
+   * only what she created. Same rule as the API (services/plats.py `peut_gerer`), which checks it
+   * again: this only hides buttons that would be refused.
+   */
+  peutGerer(objet: { auteur?: Auteur | null }): boolean {
+    const moi = this.utilisateur();
+    return !!moi && (moi.role === 'admin' || (moi.role === 'nutritionniste' && objet.auteur?.id === moi.id));
+  }
 
   constructor() {
     effect(() => {

@@ -62,6 +62,13 @@ export interface ComposantAjustable {
   pour100g: Macros;
 }
 
+/** The dietitian who created a meal or a food (shown on the meal page). */
+export interface Auteur {
+  id: number;
+  prenom: string;
+  nom: string;
+}
+
 export interface Plat {
   id: number;
   /** URL-friendly name, unique: used in /plats/:slug instead of the id. */
@@ -84,13 +91,18 @@ export interface Plat {
   allergenes: string[];
   /** Why the dietitian chose this dish: one short sentence per benefit. */
   atouts: string[];
+  /**
+   * The dietitian who created the meal; null for the house catalogue (created by an administrator).
+   * Only she or an administrator may change or delete it. Set by the API, never sent.
+   */
+  auteur?: Auteur | null;
 }
 
 /**
- * What the admin fills in. The id and the slug are set by PlatService (later by the API), and so
- * are the macros and micros: they are calculated from the ingredients, never typed.
+ * What the admin or a dietitian fills in. The id, the slug and the author are set by the API, and
+ * so are the macros and micros: they are calculated from the ingredients, never typed.
  */
-export type PlatSaisie = Omit<Plat, 'id' | 'slug' | 'macros' | 'micros'>;
+export type PlatSaisie = Omit<Plat, 'id' | 'slug' | 'macros' | 'micros' | 'auteur'>;
 
 export const MACROS_CLES: (keyof Macros)[] = ['calories', 'proteines', 'glucides', 'sucres', 'fibres', 'lipides', 'graissesSaturees'];
 export const MICROS_CLES: (keyof Micros)[] = ['sodium', 'potassium', 'calcium', 'fer', 'magnesium', 'folates', 'vitamineC', 'vitamineD'];

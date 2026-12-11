@@ -65,28 +65,29 @@ export class ContentService {
       {
         id: 'essentiel',
         name: 'Essentiel',
-        description: 'Le déjeuner adapté, 5 jours / semaine.',
-        price: '[PRIX]',
+        description: 'Petit-Déjeuner + Déjeuner + Dîner + Collation Choisi par vous',
+        price: '200',
         unit: 'DT / sem.',
         featured: false,
       },
       {
         id: 'equilibre',
         name: 'Équilibré',
-        description: 'Déjeuner + dîner + suivi diététique mensuel.',
-        price: '[PRIX]',
+        description:
+          'Petit-Déjeuner + Déjeuner + Dîner + Collation Choisi par nos diététiciens et suivi diététique mensuel.',
+        price: '300',
         unit: 'DT / sem.',
         featured: true,
         badge: 'Le plus choisi',
       },
-      {
-        id: 'premium',
-        name: 'Premium',
-        description: 'Journée complète, collations, suivi hebdomadaire.',
-        price: '[PRIX]',
-        unit: 'DT / sem.',
-        featured: false,
-      },
+      // {
+      //   id: 'premium',
+      //   name: 'Premium',
+      //   description: 'Journée complète, collations, suivi hebdomadaire.',
+      //   price: '[PRIX]',
+      //   unit: 'DT / sem.',
+      //   featured: false,
+      // },
     ];
   }
 }

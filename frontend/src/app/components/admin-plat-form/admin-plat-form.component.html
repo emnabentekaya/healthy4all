@@ -1,6 +1,6 @@
 <div class="container page">
-  <a routerLink="/admin/plats" class="back">← Retour à la gestion des plats</a>
-  <span class="eyebrow">Administration</span>
+  <a [routerLink]="base + '/plats'" class="back">← Retour à la gestion des plats</a>
+  <span class="eyebrow">{{ espaceAdmin ? 'Administration' : 'Espace diététicienne' }}</span>
   <h1 class="page-title">{{ id === null ? 'Ajouter un plat' : 'Modifier un plat' }}</h1>
 
   <p *ngIf="id !== null && chargement()" class="hint">Chargement du plat…</p>
@@ -8,7 +8,12 @@
     Ce plat n'existe pas ou a été supprimé.
   </p>
 
-  <form *ngIf="id === null || plat()" [formGroup]="form" (ngSubmit)="enregistrer()" novalidate>
+  <p *ngIf="interdit()" class="notice notice-warn" role="alert">
+    Vous ne pouvez modifier que les plats que vous avez créés. Celui-ci est modifiable par un administrateur.
+  </p>
+  <p *ngIf="id === null && !espaceAdmin" class="hint">Le plat portera votre nom sur sa page : « Recette proposée par … ».</p>
+
+  <form *ngIf="id === null || (plat() && !interdit())" [formGroup]="form" (ngSubmit)="enregistrer()" novalidate>
     <p *ngIf="form.invalid && form.touched" class="notice notice-warn" role="alert">
       Certains champs sont à corriger : les erreurs sont indiquées sous chaque champ.
     </p>
@@ -114,7 +119,7 @@
           Choisissez chaque aliment et son poids en grammes (tel qu'il est pesé dans la recette : riz cuit, pâtes crues…).
           Les valeurs nutritionnelles du plat sont calculées à partir de ces poids.
           Indiquez la protéine et le glucide principaux : ce sont les deux portions que le nutritionniste peut ajuster.
-          Un aliment manque ? Ajoutez-le dans la <a routerLink="/admin/aliments/nouveau" class="lien">gestion des aliments</a>
+          Un aliment manque ? Ajoutez-le dans la <a [routerLink]="base + '/aliments/nouveau'" class="lien">gestion des aliments</a>
           (enregistrez d'abord ce plat : la saisie en cours serait perdue).
         </p>
         <div *ngFor="let ligne of c.ingredients.controls; let i = index" [formGroupName]="i" class="ligne-ingredient">
@@ -184,7 +189,7 @@
       <p *ngIf="!nutriments()" class="vide-nutri">Choisissez un aliment et un poids pour chaque ingrédient pour voir le calcul.</p>
       <div *ngIf="nutriments() as n" aria-live="polite">
         <dl class="grid-nutri">
-          <div *ngFor="let m of champsMacros" class="valeur" [class.alerte]="m.cle === 'graissesSaturees' && n.macros.graissesSaturees > saturesMax">
+          <div *ngFor="let m of champsMacros" class="valeur">
             <dt>{{ m.label }}</dt>
             <dd>{{ n.macros[m.cle] | number: '1.0-1' }} {{ m.unite }}</dd>
           </div>
@@ -196,14 +201,10 @@
           </div>
         </dl>
       </div>
-      <p class="field-error" *ngIf="c.ingredients.hasError('satureesTropElevees')" role="alert">
-        {{ c.ingredients.getError('satureesTropElevees').valeur | number: '1.0-1' }} g de graisses saturées :
-        nous ne servons que des plats pauvres en graisses saturées, {{ saturesMax }} g au maximum par portion.
-      </p>
     </section>
 
     <div class="submit">
-      <a routerLink="/admin/plats" class="btn btn-light">Annuler</a>
+      <a [routerLink]="base + '/plats'" class="btn btn-light">Annuler</a>
       <button type="submit" class="btn btn-primary" [disabled]="envoi()">
         {{ envoi() ? 'Enregistrement…' : id === null ? 'Ajouter le plat' : 'Enregistrer les modifications' }}
       </button>

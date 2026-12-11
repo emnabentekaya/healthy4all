@@ -33,7 +33,7 @@
     <li *ngFor="let plat of candidats; trackBy: trackById">
       <div>
         <a [routerLink]="['/plats', plat.slug]" [queryParams]="contexte" class="nom">{{ plat.nom }}</a>
-        <span class="infos">{{ plat.macros.calories }} kcal · {{ plat.macros.glucides | number: '1.0-1' }} g glucides</span>
+        <span class="infos">{{ plat.macros.calories }} kcal · {{ plat.macros.proteines | number: '1.0-1' }} g protéines· {{ plat.macros.glucides | number: '1.0-1' }} g glucides · {{ plat.macros.lipides | number: '1.0-1' }} g lipides</span>
       </div>
       <button type="button" class="btn btn-primary ajouter" [disabled]="!rentre(plat)" (click)="ajouter.emit(plat)">
         {{ rentre(plat) ? (plat.prix | prix) : 'Budget insuffisant' }}

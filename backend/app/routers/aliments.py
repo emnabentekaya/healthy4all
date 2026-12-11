@@ -3,7 +3,7 @@
 from fastapi import APIRouter, Path, Query, status
 
 from app.database import SessionDep
-from app.security import AdminCourant
+from app.security import GestionnaireCatalogue
 from app.schemas.aliment import AlimentIn, AlimentModifie, AlimentOut
 from app.schemas.commun import CategorieAliment, ErreurOut
 from app.services import aliments as service
@@ -11,13 +11,14 @@ from app.services import aliments as service
 router = APIRouter(prefix="/aliments", tags=["Aliments"])
 
 ID = Path(description="Identifiant de l'aliment (ex. blanc-poulet).", examples=["blanc-poulet"])
-# Writing to the catalogue is for administrators: 401 without a token, 403 with a client's token.
+# Administrators and dietitians may add; a dietitian may change or delete only what she created.
+# 401 without a token, 403 with a client's token or on someone else's item.
 ADMIN = {
     401: {"model": ErreurOut, "description": "Jeton absent, invalide ou expiré."},
-    403: {"model": ErreurOut, "description": "Réservé aux administrateurs."},
+    403: {"model": ErreurOut, "description": "Réservé aux administrateurs et aux diététiciennes ; une diététicienne ne modifie que ses aliments, et seulement s'ils ne servent qu'à ses plats."},
 }
 INTROUVABLE = {404: {"model": ErreurOut, "description": "Aliment introuvable."}}
-INVALIDE = {422: {"description": "Données invalides, ou un plat dépasserait 5 g de graisses saturées."}}
+INVALIDE = {422: {"description": "Données invalides (par exemple plus de sucres que de glucides)."}}
 
 
 @router.get("", summary="Lister les aliments", response_model=list[AlimentOut])
@@ -42,10 +43,11 @@ def obtenir(session: SessionDep, aliment_id: str = ID) -> AlimentOut:
     status_code=status.HTTP_201_CREATED,
     responses={**ADMIN, 409: {"model": ErreurOut, "description": "Un aliment porte déjà ce nom."}, **INVALIDE},
 )
-def creer(session: SessionDep, _admin: AdminCourant, donnees: AlimentIn) -> AlimentOut:
+def creer(session: SessionDep, utilisateur: GestionnaireCatalogue, donnees: AlimentIn) -> AlimentOut:
     """Crée un aliment. L'identifiant est fait à partir du nom et ne changera plus.
-    Les noms sont comparés sans majuscules ni accents. **Administrateurs uniquement.**"""
-    return AlimentOut.model_validate(service.creer(session, donnees))
+    Les noms sont comparés sans majuscules ni accents. **Administrateurs et diététiciennes** ; un aliment
+    ajouté par une diététicienne porte son nom (`auteur`)."""
+    return AlimentOut.model_validate(service.creer(session, donnees, utilisateur))
 
 
 @router.put(
@@ -54,10 +56,11 @@ def creer(session: SessionDep, _admin: AdminCourant, donnees: AlimentIn) -> Alim
     response_model=AlimentModifie,
     responses={**ADMIN, **INTROUVABLE, 409: {"model": ErreurOut, "description": "Un autre aliment porte déjà ce nom."}, **INVALIDE},
 )
-def modifier(session: SessionDep, _admin: AdminCourant, donnees: AlimentIn, aliment_id: str = ID) -> AlimentModifie:
+def modifier(session: SessionDep, utilisateur: GestionnaireCatalogue, donnees: AlimentIn, aliment_id: str = ID) -> AlimentModifie:
     """Modifie un aliment. Les valeurs nutritionnelles des plats qui l'utilisent sont recalculées ;
-    la modification est refusée si l'un d'eux dépassait alors 5 g de graisses saturées. **Administrateurs uniquement.**"""
-    aliment, nombre = service.modifier(session, aliment_id, donnees)
+    la modification est refusée si l'un d'eux dépassait alors 5 g de graisses saturées. **Administrateurs** (tous les
+    aliments) **et diététiciennes** (leurs aliments, tant qu'ils ne servent qu'à leurs propres plats)."""
+    aliment, nombre = service.modifier(session, utilisateur, aliment_id, donnees)
     return AlimentModifie(aliment=AlimentOut.model_validate(aliment), plats_recalcules=nombre)
 
 
@@ -67,6 +70,7 @@ def modifier(session: SessionDep, _admin: AdminCourant, donnees: AlimentIn, alim
     status_code=status.HTTP_204_NO_CONTENT,
     responses={**ADMIN, **INTROUVABLE, 409: {"model": ErreurOut, "description": "L'aliment est encore utilisé par un plat."}},
 )
-def supprimer(session: SessionDep, _admin: AdminCourant, aliment_id: str = ID) -> None:
-    """Supprime un aliment qu'aucune recette n'utilise. **Administrateurs uniquement.**"""
-    service.supprimer(session, aliment_id)
+def supprimer(session: SessionDep, utilisateur: GestionnaireCatalogue, aliment_id: str = ID) -> None:
+    """Supprime un aliment qu'aucune recette n'utilise. **Administrateurs** (tous les aliments) **et diététiciennes**
+    (seulement les aliments qu'elles ont ajoutés)."""
+    service.supprimer(session, utilisateur, aliment_id)

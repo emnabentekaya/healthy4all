@@ -22,7 +22,7 @@ export const GRAMMES_PAR_PORTION_GLUCIDES = 10;
  * Data comes from our API (GET/POST/PUT/DELETE /api/plats); its address comes from the
  * environment files, never written here. The catalogue is kept in a signal, updated with the
  * API's answers, so every page sees the same list without asking again. The API owns the rules
- * (unique names, calculated nutrition, saturated fat): the checks below only give the admin
+ * (unique names, calculated nutrition, who may change what): the checks below only give the admin
  * an immediate answer in the forms.
  */
 @Injectable({ providedIn: 'root' })
@@ -182,8 +182,7 @@ export class PlatService {
 
   /**
    * Creates (id null) or changes a food through the API. When a food changes, the API recalculates
-   * every meal that uses it (and refuses the change if one would exceed 5 g of saturated fat),
-   * so the catalogue is read again afterwards.
+   * every meal that uses it, so the catalogue is read again afterwards.
    */
   enregistrerAliment(id: string | null, saisie: AlimentSaisie): Observable<{ aliment: Aliment; platsRecalcules: number }> {
     if (id === null) {

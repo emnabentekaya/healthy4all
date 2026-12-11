@@ -1,6 +1,6 @@
 <div class="container page">
-  <a routerLink="/admin/aliments" class="back">← Gestion des aliments</a>
-  <span class="eyebrow">Administration</span>
+  <a [routerLink]="base + '/aliments'" class="back">← Gestion des aliments</a>
+  <span class="eyebrow">{{ espaceAdmin ? 'Administration' : 'Espace diététicienne' }}</span>
   <h1 class="page-title">{{ id === null ? 'Ajouter un aliment' : 'Modifier un aliment' }}</h1>
 
   <p *ngIf="id !== null && chargement()" class="hint">Chargement de l'aliment…</p>
@@ -8,7 +8,11 @@
     Cet aliment n'existe pas ou a été supprimé.
   </p>
 
-  <form *ngIf="id === null || aliment()" [formGroup]="form" (ngSubmit)="enregistrer()" novalidate>
+  <p *ngIf="interdit()" class="notice notice-warn" role="alert">
+    Vous ne pouvez modifier que les aliments que vous avez ajoutés. Celui-ci est modifiable par un administrateur.
+  </p>
+
+  <form *ngIf="id === null || (aliment() && !interdit())" [formGroup]="form" (ngSubmit)="enregistrer()" novalidate>
     <p *ngIf="form.invalid && form.touched" class="notice notice-warn" role="alert">
       Certains champs sont à corriger : les erreurs sont indiquées sous chaque champ.
     </p>
@@ -91,7 +95,7 @@
     </section>
 
     <div class="submit">
-      <a routerLink="/admin/aliments" class="btn btn-light">Annuler</a>
+      <a [routerLink]="base + '/aliments'" class="btn btn-light">Annuler</a>
       <button type="submit" class="btn btn-primary" [disabled]="envoi()">
         {{ envoi() ? 'Enregistrement…' : id === null ? "Ajouter l'aliment" : 'Enregistrer les modifications' }}
       </button>

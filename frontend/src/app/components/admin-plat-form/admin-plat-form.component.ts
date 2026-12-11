@@ -20,12 +20,12 @@ import {
   RoleIngredient,
 } from '../../models/plat.model';
 import { AlimentService } from '../../services/aliment.service';
+import { AuthService } from '../../services/auth.service';
 import { ALLERGENES } from '../../models/profil.model';
 import { PlatService } from '../../services/plat.service';
 import { RegimeService } from '../../services/regime.service';
 import { auMoinsUnValidator } from '../../validators/au-moins-un.validator';
 import { nomUniqueValidator } from '../../validators/nom-unique.validator';
-import { SATURES_MAX, nutrimentsValidator } from '../../validators/nutriments.validator';
 import { rolesUniquesValidator } from '../../validators/roles-uniques.validator';
 
 type ChampNombre = FormControl<number | null>;
@@ -57,7 +57,7 @@ export const PRIX_MIN = 0.5;
 export const PRIX_MAX = 100;
 
 /**
- * Pages /admin/plats/nouveau and /admin/plats/:id/modifier: one reactive form for both.
+ * Pages …/plats/nouveau and …/plats/:id/modifier, in /admin and /nutritionniste: one reactive form for all.
  * The page builds the form and shows the errors; creating and saving is PlatService's job.
  */
 @Component({
@@ -72,6 +72,7 @@ export class AdminPlatFormComponent {
   private readonly router = inject(Router);
   private readonly platService = inject(PlatService);
   private readonly alimentService = inject(AlimentService);
+  private readonly auth = inject(AuthService);
 
   readonly creneaux = CRENEAUX;
   readonly creneauLabels = CRENEAU_LABELS;
@@ -83,7 +84,6 @@ export class AdminPlatFormComponent {
   readonly champsMicros = MICROS;
   readonly prixMin = PRIX_MIN;
   readonly prixMax = PRIX_MAX;
-  readonly saturesMax = SATURES_MAX;
   readonly roleLabels = ROLE_LABELS;
   readonly roles = Object.keys(ROLE_LABELS) as RoleIngredient[];
   readonly groupesAliments = this.alimentService.alimentsParCategorie;
@@ -95,6 +95,18 @@ export class AdminPlatFormComponent {
     ? Number(this.route.snapshot.paramMap.get('id'))
     : null;
   readonly plat = computed(() => (this.id === null ? undefined : this.platService.parId(this.id)));
+
+  /** '/admin' or '/nutritionniste' (route data): where the links and the redirect after saving go. */
+  readonly base: string = this.route.snapshot.data['base'] ?? '/admin';
+  readonly espaceAdmin = this.base === '/admin';
+  /**
+   * Editing something the user may not change (a dietitian on a URL typed by hand): the form is
+   * not shown. The API would refuse the save anyway (403).
+   */
+  readonly interdit = computed(() => {
+    const objet = this.plat();
+    return !!objet && !this.auth.peutGerer(objet);
+  });
   readonly erreurEnregistrement = signal<string | null>(null);
   /** True while the API is saving: the button is disabled so the meal isn't sent twice. */
   readonly envoi = signal(false);
@@ -116,7 +128,6 @@ export class AdminPlatFormComponent {
     ingredients: this.fb.array<LigneIngredient>([this.ligneIngredient()], [
       Validators.required,
       rolesUniquesValidator(),
-      nutrimentsValidator((lignes) => this.calculer(lignes as Ingredient[])?.macros ?? null),
     ]),
     atouts: this.fb.array<FormControl<string>>([this.atout()], Validators.required),
   });
@@ -202,7 +213,7 @@ export class AdminPlatFormComponent {
     const requete = this.id === null ? this.platService.creer(saisie) : this.platService.modifier(this.id, saisie);
     requete.subscribe({
       next: (plat) =>
-        this.router.navigate(['/admin/plats'], {
+        this.router.navigate([this.base + '/plats'], {
           queryParams: { ok: this.id === null ? 'cree' : 'modifie', nom: plat.nom },
         }),
       // The API's message (name taken, unknown food…), already in French thanks to erreurApiInterceptor.

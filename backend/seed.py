@@ -136,7 +136,7 @@ if __name__ == "__main__":
         print(f"{resultat['aliments']} aliments et {resultat['plats']} plats ajoutés.")
         ecarts = ecarts_avec_le_fichier(session)
         print("Valeurs identiques à plats.json." if not ecarts else f"Valeurs différentes : {', '.join(ecarts)}")
-        creer_compte(session, "admin", Role.ADMIN, "Admin", "Healthy for All")
+        creer_compte(session, "admin", Role.ADMIN, "Admin", "Healthy4all")
         client = creer_compte(session, "client", Role.CLIENT, "Salma", "Ben Salah")
         creer_compte(session, "nutritionniste", Role.NUTRITIONNISTE, "Nadia", "Trabelsi")
         creer_compte(session, "patient", Role.CLIENT, "Amel", "Gharbi", souhaite_suivi=True)
