@@ -161,7 +161,7 @@ Le volume `hfa-test-node-modules` garde les dépendances Linux entre deux lancem
 ## Suivi du projet
 
 - Plan d'exécution : [docs/plan-execution.md](docs/plan-execution.md)
-- Kanban : GitHub Projects « Suivi du projet - Healthy4all » (à créer)
+- Kanban : GitHub Projects « Suivi du projet - Healthy4all »
 
 ## Sources
 
