@@ -3,6 +3,7 @@ import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { Observable, map, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import {
+  CompteModification,
   InscriptionNutritionniste,
   InscriptionPatient,
   JetonReponse,
@@ -92,6 +93,11 @@ export class AuthService {
    */
   rafraichir(): Observable<Utilisateur> {
     return this.http.get<Utilisateur>(`${this.url}/moi`).pipe(tap((u) => this.remplacerUtilisateur(u)));
+  }
+
+  /** Changes one's own account (PUT /auth/moi); the session keeps the token and shows the new values. */
+  modifierCompte(donnees: CompteModification): Observable<Utilisateur> {
+    return this.http.put<Utilisateur>(`${this.url}/moi`, donnees).pipe(tap((u) => this.remplacerUtilisateur(u)));
   }
 
   /** A patient asks for a dietitian (true) or withdraws (false, which also ends a follow-up). */

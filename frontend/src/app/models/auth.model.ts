@@ -46,6 +46,17 @@ export interface InscriptionNutritionniste {
   numeroProfessionnel: string;
 }
 
+/** Body of PUT /api/auth/moi. The current password confirms every change; the new one is optional. */
+export interface CompteModification {
+  prenom: string;
+  nom: string;
+  email: string;
+  telephone: string | null;
+  adresse: string | null;
+  motDePasseActuel: string;
+  nouveauMotDePasse: string | null;
+}
+
 /** Answer of POST /api/auth/connexion (keys already converted to camelCase by casseInterceptor). */
 export interface JetonReponse {
   accessToken: string;

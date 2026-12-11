@@ -1,6 +1,16 @@
 <div class="container page">
   <span class="eyebrow">Espace diététicien</span>
   <h1 class="page-title">Mes patients</h1>
+  <section *ngIf="moi() as m" class="panel identite" aria-label="Mon compte">
+    <div>
+      <p class="qui">Connecté en tant que <strong>{{ m.prenom }} {{ m.nom }}</strong>, diététicien</p>
+      <p class="meta">
+        {{ m.email }}<ng-container *ngIf="m.telephone"> · {{ m.telephone }}</ng-container>
+        <ng-container *ngIf="m.numeroProfessionnel"> · n° professionnel {{ m.numeroProfessionnel }}</ng-container>
+      </p>
+    </div>
+    <a routerLink="/nutritionniste/compte" class="btn btn-outline">Modifier mon compte</a>
+  </section>
   <p class="lead">
     {{ total() }} patient{{ total() > 1 ? 's' : '' }} suivi{{ total() > 1 ? 's' : '' }}.
     Pour chacun : ses besoins en énergie et en macros, puis ses semaines de repas, portions comprises.

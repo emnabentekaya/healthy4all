@@ -1,0 +1,71 @@
+<div class="container page">
+  <a routerLink="/nutritionniste" class="back">← Mes patients</a>
+  <span class="eyebrow">Espace diététicien</span>
+  <h1 class="page-title">Mon compte</h1>
+
+  <form *ngIf="moi() as m" class="panel" [formGroup]="form" (ngSubmit)="enregistrer()" novalidate>
+    <p *ngIf="erreur()" class="notice notice-warn" role="alert">{{ erreur() }}</p>
+
+    <h2>Identité et coordonnées</h2>
+    <div class="grille">
+      <div class="field">
+        <label for="prenom">Prénom</label>
+        <input id="prenom" class="input" formControlName="prenom" autocomplete="given-name" [attr.aria-invalid]="montrer('prenom')" />
+        <p *ngIf="montrer('prenom')" class="field-error">Indiquez votre prénom.</p>
+      </div>
+      <div class="field">
+        <label for="nom">Nom</label>
+        <input id="nom" class="input" formControlName="nom" autocomplete="family-name" [attr.aria-invalid]="montrer('nom')" />
+        <p *ngIf="montrer('nom')" class="field-error">Indiquez votre nom.</p>
+      </div>
+      <div class="field">
+        <label for="email">Adresse e-mail</label>
+        <input id="email" class="input" type="email" formControlName="email" autocomplete="email" [attr.aria-invalid]="montrer('email')" />
+        <p class="hint">C'est l'adresse avec laquelle vous vous connectez.</p>
+        <p *ngIf="montrer('email')" class="field-error">Indiquez une adresse e-mail valide.</p>
+      </div>
+      <div class="field">
+        <label for="telephone">Téléphone</label>
+        <input id="telephone" class="input" type="tel" formControlName="telephone" autocomplete="tel" [attr.aria-invalid]="montrer('telephone')" />
+        <p *ngIf="montrer('telephone')" class="field-error">Le téléphone est obligatoire (6 caractères au moins).</p>
+      </div>
+      <div class="field large">
+        <label for="adresse">Adresse du cabinet <span class="hint">(facultatif)</span></label>
+        <input id="adresse" class="input" formControlName="adresse" autocomplete="street-address" />
+      </div>
+      <div class="field large">
+        <span class="label">Numéro d'inscription professionnelle</span>
+        <p class="fixe">{{ m.numeroProfessionnel || '—' }}</p>
+        <p class="hint">Vérifié par l'administrateur : il ne se modifie pas ici.</p>
+      </div>
+    </div>
+
+    <h2>Mot de passe</h2>
+    <p class="hint">Laissez vide pour garder votre mot de passe actuel.</p>
+    <div class="grille">
+      <div class="field">
+        <label for="nouveauMotDePasse">Nouveau mot de passe</label>
+        <input id="nouveauMotDePasse" class="input" type="password" formControlName="nouveauMotDePasse" autocomplete="new-password" [attr.aria-invalid]="montrer('nouveauMotDePasse')" />
+        <p *ngIf="montrer('nouveauMotDePasse')" class="field-error">8 caractères au moins.</p>
+      </div>
+      <div class="field">
+        <label for="confirmation">Confirmer le nouveau mot de passe</label>
+        <input id="confirmation" class="input" type="password" formControlName="confirmation" autocomplete="new-password" [attr.aria-invalid]="confirmationDifferente" />
+        <p *ngIf="confirmationDifferente" class="field-error">Les deux mots de passe ne sont pas identiques.</p>
+      </div>
+    </div>
+
+    <h2>Confirmer</h2>
+    <div class="field">
+      <label for="motDePasseActuel">Mot de passe actuel</label>
+      <input id="motDePasseActuel" class="input" type="password" formControlName="motDePasseActuel" autocomplete="current-password" [attr.aria-invalid]="montrer('motDePasseActuel')" />
+      <p class="hint">Demandé pour toute modification du compte.</p>
+      <p *ngIf="montrer('motDePasseActuel')" class="field-error">Indiquez votre mot de passe actuel.</p>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn btn-primary" [disabled]="envoi()">{{ envoi() ? 'Enregistrement…' : 'Enregistrer' }}</button>
+      <a routerLink="/nutritionniste" class="btn btn-outline">Annuler</a>
+    </div>
+  </form>
+</div>

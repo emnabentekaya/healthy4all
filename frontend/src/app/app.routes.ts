@@ -95,6 +95,13 @@ export const routes: Routes = [
     loadComponent: () => import('./components/nutritionniste/nutritionniste.component').then((m) => m.NutritionnisteComponent),
     title: 'Mes patients · Healthy4all',
   },
+  // The dietitian's own account (name, e-mail, phone, address, password).
+  {
+    path: 'nutritionniste/compte',
+    canActivate: [nutritionnisteGuard],
+    loadComponent: () => import('./components/mon-compte/mon-compte.component').then((m) => m.MonCompteComponent),
+    title: 'Mon compte · Healthy4all',
+  },
   // Dietitians manage meals and foods too, with the same pages as the admin. `data.base` tells each
   // page which space it is in (its links and its title); the API lets a dietitian change only
   // what she created, and the pages hide the buttons for the rest.

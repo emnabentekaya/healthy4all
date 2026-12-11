@@ -55,6 +55,8 @@ The course requires: Angular app + our own REST API documented with Swagger UI +
 
 - 2026-12-11: dietitian wording made neutral (generic "diététicien", lower case mid-sentence, agreements fixed: il / le / un / validé, or sentences without a pronoun) in the Angular UI, API error messages and Swagger descriptions; one pytest assertion updated. 61 pytest + 32 Vitest pass. Report (29 pages) and deck (18 slides) updated to the same wording the same day; their screenshots still show the old UI text.
 
+- 2026-12-11: dietitian identity card on /nutritionniste + /nutritionniste/compte page and PUT /api/auth/moi (see CLAUDE.md "Dietitian account"). The demo dietitian is **refused** in the Docker database: revalidate it in /admin/nutritionnistes before the demo.
+
 ## Decisions taken
 
 | Topic | Decision |
