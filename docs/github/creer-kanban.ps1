@@ -1,5 +1,5 @@
 ﻿<#
-  Crée le Kanban GitHub « Suivi du projet - Healthy for All » :
+  Crée le Kanban GitHub « Suivi du projet - Healthy4all » :
   labels, jalons (un par phase), une Issue par tâche de docs/plan-execution.md,
   le projet GitHub avec les colonnes demandées par l'énoncé, et place chaque Issue
   dans la bonne colonne.
@@ -17,7 +17,7 @@
 param(
     [string]$Owner = 'Developpement-Web-IGL3',
     [string]$Repo  = 'Developpement-Web-IGL3/bentekaya-emna-healthy-for-all',
-    [string]$Titre = 'Suivi du projet - Healthy for All'
+    [string]$Titre = 'Suivi du projet - Healthy4all'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -78,7 +78,7 @@ $issues = @(
        d='Le dépôt existe et l''historique est poussé. Reste à vérifier que l''enseignant est ajouté comme collaborateur (Settings > Collaborators).' }
     @{ id='0.3'; p=0; s=2; l='organisation'; b='';
        t='Créer le Kanban GitHub et les Issues du plan';
-       d='Projet « Suivi du projet - Healthy for All » avec les colonnes 📌 Backlog, 📝 À faire, 🔄 En cours, 👀 En revue, ✅ Terminé. Une Issue par tâche de `docs/plan-execution.md`, avec responsable, description, date limite et état.' }
+       d='Projet « Suivi du projet - Healthy4all » avec les colonnes 📌 Backlog, 📝 À faire, 🔄 En cours, 👀 En revue, ✅ Terminé. Une Issue par tâche de `docs/plan-execution.md`, avec responsable, description, date limite et état.' }
     @{ id='0.4'; p=0; s=4; l='organisation'; b='chore/structure-depot';
        t='Restructurer le dépôt (frontend/, backend/, docs/, rapport/, presentation/)';
        d='Angular déplacé dans `frontend/`, dossiers `backend/`, `docs/`, `rapport/`, `presentation/` créés, README racine. Fait le 2026-12-02.' }

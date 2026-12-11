@@ -1,13 +1,13 @@
 # Kanban GitHub · à créer à la main
 
-Tout ce qu'il faut copier-coller pour créer le Kanban « Suivi du projet - Healthy for All » dans l'organisation `Developpement-Web-IGL3`. Ordre conseillé : projet → labels → jalons → Issues.
+Tout ce qu'il faut copier-coller pour créer le Kanban « Suivi du projet - Healthy4all » dans l'organisation `Developpement-Web-IGL3`. Ordre conseillé : projet → labels → jalons → Issues.
 
 ---
 
 ## 1. Créer le projet
 
 1. Aller sur https://github.com/orgs/Developpement-Web-IGL3/projects → **New project**.
-2. Modèle **Board**, nom : `Suivi du projet - Healthy for All` → **Create**.
+2. Modèle **Board**, nom : `Suivi du projet - Healthy4all` → **Create**.
 3. Renommer les colonnes (clic sur `...` d'une colonne → **Edit details**) et en ajouter jusqu'à en avoir 5, dans cet ordre :
 
 | Colonne | Description |
@@ -96,7 +96,7 @@ _aucune (tâche hors code)_
 Labels `organisation` · Colonne **🔄 En cours**
 ```markdown
 ## Description
-Projet « Suivi du projet - Healthy for All » avec les colonnes 📌 Backlog, 📝 À faire, 🔄 En cours, 👀 En revue, ✅ Terminé. Une Issue par tâche de `docs/plan-execution.md`, avec responsable, description, date limite et état.
+Projet « Suivi du projet - Healthy4all » avec les colonnes 📌 Backlog, 📝 À faire, 🔄 En cours, 👀 En revue, ✅ Terminé. Une Issue par tâche de `docs/plan-execution.md`, avec responsable, description, date limite et état.
 
 ## Branche
 _aucune (tâche hors code)_

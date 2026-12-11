@@ -212,7 +212,7 @@ export class PlanSemaineService {
   }
 
   /** Price and nutrition of one day, so diabetics can see their carbs per day. */
-  totauxJour(jour: number): { prix: number; calories: number; glucides: number; plats: number } {
+  totauxJour(jour: number): { prix: number; calories: number; proteines: number; glucides: number; lipides: number; plats: number } {
     return totauxDuJour(this._lignes(), jour, this.platService);
   }
 
@@ -292,10 +292,12 @@ export function totauxDuJour(
         return {
           prix: enDinars(enMillimes(t.prix) + enMillimes(l.prixUnitaire) * l.quantite),
           calories: t.calories + (apports?.calories ?? 0) * l.quantite,
+          proteines: t.proteines + (apports?.proteines ?? 0) * l.quantite,
           glucides: t.glucides + (apports?.glucides ?? 0) * l.quantite,
+          lipides: t.lipides + (apports?.lipides ?? 0) * l.quantite,
           plats: t.plats + l.quantite,
         };
       },
-      { prix: 0, calories: 0, glucides: 0, plats: 0 },
+      { prix: 0, calories: 0, proteines: 0, glucides: 0, lipides: 0, plats: 0 },
     );
 }

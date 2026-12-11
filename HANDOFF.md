@@ -1,4 +1,4 @@
-# Handoff · Healthy for All
+# Handoff · Healthy4all
 
 Snapshot of where the project stands, for picking it up in a new session. Last updated **2026-12-10**.
 
@@ -45,6 +45,10 @@ The course requires: Angular app + our own REST API documented with Swagger UI +
 - **Kanban material**: `docs/github/kanban-manuel.md` (everything to create the GitHub Project by hand in `Developpement-Web-IGL3`) and `docs/github/creer-kanban.ps1` (same thing with `gh`). Not created on GitHub yet.
 - **Execution plan** written: architecture, data model, 13 API endpoints, mapping of every mandatory Angular principle, 35 tasks in 8 phases with branch names. Task 0.4 (restructure) is marked done.
 
+- 2026-12-10: hot reload in Docker. `docker-compose.dev.yml` (override) mounts `./backend` and `./frontend`; `frontend/Dockerfile` gained a `dev` stage (`ng serve --poll 1000`, development config, so the browser calls the API at localhost:5000); the API runs `uvicorn --reload` with `WATCHFILES_FORCE_POLLING`. Production setup unchanged. Checked: both reload on save.
+
+- 2026-12-11: report and deck renamed Healthy4all, and updated with the Docker dev mode, protein/fat in the composer summary and an 11 December chronology row (no 5 g ceiling left). Deck and its PDF rebuilt. rapport.pdf was locked by another program: the new print is in the session scratchpad until it is copied over. The screenshots still show the old name "Healthy for All" in the app header.
+
 ## Decisions taken
 
 | Topic | Decision |
@@ -88,7 +92,7 @@ The course requires: Angular app + our own REST API documented with Swagger UI +
 0. Review and commit on `feature/catalogue-plats` (it now also holds the client space and composer; consider splitting into a second commit/branch `feature/composer-semaine`), then open the PR(s). Data gap: with gluten + fish excluded, Diabète type 2 has only 1 lunch; add gluten-free lunches. Add unit tests for `PlatService` and `PrixPipe` once tests can run (Docker). Get the meal values checked by a dietitian if possible, and add meals for the 7 other diets.
 1. **User:** send GitHub username via Classroom, accept the `Angluar-ICE4` invitation, create the repo there, push the history, add the teacher as collaborator (plan tasks 0.1, 0.2).
 2. Open a Pull Request from `chore/structure-depot` into the default branch (course workflow: everything goes through PRs).
-3. **User:** create the Kanban "Suivi du projet - Healthy for All" (Board template; columns 📌 Backlog, 📝 À faire, 🔄 En cours, 👀 En revue, ✅ Terminé; a `Date limite` date field; workflows for added / closed / merged). Then create the Issues, manually or via `gh` (task 0.3).
+3. **User:** create the Kanban "Suivi du projet - Healthy4all" (Board template; columns 📌 Backlog, 📝 À faire, 🔄 En cours, 👀 En revue, ✅ Terminé; a `Date limite` date field; workflows for added / closed / merged). Then create the Issues, manually or via `gh` (task 0.3).
 4. Tasks 0.5–0.7: cahier des charges, mockups, design diagrams in `docs/`.
 5. Commit `feature/api-commandes-auth` and open its PR (after `database-addition` is merged). `docker compose up --build` was run and checked on 2026-12-09 (see CLAUDE.md, Docker); the Swagger screenshot is in the README (`docs/swagger-ui.png`, task 1.6).
 6. Done 2026-12-09: sign-up, orders on the API, dietitian accounts and follow-up. Next on the front: the client's profile (diet, budget, allergens) is still per browser; storing it on the account (a `PUT /api/auth/moi/profil`) would let it follow the user. Unit tests done 2026-12-10.

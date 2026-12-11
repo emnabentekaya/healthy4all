@@ -1,4 +1,4 @@
-# Healthy for All · Frontend
+# Healthy4all · Frontend
 
 Application Angular 21 (composants standalone, SCSS, Vitest). Voir le [README principal](../README.md) pour le projet complet.
 

@@ -1,4 +1,4 @@
-# Plan d'exécution · Healthy for All
+# Plan d'exécution · Healthy4all
 
 Projet individuel du module Développement Angular. Ce plan couvre chaque exigence de l'énoncé, de l'organisation GitHub jusqu'à la soutenance. Les cases se cochent au fur et à mesure (la même liste d'exigences existe dans `CLAUDE.md`).
 
@@ -122,7 +122,7 @@ Chaque ligne devient une **Issue** GitHub (responsable, description, date limite
 |---|---|---|
 | 0.1 | Communiquer l'identifiant GitHub via Classroom, accepter l'invitation de l'organisation `Angluar-ICE4` | — |
 | 0.2 | Créer le dépôt `ben-tekaya-emna-healthy-for-all` dans l'organisation, y pousser l'historique existant, ajouter l'enseignant comme collaborateur | — |
-| 0.3 | Créer le projet GitHub « Suivi du projet - Healthy for All » (colonnes 📌 Backlog, 📝 À faire, 🔄 En cours, 👀 En revue, ✅ Terminé) et créer toutes les Issues de ce plan | — |
+| 0.3 | Créer le projet GitHub « Suivi du projet - Healthy4all » (colonnes 📌 Backlog, 📝 À faire, 🔄 En cours, 👀 En revue, ✅ Terminé) et créer toutes les Issues de ce plan | — |
 | 0.4 | ✅ Restructurer le dépôt : Angular dans `frontend/`, créer `backend/`, `docs/`, `rapport/`, `presentation/`, README racine (fait le 2026-12-02) | `chore/structure-depot` |
 | 0.5 | Cahier des charges (besoins, acteurs, cas d'utilisation) dans `docs/` | `docs/cahier-des-charges` |
 | 0.6 | Maquettes des écrans (accueil, composer, commandes, admin) dans `docs/` | `docs/maquettes` |

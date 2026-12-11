@@ -1,0 +1,31 @@
+# Development mode with hot reload, on top of docker-compose.yml:
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+# The code is mounted from the host, so saving a file is enough:
+#   - Angular (ng serve) rebuilds and reloads the page at http://localhost:4200
+#   - the API (uvicorn --reload) restarts at http://localhost:5000
+# The production setup (Nginx, no mounted code) is unchanged: docker compose up --build
+
+services:
+  api:
+    volumes:
+      - ./backend:/app
+      - ./frontend/public/data:/frontend/public/data:ro
+    environment:
+      # File change events from a Windows/macOS folder don't reach the container: poll instead.
+      WATCHFILES_FORCE_POLLING: "true"
+    command: >
+      sh -c "python -m alembic upgrade head && python seed.py &&
+             uvicorn app.main:app --host 0.0.0.0 --port 5000 --reload --reload-dir app"
+
+  frontend:
+    build:
+      context: ./frontend
+      target: dev
+    volumes:
+      - ./frontend:/app
+      # Keeps the Linux node_modules installed in the image (the host's Windows one would not run).
+      - /app/node_modules
+    # The development build calls the API directly at http://localhost:5000/api
+    # (environment.development.ts), allowed by CORS_ORIGINES.
+    ports: !override
+      - "4200:4200"

@@ -20,7 +20,7 @@ class Parametres(BaseSettings):
         extra="ignore",  # the root .env also holds variables for other services
     )
 
-    titre: str = "Healthy for All API"
+    titre: str = "Healthy4all API"
     version: str = "0.1.0"
     # Origins allowed to call the API from a browser (CORS), as a JSON list in the environment:
     # CORS_ORIGINES=["http://localhost:4200"]

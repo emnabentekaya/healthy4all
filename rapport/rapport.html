@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Rapport de projet · Healthy for All</title>
+<title>Rapport de projet · Healthy4all</title>
 <!--
   Source du rapport. Le PDF (rapport.pdf) est produit en l'imprimant avec Edge ou Chrome :
   msedge --headless=new --no-pdf-header-footer --print-to-pdf=rapport.pdf rapport.html
@@ -15,7 +15,7 @@
     size: A4;
     margin: 20mm 18mm 20mm 18mm;
     @bottom-right { content: counter(page); font: 9pt Inter, "Segoe UI", sans-serif; color: #636e67; }
-    @bottom-left { content: "Healthy for All · Rapport de projet"; font: 9pt Inter, "Segoe UI", sans-serif; color: #636e67; }
+    @bottom-left { content: "Healthy4all · Rapport de projet"; font: 9pt Inter, "Segoe UI", sans-serif; color: #636e67; }
   }
   @page :first { @bottom-right { content: none; } @bottom-left { content: none; } }
 
@@ -88,20 +88,20 @@
 <!-- ============ COUVERTURE ============ -->
 <div class="couverture">
   <div class="haut">
-    [Établissement]<br>
+    Faculté des Sciences de Tunis (FST)<br>
     Filière IGL3 · Module « Développement Angular »<br>
     Année universitaire 2026-2027
   </div>
   <div class="titre">
     <div class="eyebrow">Rapport de projet</div>
-    <h1>Healthy for All</h1>
+    <h1>Healthy4all</h1>
     <div class="sous-titre">Application web de livraison de repas thérapeutiques pour les personnes suivant un régime strict : diabète, grossesse, post-partum et ménopause.</div>
     <div class="bande"></div>
     <table>
       <tr><td>Réalisé par</td><td><strong>Emna Ben Tekaya</strong></td></tr>
-      <tr><td>Encadré par</td><td>[Nom de l'enseignant·e]</td></tr>
+      <tr><td>Encadré par</td><td>M. Slim Kassis</td></tr>
       <tr><td>Technologies</td><td>Angular 21 · FastAPI · PostgreSQL 16 · Docker</td></tr>
-      <tr><td>Dépôt</td><td>github.com/Developpement-Web-IGL3/bentekaya-emna-healthy-for-all</td></tr>
+      <tr><td>Dépôt</td><td>github.com/Developpement-Web-IGL3/bentekaya-emna-healthy4all</td></tr>
       <tr><td>Date</td><td>Décembre 2026</td></tr>
     </table>
   </div>
@@ -136,7 +136,7 @@
 <section class="chapitre">
   <h2>1. Introduction et contexte</h2>
   <p>Les personnes qui suivent un régime alimentaire strict pour raison médicale (diabète de type 1 ou 2) ou à une période particulière de leur vie (grossesse, post-partum, ménopause) doivent contrôler chaque repas : quantité de glucides, index glycémique, graisses saturées, allergènes, aliments à éviter pendant la grossesse. Préparer chaque semaine des repas conformes demande du temps et des connaissances en nutrition.</p>
-  <p><strong>Healthy for All</strong> est une application web de livraison de repas thérapeutiques pensée pour la Tunisie. Une fois par semaine, l'utilisateur compose sa semaine de repas (petit-déjeuner, déjeuner, dîner, collation) à partir d'un catalogue filtré selon son régime, dans la limite de son budget, puis la commande. Une personne qui le souhaite peut aussi être suivie par une diététicienne, qui compose alors ses semaines à sa place et ajuste les portions à ses objectifs nutritionnels.</p>
+  <p><strong>Healthy4all</strong> est une application web de livraison de repas thérapeutiques pensée pour la Tunisie. Une fois par semaine, l'utilisateur compose sa semaine de repas (petit-déjeuner, déjeuner, dîner, collation) à partir d'un catalogue filtré selon son régime, dans la limite de son budget, puis la commande. Une personne qui le souhaite peut aussi être suivie par une diététicienne, qui compose alors ses semaines à sa place et ajuste les portions à ses objectifs nutritionnels.</p>
 
   <h3>Objectifs du projet</h3>
   <ul>
@@ -255,6 +255,7 @@
     <tr><td><code>adminer</code></td><td><code>adminer</code></td><td>Interface web pour consulter la base, limitée à <code>127.0.0.1</code>.</td></tr>
   </table>
   <p>Les secrets (<code>DATABASE_URL</code>, <code>JWT_SECRET</code>, comptes de démonstration) viennent du fichier <code>.env</code>, ignoré par Git ; seul <code>.env.example</code> est versionné.</p>
+  <p><strong>Mode développement.</strong> Un second fichier, <code>docker-compose.dev.yml</code>, se superpose au premier : <code>docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build</code>. Il monte le code de <code>frontend/</code> et <code>backend/</code> dans les conteneurs ; Angular tourne avec <code>ng serve</code> (étape <code>dev</code> du Dockerfile) et l'API avec <code>uvicorn --reload</code>, si bien que chaque enregistrement recharge la page ou redémarre l'API. Sous Windows, les notifications de modification de fichiers n'atteignent pas les conteneurs : les deux serveurs surveillent donc les fichiers par interrogation régulière (<code>--poll</code>, <code>WATCHFILES_FORCE_POLLING</code>). Le mode production reste inchangé.</p>
 </section>
 
 <!-- ============ 4. FRONTEND ============ -->
@@ -274,7 +275,7 @@
 
   <h3>4.2 Correspondance avec les exigences du module</h3>
   <table>
-    <tr><th style="width:30%">Exigence</th><th>Mise en œuvre dans Healthy for All</th></tr>
+    <tr><th style="width:30%">Exigence</th><th>Mise en œuvre dans Healthy4all</th></tr>
     <tr><td>Composants réutilisables, <code>@Input</code> / <code>@Output</code></td><td><code>regime-picker</code>, <code>plat-card</code>, <code>aliments-picker</code>, <code>creneau-repas</code>, <code>portion-stepper</code>, <code>objectifs-jauges</code> : ils reçoivent leurs données par <code>@Input</code> et signalent les actions par <code>@Output</code> ; seules les pages parlent aux services.</td></tr>
     <tr><td>Directives structurelles</td><td><code>*ngIf</code> et <code>*ngFor</code> (avec <code>trackBy</code> sur les listes filtrées) dans tous les gabarits.</td></tr>
     <tr><td>Pipes personnalisés</td><td><code>PrixPipe</code> (12,5 → « 12,500 DT », trois décimales pour les millimes) et <code>RegimeNomPipe</code> (identifiant → nom du régime).</td></tr>
@@ -485,7 +486,7 @@ constructor() {
   <h3>7.2 Patient autonome</h3>
   <div class="duo">
     <figure><img src="images/espace-client.png"><figcaption>Figure 6 · Mon espace : profil, budget, allergènes, commandes</figcaption></figure>
-    <figure><img src="images/composer.png"><figcaption>Figure 7 · Compositeur : budget restant en direct</figcaption></figure>
+    <figure><img src="images/composer.png"><figcaption>Figure 7 · Compositeur : budget restant et apports du jour (kcal, protéines, glucides, lipides) en direct</figcaption></figure>
   </div>
 
   <h3>7.3 Diététicienne et patient suivi</h3>
@@ -552,9 +553,11 @@ constructor() {
   <h3>9.2 Git et GitHub</h3>
   <ul>
     <li>Une branche par fonctionnalité (<code>feature/catalogue-plats</code>, <code>database-addition</code>, <code>feature/api-commandes-auth</code>, <code>feature/tests-rapport-presentation</code>…), fusionnée dans <code>main</code> par Pull Request.</li>
-    <li>Tableau GitHub Project « Suivi du projet - Healthy for All » (colonnes Backlog, À faire, En cours, En revue, Terminé) et une Issue par tâche, avec étiquettes et jalons par phase. [À compléter : lien et capture du tableau une fois créé]</li>
+    <li>Tableau GitHub Project « Suivi du projet » (colonnes Backlog, Ready, In progress, In review, Done) et une Issue par tâche, avec étiquettes et jalons par phase (figure 16).</li>
     <li>Fichiers sensibles exclus du dépôt : <code>.env</code>, <code>node_modules/</code>, <code>dist/</code>.</li>
   </ul>
+
+  <figure><img src="images/github-project.png"><figcaption>Figure 16 · Tableau GitHub Project : une carte par Issue, de Backlog à Done</figcaption></figure>
 
   <h3>9.3 Chronologie</h3>
   <table>
@@ -563,7 +566,8 @@ constructor() {
     <tr><td>Début décembre</td><td>Catalogue, espace client et compositeur, aliments non aimés, administration des plats, espace diététicienne et portions ajustables.</td></tr>
     <tr><td>4 décembre</td><td>Valeurs nutritionnelles calculées à partir des aliments ; API FastAPI, PostgreSQL et migrations ; frontend branché sur l'API.</td></tr>
     <tr><td>9 décembre</td><td>Authentification JWT, commandes côté serveur, Docker Compose, page de connexion, comptes patients et diététiciennes, suivi diététique.</td></tr>
-    <tr><td>10 décembre</td><td>Tests unitaires Angular ; plats et aliments créés par les diététiciennes, avec leur nom ; rapport et support de présentation.</td></tr>
+    <tr><td>10 décembre</td><td>Tests unitaires Angular ; plats et aliments créés par les diététiciennes, avec leur nom ; rapport et support de présentation ; suppression du plafond de graisses saturées.</td></tr>
+    <tr><td>11 décembre</td><td>Protéines et lipides affichés dans le résumé du jour du compositeur ; mode développement Docker avec rechargement à chaud ; nouveau nom « Healthy4all ».</td></tr>
   </table>
 </section>
 
@@ -605,7 +609,7 @@ constructor() {
 <!-- ============ 12. CONCLUSION ============ -->
 <section class="chapitre">
   <h2>12. Conclusion</h2>
-  <p>Healthy for All répond au besoin de départ : une personne au régime strict compose et commande sa semaine de repas en sachant que chaque plat respecte son régime, ses allergies et son budget ; si elle le souhaite, une diététicienne s'en charge pour elle et ajuste les portions à ses objectifs.</p>
+  <p>Healthy4all répond au besoin de départ : une personne au régime strict compose et commande sa semaine de repas en sachant que chaque plat respecte son régime, ses allergies et son budget ; si elle le souhaite, une diététicienne s'en charge pour elle et ajuste les portions à ses objectifs.</p>
   <p>Sur le plan technique, le projet met en œuvre toutes les exigences du module : composants communicant par <code>@Input</code> et <code>@Output</code>, directives structurelles, pipes personnalisés, services injectés, routage avec paramètres, formulaires réactifs avec sept validateurs personnalisés, <code>HttpClient</code> avec CRUD complet sur notre propre API, gestion d'état par signaux, tests unitaires, ainsi que les bonus guards et intercepteurs. L'API FastAPI est documentée avec Swagger, s'appuie sur PostgreSQL et l'ensemble démarre avec une seule commande Docker.</p>
   <p>Ce projet m'a surtout appris à placer les règles métier au bon endroit (dans les services, et toujours vérifiées par le serveur), à faire des choix de modélisation justifiés (copie du prix dans la commande, semaine de diététicienne traitée comme une commande) et à vérifier mon travail par des tests à plusieurs niveaux.</p>
 </section>

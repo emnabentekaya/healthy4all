@@ -32,7 +32,8 @@
       <div class="jour-resume">
         <h2>{{ jours()[jourActif()].nom }} {{ jours()[jourActif()].date | date: 'd MMMM' }}</h2>
         <p *ngIf="totalJour().plats">
-          {{ totalJour().calories | number }} kcal · {{ totalJour().glucides | number }} g de glucides ·
+          {{ totalJour().calories | number: '1.0-0' }} kcal · {{ totalJour().proteines | number: '1.0-1' }} g de protéines ·
+          {{ totalJour().glucides | number: '1.0-1' }} g de glucides · {{ totalJour().lipides | number: '1.0-1' }} g de lipides ·
           {{ totalJour().prix | prix }}
         </p>
       </div>
