@@ -2,11 +2,11 @@
   <span class="eyebrow">Mon espace</span>
   <h1 class="page-title">Bonjour{{ utilisateur() ? ' ' + utilisateur()!.prenom : '' }} !</h1>
   <p *ngIf="!estSuivi()" class="lead">Réglez votre profil une fois, puis composez vos semaines de repas.</p>
-  <p *ngIf="estSuivi()" class="lead">Votre Diététicien compose vos semaines de repas ; vous les retrouvez ci-dessous.</p>
+  <p *ngIf="estSuivi()" class="lead">Votre diététicien compose vos semaines de repas ; vous les retrouvez ci-dessous.</p>
 
   <p *ngIf="utilisateur() && !estClient()" class="notice" role="status">
     Cet espace est celui des patients.
-    <a *ngIf="utilisateur()!.role === 'nutritionniste'" routerLink="/nutritionniste">Aller à l'espace Diététicien</a>
+    <a *ngIf="utilisateur()!.role === 'nutritionniste'" routerLink="/nutritionniste">Aller à l'espace diététicien</a>
     <a *ngIf="utilisateur()!.role === 'admin'" routerLink="/admin/plats">Aller à l'administration</a>
   </p>
   <p *ngIf="erreur()" class="notice notice-warn" role="alert">{{ erreur() }}</p>
@@ -15,22 +15,22 @@
     <h2 id="suivi-titre">Suivi diététique</h2>
     <ng-container *ngIf="estSuivi(); else pasSuivi">
       <p>
-        Vous êtes suivi·e par <strong>{{ utilisateur()!.nutritionnisteNom }}</strong>. Elle compose vos semaines selon
-        votre dossier (régimes, allergènes, objectifs) ; chaque semaine qu'elle enregistre est commandée pour vous.
+        Vous êtes suivi·e par <strong>{{ utilisateur()!.nutritionnisteNom }}</strong>. Vos semaines sont composées selon
+        votre dossier (régimes, allergènes, objectifs) ; chaque semaine enregistrée est commandée pour vous.
       </p>
       <button type="button" class="btn btn-light" [disabled]="suiviEnvoi()" (click)="changerSuivi(false)">Arrêter le suivi</button>
     </ng-container>
     <ng-template #pasSuivi>
       <ng-container *ngIf="utilisateur()!.souhaiteSuivi; else sansDemande">
         <p>
-          Votre demande de suivi est envoyée. Dès qu'une Diététicien vous prendra en charge, elle composera vos
+          Votre demande de suivi est envoyée. Dès qu'un diététicien vous prendra en charge, il composera vos
           semaines. En attendant, vous pouvez composer les vôtres.
         </p>
         <button type="button" class="btn btn-light" [disabled]="suiviEnvoi()" (click)="changerSuivi(false)">Retirer ma demande</button>
       </ng-container>
       <ng-template #sansDemande>
         <p>
-          Vous composez vous-même vos semaines. Vous pouvez aussi demander à être suivi·e par une Diététicien : elle
+          Vous composez vous-même vos semaines. Vous pouvez aussi demander à être suivi·e par un diététicien : il
           composera vos semaines et ajustera les portions à vos objectifs.
         </p>
         <button type="button" class="btn btn-outline" [disabled]="suiviEnvoi()" (click)="changerSuivi(true)">Demander un suivi</button>
@@ -133,7 +133,7 @@
             Commande n° {{ c.id }} · {{ c.regimes[0] | regimeNom }}{{ c.regimes.length > 1 ? ' +' + (c.regimes.length - 1) : '' }}
             · {{ nombrePlats(c) }} plats · <strong>{{ c.total | prix }}</strong>
           </p>
-          <p *ngIf="c.nutritionnisteId" class="hint">Composée par votre Diététicien</p>
+          <p *ngIf="c.nutritionnisteId" class="hint">Composée par votre diététicien</p>
           <div class="actions">
             <a [routerLink]="['/commandes', c.id]" class="btn btn-outline">Consulter</a>
             <a *ngIf="modifiable(c)" [routerLink]="['/commandes', c.id, 'modifier']" class="btn btn-outline">Modifier</a>

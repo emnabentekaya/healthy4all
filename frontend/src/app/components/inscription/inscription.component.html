@@ -17,12 +17,12 @@
         Je suis patient·e
       </button>
       <button type="button" class="chip" [class.is-active]="type() === 'nutritionniste'" [attr.aria-pressed]="type() === 'nutritionniste'" (click)="choisirType('nutritionniste')">
-        Je suis Diététicien
+        Je suis diététicien
       </button>
     </div>
     <p class="hint">
       {{ type() === 'patient'
-        ? 'Votre compte est utilisable tout de suite. Vous composez vos semaines, ou une Diététicien les compose pour vous.'
+        ? 'Votre compte est utilisable tout de suite. Vous composez vos semaines, ou un diététicien les compose pour vous.'
         : 'Votre compte sera utilisable après vérification de votre numéro professionnel par un administrateur.' }}
     </p>
 
@@ -110,8 +110,8 @@
       <label *ngIf="type() === 'patient'" class="case">
         <input type="checkbox" formControlName="souhaiteSuivi" />
         <span>
-          <strong>Je souhaite être suivi·e par une Diététicien.</strong>
-          Elle composera mes semaines et ajustera les portions à mes objectifs. Sans suivi, je compose moi-même mes semaines.
+          <strong>Je souhaite être suivi·e par un diététicien.</strong>
+          Il composera mes semaines et ajustera les portions à mes objectifs. Sans suivi, je compose moi-même mes semaines.
         </span>
       </label>
 

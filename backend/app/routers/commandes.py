@@ -18,7 +18,7 @@ REGLES = {422: {"model": ErreurOut, "description": "Données invalides, ou règl
 
 
 # A patient followed by a dietitian doesn't order, and can't change the weeks she composed.
-SUIVI = {403: {"model": ErreurOut, "description": "Patient suivi par une Diététicien : c'est elle qui compose et modifie ses semaines."}}
+SUIVI = {403: {"model": ErreurOut, "description": "Patient suivi par un diététicien : c'est le diététicien qui compose et modifie ses semaines."}}
 
 
 def conflit(description: str) -> dict:

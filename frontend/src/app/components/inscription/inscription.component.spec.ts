@@ -78,7 +78,7 @@ describe('InscriptionComponent', () => {
     expect(navigation).toHaveBeenCalledWith('/espace');
   });
 
-  it('exige téléphone et numéro professionnel pour une Diététicien', () => {
+  it('exige téléphone et numéro professionnel pour un Diététicien', () => {
     page.choisirType('nutritionniste');
     remplir(commun);
     envoyer();

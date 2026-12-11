@@ -113,7 +113,7 @@ Les routes **Connecté** et **Admin** attendent l'en-tête `Authorization: Beare
 bouton **Authorize**, puis l'e-mail et le mot de passe d'un compte de démo (`ADMIN_…`, `CLIENT_…`, `PATIENT_…`
 ou `NUTRITIONNISTE_…` dans `.env`).
 
-Une semaine composée par une Diététicien est une commande comme les autres (avec `nutritionniste_id`, sans
+Une semaine composée par un diététicien est une commande comme les autres (avec `nutritionniste_id`, sans
 budget, et les grammes de la protéine et du féculent principaux de chaque plat) : mêmes règles de régimes et
 d'allergènes (ceux du dossier), une seule commande par patient et par semaine, portions entre la moitié et le double
 du standard. Le patient la voit mais ne peut ni la modifier ni l'annuler.

@@ -15,7 +15,7 @@ ID = Path(description="Identifiant de l'aliment (ex. blanc-poulet).", examples=[
 # 401 without a token, 403 with a client's token or on someone else's item.
 ADMIN = {
     401: {"model": ErreurOut, "description": "Jeton absent, invalide ou expiré."},
-    403: {"model": ErreurOut, "description": "Réservé aux administrateurs et aux Diététiciens ; une Diététicien ne modifie que ses aliments, et seulement s'ils ne servent qu'à ses plats."},
+    403: {"model": ErreurOut, "description": "Réservé aux administrateurs et aux diététiciens ; un diététicien ne modifie que ses aliments, et seulement s'ils ne servent qu'à ses plats."},
 }
 INTROUVABLE = {404: {"model": ErreurOut, "description": "Aliment introuvable."}}
 INVALIDE = {422: {"description": "Données invalides (par exemple plus de sucres que de glucides)."}}
@@ -45,8 +45,8 @@ def obtenir(session: SessionDep, aliment_id: str = ID) -> AlimentOut:
 )
 def creer(session: SessionDep, utilisateur: GestionnaireCatalogue, donnees: AlimentIn) -> AlimentOut:
     """Crée un aliment. L'identifiant est fait à partir du nom et ne changera plus.
-    Les noms sont comparés sans majuscules ni accents. **Administrateurs et Diététiciens** ; un aliment
-    ajouté par une Diététicien porte son nom (`auteur`)."""
+    Les noms sont comparés sans majuscules ni accents. **Administrateurs et diététiciens** ; un aliment
+    ajouté par un diététicien porte son nom (`auteur`)."""
     return AlimentOut.model_validate(service.creer(session, donnees, utilisateur))
 
 
@@ -59,7 +59,7 @@ def creer(session: SessionDep, utilisateur: GestionnaireCatalogue, donnees: Alim
 def modifier(session: SessionDep, utilisateur: GestionnaireCatalogue, donnees: AlimentIn, aliment_id: str = ID) -> AlimentModifie:
     """Modifie un aliment. Les valeurs nutritionnelles des plats qui l'utilisent sont recalculées ;
     la modification est refusée si l'un d'eux dépassait alors 5 g de graisses saturées. **Administrateurs** (tous les
-    aliments) **et Diététiciens** (leurs aliments, tant qu'ils ne servent qu'à leurs propres plats)."""
+    aliments) **et diététiciens** (leurs aliments, tant qu'ils ne servent qu'à leurs propres plats)."""
     aliment, nombre = service.modifier(session, utilisateur, aliment_id, donnees)
     return AlimentModifie(aliment=AlimentOut.model_validate(aliment), plats_recalcules=nombre)
 
@@ -71,6 +71,6 @@ def modifier(session: SessionDep, utilisateur: GestionnaireCatalogue, donnees: A
     responses={**ADMIN, **INTROUVABLE, 409: {"model": ErreurOut, "description": "L'aliment est encore utilisé par un plat."}},
 )
 def supprimer(session: SessionDep, utilisateur: GestionnaireCatalogue, aliment_id: str = ID) -> None:
-    """Supprime un aliment qu'aucune recette n'utilise. **Administrateurs** (tous les aliments) **et Diététiciens**
-    (seulement les aliments qu'elles ont ajoutés)."""
+    """Supprime un aliment qu'aucune recette n'utilise. **Administrateurs** (tous les aliments) **et diététiciens**
+    (seulement les aliments qu'ils ont ajoutés)."""
     service.supprimer(session, utilisateur, aliment_id)

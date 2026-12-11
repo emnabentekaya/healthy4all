@@ -161,7 +161,7 @@ export class PlanSemaineService {
    */
   ajouter(jour: number, creneau: Creneau, plat: Plat): ResultatAjout {
     if (this.auth.estSuivi()) {
-      return { ok: false, raison: 'Votre Diététicien compose vos semaines : vous ne pouvez pas en composer vous-même.' };
+      return { ok: false, raison: 'Votre diététicien compose vos semaines : vous ne pouvez pas en composer vous-même.' };
     }
     if (!this.profilService.complet()) {
       return { ok: false, raison: 'Choisissez votre régime et votre budget dans Mon espace.' };
