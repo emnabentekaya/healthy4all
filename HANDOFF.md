@@ -49,6 +49,8 @@ The course requires: Angular app + our own REST API documented with Swagger UI +
 
 - 2026-12-11: report and deck renamed Healthy4all, and updated with the Docker dev mode, protein/fat in the composer summary and an 11 December chronology row (no 5 g ceiling left). Deck and its PDF rebuilt. rapport.pdf was locked by another program: the new print is in the session scratchpad until it is copied over. The screenshots still show the old name "Healthy for All" in the app header.
 
+- 2026-12-11: "Mon espace" for admins and dietitians goes to their own space: header link per role, and `espacePatientGuard` on `/espace` redirects them (other pages link to `/espace` too). Checked in the browser for both roles. The demo dietitian account answered "demande en attente" at login in the Docker database: validate it again from `/admin/nutritionnistes` before the demo.
+
 ## Decisions taken
 
 | Topic | Decision |
