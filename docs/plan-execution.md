@@ -2,7 +2,7 @@
 
 Projet individuel du module Développement Angular. Ce plan couvre chaque exigence de l'énoncé, de l'organisation GitHub jusqu'à la soutenance. Les cases se cochent au fur et à mesure (la même liste d'exigences existe dans `CLAUDE.md`).
 
-> **À confirmer avant de démarrer :** la date de remise, le nom du dépôt, et les règles produit encore ouvertes (budget libre ou par paliers, semaine complète obligatoire ou non, cumul de régimes, validation par une diététicienne, commandes familiales).
+> **À confirmer avant de démarrer :** la date de remise, le nom du dépôt, et les règles produit encore ouvertes (budget libre ou par paliers, semaine complète obligatoire ou non, cumul de régimes, validation par une Diététicien, commandes familiales).
 
 ---
 

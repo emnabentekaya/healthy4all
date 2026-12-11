@@ -26,7 +26,7 @@ router = APIRouter(prefix="/auth", tags=["Authentification"])
 )
 def inscription(session: SessionDep, donnees: InscriptionIn) -> UtilisateurOut:
     """Crée un compte patient (rôle `client`), utilisable tout de suite, sans validation.
-    Avec `souhaite_suivi: true`, le patient apparaît dans les demandes de suivi des diététiciennes ;
+    Avec `souhaite_suivi: true`, le patient apparaît dans les demandes de suivi des Diététiciens ;
     sinon il compose lui-même ses semaines. Le mot de passe est haché (Argon2) et n'est jamais renvoyé.
     Les comptes administrateurs ne se créent pas ici : ils viennent de `seed.py`."""
     return service.vers_out(session, service.inscrire(session, donnees))
@@ -34,13 +34,13 @@ def inscription(session: SessionDep, donnees: InscriptionIn) -> UtilisateurOut:
 
 @router.post(
     "/inscription-nutritionniste",
-    summary="Créer un compte diététicienne",
+    summary="Créer un compte Diététicien",
     response_model=UtilisateurOut,
     status_code=status.HTTP_201_CREATED,
     responses={409: {"model": ErreurOut, "description": "Un compte existe déjà avec cet e-mail."}},
 )
 def inscription_nutritionniste(session: SessionDep, donnees: InscriptionNutritionnisteIn) -> UtilisateurOut:
-    """Crée un compte diététicienne au statut `en_attente`. La connexion est refusée (403) tant qu'un
+    """Crée un compte Diététicien au statut `en_attente`. La connexion est refusée (403) tant qu'un
     administrateur n'a pas vérifié le numéro professionnel et validé le compte."""
     return service.vers_out(session, service.inscrire_nutritionniste(session, donnees))
 
@@ -51,7 +51,7 @@ def inscription_nutritionniste(session: SessionDep, donnees: InscriptionNutritio
     response_model=JetonOut,
     responses={
         401: {"model": ErreurOut, "description": "E-mail ou mot de passe incorrect."},
-        403: {"model": ErreurOut, "description": "Compte de diététicienne en attente de validation, ou refusé."},
+        403: {"model": ErreurOut, "description": "Compte de Diététicien en attente de validation, ou refusé."},
     },
 )
 def connexion(session: SessionDep, formulaire: Annotated[OAuth2PasswordRequestForm, Depends()]) -> JetonOut:
@@ -82,13 +82,13 @@ def connexion(session: SessionDep, formulaire: Annotated[OAuth2PasswordRequestFo
     responses={401: {"model": ErreurOut, "description": "Jeton absent, invalide ou expiré."}},
 )
 def moi(session: SessionDep, utilisateur: UtilisateurCourant) -> UtilisateurOut:
-    """Le compte correspondant au jeton envoyé (avec, pour un patient suivi, le nom de sa diététicienne)."""
+    """Le compte correspondant au jeton envoyé (avec, pour un patient suivi, le nom de sa Diététicien)."""
     return service.vers_out(session, utilisateur)
 
 
 @router.put(
     "/moi/suivi",
-    summary="Demander ou retirer un suivi par une diététicienne",
+    summary="Demander ou retirer un suivi par une Diététicien",
     response_model=UtilisateurOut,
     responses={
         401: {"model": ErreurOut, "description": "Jeton absent, invalide ou expiré."},
@@ -96,7 +96,7 @@ def moi(session: SessionDep, utilisateur: UtilisateurCourant) -> UtilisateurOut:
     },
 )
 def changer_suivi(session: SessionDep, utilisateur: UtilisateurCourant, donnees: SuiviIn) -> UtilisateurOut:
-    """`true` : le patient apparaît dans les demandes de suivi des diététiciennes.
-    `false` : la demande est retirée ; si une diététicienne le suivait, le suivi s'arrête, ses semaines
+    """`true` : le patient apparaît dans les demandes de suivi des Diététiciens.
+    `false` : la demande est retirée ; si une Diététicien le suivait, le suivi s'arrête, ses semaines
     pas encore livrées sont annulées et le patient compose de nouveau lui-même ses semaines."""
     return service.vers_out(session, service.changer_suivi(session, utilisateur, donnees.souhaite_suivi))

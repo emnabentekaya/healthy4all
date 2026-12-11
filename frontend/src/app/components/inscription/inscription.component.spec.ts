@@ -78,7 +78,7 @@ describe('InscriptionComponent', () => {
     expect(navigation).toHaveBeenCalledWith('/espace');
   });
 
-  it('exige téléphone et numéro professionnel pour une diététicienne', () => {
+  it('exige téléphone et numéro professionnel pour une Diététicien', () => {
     page.choisirType('nutritionniste');
     remplir(commun);
     envoyer();
@@ -86,7 +86,7 @@ describe('InscriptionComponent', () => {
     expect(auth.inscriptionNutritionniste).not.toHaveBeenCalled();
   });
 
-  it('envoie la demande de la diététicienne et annonce l’attente de validation', () => {
+  it('envoie la demande de la Diététicien et annonce l’attente de validation', () => {
     auth.inscriptionNutritionniste.mockReturnValue(of({}));
     page.choisirType('nutritionniste');
     remplir({ ...commun, telephone: '+216 20 000 000', numeroProfessionnel: 'DT-42' });

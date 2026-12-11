@@ -62,5 +62,5 @@ class PlatOut(PlatIn):
     macros: Macros = Field(description="Calculées à partir des ingrédients.")
     micros: Micros = Field(description="Calculées à partir des ingrédients.")
     auteur: AuteurOut | None = Field(
-        default=None, description="La diététicienne qui a créé le plat ; `null` pour le catalogue de la maison."
+        default=None, description="La Diététicien qui a créé le plat ; `null` pour le catalogue de la maison."
     )

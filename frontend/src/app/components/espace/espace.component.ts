@@ -93,7 +93,7 @@ export class EspaceComponent {
   /** Ask for a dietitian, withdraw the request, or stop the follow-up (all the same API call). */
   changerSuivi(souhaite: boolean): void {
     if (!souhaite && this.estSuivi()
-      && !confirm("Arrêter le suivi ? Vos semaines pas encore livrées composées par votre diététicienne seront annulées.")) {
+      && !confirm("Arrêter le suivi ? Vos semaines pas encore livrées composées par votre Diététicien seront annulées.")) {
       return;
     }
     this.suiviEnvoi.set(true);

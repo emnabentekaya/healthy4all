@@ -19,7 +19,6 @@ export class HeroComponent {
   readonly trustPoints = [
     'Menus validés par diététicien',
     'Étiquette nutritionnelle sur chaque plat',
-    'Livraison [VOTRE ZONE]',
   ];
 
   select(regime: Regime): void {

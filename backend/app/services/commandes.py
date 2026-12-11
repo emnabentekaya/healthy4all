@@ -110,13 +110,13 @@ def plat_a_livrer(session: Session, plat_id: int) -> bool:
 
 def _exiger_sans_suivi(utilisateur: Utilisateur) -> None:
     if utilisateur.nutritionniste_id is not None:
-        raise Interdit("Votre diététicienne compose vos semaines : vous ne pouvez pas commander vous-même.")
+        raise Interdit("Votre Diététicien compose vos semaines : vous ne pouvez pas commander vous-même.")
 
 
 def _exiger_composee_par_le_client(commande: Commande, utilisateur: Utilisateur) -> None:
     """A dietitian's week is changed by the dietitian only (an admin still can, e.g. to deliver it)."""
     if commande.nutritionniste_id is not None and utilisateur.role != Role.ADMIN:
-        raise Interdit("Cette semaine a été composée par votre diététicienne : elle seule peut la modifier.")
+        raise Interdit("Cette semaine a été composée par votre Diététicien : elle seule peut la modifier.")
 
 
 def verifier_plat(

@@ -91,20 +91,20 @@ python -m pytest
 | GET | `/api/aliments` (`?categorie=`) · `/api/aliments/{id}` | Aliments et valeurs pour 100 g |
 | POST · PUT · DELETE | `/api/aliments` · `/api/aliments/{id}` | **Admin** : gérer les aliments ; modifier recalcule les plats concernés |
 | POST | `/api/auth/inscription` | Créer un compte patient, actif tout de suite (mot de passe haché avec Argon2), avec ou sans demande de suivi |
-| POST | `/api/auth/inscription-nutritionniste` | Créer un compte diététicienne (téléphone et numéro professionnel requis), **en attente** de validation |
+| POST | `/api/auth/inscription-nutritionniste` | Créer un compte Diététicien (téléphone et numéro professionnel requis), **en attente** de validation |
 | POST | `/api/auth/connexion` | Formulaire OAuth2 (`username` = e-mail, `password`) → jeton JWT ; 403 si le compte est en attente ou refusé |
-| GET | `/api/auth/moi` | **Connecté** : mon compte (avec le nom de ma diététicienne si je suis suivi·e) |
+| GET | `/api/auth/moi` | **Connecté** : mon compte (avec le nom de ma Diététicien si je suis suivi·e) |
 | PUT | `/api/auth/moi/suivi` | **Patient** : demander un suivi, ou y renoncer (renoncer arrête un suivi en cours) |
-| GET | `/api/nutritionnistes` (`?statut=`) | **Admin** : comptes de diététiciennes, en attente d'abord |
+| GET | `/api/nutritionnistes` (`?statut=`) | **Admin** : comptes de Diététiciens, en attente d'abord |
 | POST | `/api/nutritionnistes/{id}/validation` · `/refus` | **Admin** : valider ou refuser (un refus arrête le suivi de ses patients) |
-| GET | `/api/patients/demandes` | **Diététicienne** : patients qui demandent un suivi et que personne n'a pris |
-| GET | `/api/patients` · `/api/patients/{id}` | **Diététicienne** : mes patients, avec leur dossier |
-| POST | `/api/patients/{id}/prise-en-charge` | **Diététicienne** : prendre en charge un patient en remplissant son dossier (409 si déjà pris) |
-| PUT | `/api/patients/{id}/dossier` | **Diététicienne** : modifier le dossier (mesures, régimes, allergènes, objectifs) |
-| POST | `/api/patients/{id}/fin-de-suivi` | **Diététicienne** : arrêter le suivi (les semaines pas encore livrées sont annulées) |
-| GET · POST | `/api/patients/{id}/programmes` | **Diététicienne** : commandes du patient · composer et commander une semaine pour lui |
-| GET · PUT · DELETE | `/api/patients/{id}/programmes/{commande_id}` | **Diététicienne** : une semaine · la modifier (si `validee`) · la supprimer (si pas livrée) |
-| GET · POST | `/api/commandes` (`?statut=`) | **Connecté** : mes commandes (admin : toutes) · commander la semaine prochaine (403 pour un patient suivi : sa diététicienne commande pour lui) |
+| GET | `/api/patients/demandes` | **Diététicien** : patients qui demandent un suivi et que personne n'a pris |
+| GET | `/api/patients` · `/api/patients/{id}` | **Diététicien** : mes patients, avec leur dossier |
+| POST | `/api/patients/{id}/prise-en-charge` | **Diététicien** : prendre en charge un patient en remplissant son dossier (409 si déjà pris) |
+| PUT | `/api/patients/{id}/dossier` | **Diététicien** : modifier le dossier (mesures, régimes, allergènes, objectifs) |
+| POST | `/api/patients/{id}/fin-de-suivi` | **Diététicien** : arrêter le suivi (les semaines pas encore livrées sont annulées) |
+| GET · POST | `/api/patients/{id}/programmes` | **Diététicien** : commandes du patient · composer et commander une semaine pour lui |
+| GET · PUT · DELETE | `/api/patients/{id}/programmes/{commande_id}` | **Diététicien** : une semaine · la modifier (si `validee`) · la supprimer (si pas livrée) |
+| GET · POST | `/api/commandes` (`?statut=`) | **Connecté** : mes commandes (admin : toutes) · commander la semaine prochaine (403 pour un patient suivi : sa Diététicien commande pour lui) |
 | GET · PUT · DELETE | `/api/commandes/{id}` | **Connecté** : détail · modifier (si `validee`) · supprimer (si `annulee`) |
 | POST | `/api/commandes/{id}/annulation` · `/livraison` | Annuler (client) · marquer livrée (**admin**) |
 | GET | `/api/sante` | L'API répond |
@@ -113,7 +113,7 @@ Les routes **Connecté** et **Admin** attendent l'en-tête `Authorization: Beare
 bouton **Authorize**, puis l'e-mail et le mot de passe d'un compte de démo (`ADMIN_…`, `CLIENT_…`, `PATIENT_…`
 ou `NUTRITIONNISTE_…` dans `.env`).
 
-Une semaine composée par une diététicienne est une commande comme les autres (avec `nutritionniste_id`, sans
+Une semaine composée par une Diététicien est une commande comme les autres (avec `nutritionniste_id`, sans
 budget, et les grammes de la protéine et du féculent principaux de chaque plat) : mêmes règles de régimes et
 d'allergènes (ceux du dossier), une seule commande par patient et par semaine, portions entre la moitié et le double
 du standard. Le patient la voit mais ne peut ni la modifier ni l'annuler.

@@ -84,7 +84,7 @@ export const routes: Routes = [
     path: 'admin/nutritionnistes',
     canActivate: [adminGuard],
     loadComponent: () => import('./components/admin-nutritionnistes/admin-nutritionnistes.component').then((m) => m.AdminNutritionnistesComponent),
-    title: 'Diététiciennes · Healthy4all',
+    title: 'Diététiciens · Healthy4all',
   },
   // Dietitian space, loaded on demand (loadComponent): patients never download it.
   // Validated dietitians only (nutritionnisteGuard on each route).

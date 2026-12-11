@@ -14,13 +14,13 @@ from app.services.erreurs import ErreurMetier
 
 # Groups shown in Swagger UI, with a description each. A tag is added here with each new router.
 TAGS = [
-    {"name": "Authentification", "description": "Inscription d'un patient ou d'une diététicienne, connexion (jeton JWT), compte connecté, demande de suivi. "
+    {"name": "Authentification", "description": "Inscription d'un patient ou d'une Diététicien, connexion (jeton JWT), compte connecté, demande de suivi. "
      "Pour tester les routes protégées : **Authorize**, puis l'e-mail et le mot de passe d'un compte."},
     {"name": "Commandes", "description": "Les semaines commandées par les clients, vérifiées par le serveur (régime, allergènes, budget). "
-     "Un patient suivi par une diététicienne ne commande pas lui-même : il voit ici les semaines qu'elle a composées."},
-    {"name": "Patients", "description": "Espace diététicienne : demandes de suivi, prise en charge, dossiers, et semaines composées "
+     "Un patient suivi par une Diététicien ne commande pas lui-même : il voit ici les semaines qu'elle a composées."},
+    {"name": "Patients", "description": "Espace Diététicien : demandes de suivi, prise en charge, dossiers, et semaines composées "
      "pour chaque patient (chaque semaine enregistrée est une commande)."},
-    {"name": "Diététiciennes", "description": "Administration : valider ou refuser les comptes de diététiciennes."},
+    {"name": "Diététiciens", "description": "Administration : valider ou refuser les comptes de Diététiciens."},
     {"name": "Plats", "description": "Le catalogue des repas. Les valeurs nutritionnelles sont calculées à partir des ingrédients."},
     {"name": "Aliments", "description": "Les aliments dont les plats sont faits, avec leurs valeurs pour 100 g."},
     {"name": "Santé", "description": "État de l'API."},
@@ -36,7 +36,7 @@ def creer_application() -> FastAPI:
         description=(
             "API REST de Healthy4all : repas thérapeutiques livrés chaque semaine "
             "(diabète de type 1 et 2, grossesse, post-partum, ménopause). "
-            "Comptes (patients, diététiciennes), plats, aliments, commandes et suivi des patients par une diététicienne."
+            "Comptes (patients, Diététiciens), plats, aliments, commandes et suivi des patients par une Diététicien."
         ),
         docs_url="/swagger",  # Swagger UI, required by the course
         redoc_url="/redoc",

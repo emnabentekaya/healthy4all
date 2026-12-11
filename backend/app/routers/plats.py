@@ -15,7 +15,7 @@ ID = Path(description="Identifiant du plat.", examples=[8])
 # 401 without a token, 403 with a client's token or on someone else's item.
 ADMIN = {
     401: {"model": ErreurOut, "description": "Jeton absent, invalide ou expiré."},
-    403: {"model": ErreurOut, "description": "Réservé aux administrateurs et aux diététiciennes ; une diététicienne ne modifie que ses plats."},
+    403: {"model": ErreurOut, "description": "Réservé aux administrateurs et aux Diététiciens ; une Diététicien ne modifie que ses plats."},
 }
 INTROUVABLE = {404: {"model": ErreurOut, "description": "Plat introuvable."}}
 NOM_PRIS = {409: {"model": ErreurOut, "description": "Un plat porte déjà ce nom."}}
@@ -56,8 +56,8 @@ def obtenir(session: SessionDep, plat_id: int = ID) -> PlatOut:
 )
 def creer(session: SessionDep, utilisateur: GestionnaireCatalogue, donnees: PlatIn) -> PlatOut:
     """Crée un plat. Ses valeurs nutritionnelles sont calculées à partir des ingrédients
-    (grammes × valeurs pour 100 g de chaque aliment) ; l'adresse (slug) est faite à partir du nom. **Administrateurs et diététiciennes** ; un plat créé par une
-    diététicienne porte son nom (`auteur`)."""
+    (grammes × valeurs pour 100 g de chaque aliment) ; l'adresse (slug) est faite à partir du nom. **Administrateurs et Diététiciens** ; un plat créé par une
+    Diététicien porte son nom (`auteur`)."""
     return PlatOut.model_validate(service.creer(session, donnees, utilisateur))
 
 
@@ -69,7 +69,7 @@ def creer(session: SessionDep, utilisateur: GestionnaireCatalogue, donnees: Plat
 )
 def modifier(session: SessionDep, utilisateur: GestionnaireCatalogue, donnees: PlatIn, plat_id: int = ID) -> PlatOut:
     """Remplace un plat et recalcule ses valeurs nutritionnelles. L'adresse (slug) et l'auteur ne changent pas.
-    **Administrateurs** (tous les plats) **et diététiciennes** (seulement les plats qu'elles ont créés)."""
+    **Administrateurs** (tous les plats) **et Diététiciens** (seulement les plats qu'elles ont créés)."""
     return PlatOut.model_validate(service.modifier(session, utilisateur, plat_id, donnees))
 
 
@@ -82,5 +82,5 @@ def modifier(session: SessionDep, utilisateur: GestionnaireCatalogue, donnees: P
 def supprimer(session: SessionDep, utilisateur: GestionnaireCatalogue, plat_id: int = ID) -> None:
     """Supprime un plat et ses lignes d'ingrédients. Refusé tant qu'il figure dans une commande à livrer ;
     les commandes livrées ou annulées gardent leurs lignes (nom et prix), avec `plat_id` à `null`.
-    **Administrateurs** (tous les plats) **et diététiciennes** (seulement les plats qu'elles ont créés)."""
+    **Administrateurs** (tous les plats) **et Diététiciens** (seulement les plats qu'elles ont créés)."""
     service.supprimer(session, utilisateur, plat_id)

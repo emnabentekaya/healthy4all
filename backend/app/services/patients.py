@@ -54,7 +54,7 @@ def prendre_en_charge(session: Session, nutritionniste: Utilisateur, patient_id:
         raise Introuvable("Demande de suivi introuvable.")
     if patient.nutritionniste_id is not None:
         # Two dietitians clicking at the same time: the second one is told, not silently overwritten.
-        raise Conflit("Ce patient est déjà suivi par une diététicienne.")
+        raise Conflit("Ce patient est déjà suivi par une Diététicien.")
     patient.nutritionniste_id = nutritionniste.id
     _ecrire_dossier(session, patient.id, dossier)  # type: ignore[arg-type]
     session.add(patient)

@@ -49,12 +49,12 @@ avec l'e-mail et le mot de passe de `.env` :
 
 | Compte | Variables de `.env` | Ce qu'il montre |
 |---|---|---|
-| Administrateur | `ADMIN_EMAIL` / `ADMIN_MOT_DE_PASSE` | Plats, aliments, validation des diététiciennes (`/admin/nutritionnistes`) |
+| Administrateur | `ADMIN_EMAIL` / `ADMIN_MOT_DE_PASSE` | Plats, aliments, validation des Diététiciens (`/admin/nutritionnistes`) |
 | Patient autonome | `CLIENT_EMAIL` / `CLIENT_MOT_DE_PASSE` | Compose et commande lui-même ses semaines, selon son budget |
-| Patient qui demande un suivi | `PATIENT_EMAIL` / `PATIENT_MOT_DE_PASSE` | Apparaît dans les « Demandes de suivi » des diététiciennes |
-| Diététicienne (déjà validée) | `NUTRITIONNISTE_EMAIL` / `NUTRITIONNISTE_MOT_DE_PASSE` | Prend en charge des patients et compose leurs semaines (`/nutritionniste`) ; crée ses propres plats et aliments (`/nutritionniste/plats`) |
+| Patient qui demande un suivi | `PATIENT_EMAIL` / `PATIENT_MOT_DE_PASSE` | Apparaît dans les « Demandes de suivi » des Diététiciens |
+| Diététicien (déjà validée) | `NUTRITIONNISTE_EMAIL` / `NUTRITIONNISTE_MOT_DE_PASSE` | Prend en charge des patients et compose leurs semaines (`/nutritionniste`) ; crée ses propres plats et aliments (`/nutritionniste/plats`) |
 
-Un patient crée son compte sur `/inscription` et peut s'en servir tout de suite ; une diététicienne aussi, mais
+Un patient crée son compte sur `/inscription` et peut s'en servir tout de suite ; une Diététicien aussi, mais
 son compte attend qu'un administrateur l'ait validé.
 Les données restent dans le volume `db-data` d'un lancement à l'autre ; un redémarrage n'ajoute rien en double.
 Lancer l'API sans Docker : voir [backend/README.md](backend/README.md).

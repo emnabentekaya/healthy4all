@@ -20,7 +20,7 @@ class InscriptionIn(BaseModel):
     adresse: str | None = Field(default=None, max_length=255, examples=["La Marsa, Tunis"])
     souhaite_suivi: bool = Field(
         default=False,
-        description="Le patient souhaite être suivi par une diététicienne, qui composera alors ses semaines.",
+        description="Le patient souhaite être suivi par une Diététicien, qui composera alors ses semaines.",
     )
 
 
@@ -56,11 +56,11 @@ class UtilisateurOut(BaseModel):
     telephone: str | None
     adresse: str | None
     role: RoleCompte
-    statut: StatutCompteOut = Field(description="`en_attente` / `refuse` : diététicienne pas (encore) validée.")
-    numero_professionnel: str | None = Field(description="Diététiciennes uniquement.")
-    souhaite_suivi: bool = Field(description="Patients : a demandé un suivi par une diététicienne.")
-    nutritionniste_id: int | None = Field(description="Patients : la diététicienne qui les suit, `null` sinon.")
-    nutritionniste_nom: str | None = Field(default=None, description="Patients : prénom et nom de cette diététicienne.")
+    statut: StatutCompteOut = Field(description="`en_attente` / `refuse` : Diététicien pas (encore) validée.")
+    numero_professionnel: str | None = Field(description="Diététiciens uniquement.")
+    souhaite_suivi: bool = Field(description="Patients : a demandé un suivi par une Diététicien.")
+    nutritionniste_id: int | None = Field(description="Patients : la Diététicien qui les suit, `null` sinon.")
+    nutritionniste_nom: str | None = Field(default=None, description="Patients : prénom et nom de cette Diététicien.")
     cree_le: datetime
 
 
